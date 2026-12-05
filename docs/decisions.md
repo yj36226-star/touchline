@@ -29,3 +29,7 @@
 ### herdr
 
 - 역할 에이전트 이름: 같은 herdr 서버의 다른 작업 공간(Football Journal)이 `frontend`, `qa`, `security` 이름을 이미 쓰고 있어 이름이 겹친다. 에이전트 이름은 서버 전체에서 고유해야 하므로 `pl-data`, `pl-frontend`, `pl-analysis`, `pl-qa`, `pl-security`로 붙인다.
+
+## 2026-12-05 Phase 1 시작
+
+- 시드 범위 축소 (사용자 결정): 약 100명 → 빅4(맨유·아스널·첼시·리버풀) 주전급만. CLAUDE.md 2장 반영. 구단 목록과 구단별 인원은 스크립트 상수로 두어 나중에 100명으로 넓힌다.
