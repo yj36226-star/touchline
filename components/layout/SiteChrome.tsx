@@ -46,7 +46,7 @@ export function SiteHeader() {
 
 // 꼬리: 여러 칸 안내(2026-12-05 사용자 요청, 다른 사이트를 그대로 따르지 않고 우리 구성으로).
 // 문의는 메일 주소 대신 사이트 안 양식(/contact)으로 받는다(2026-12-05 사용자 결정, 개인 메일 금지).
-// 이용약관·개인정보처리방침은 사용자 결정 전이라 넣지 않는다.
+// 이용약관·개인정보처리방침(초안)은 맨 아래 줄에 작은 글씨로 둔다(2026-12-05 게시판·회원 결정).
 const FOOTER_COLUMNS: {
   title: string;
   links: { href: string; label: string }[];
@@ -149,7 +149,17 @@ export function SiteFooter() {
           Commons 자유 라이선스 · 구단 엠블럼의 권리는 각 구단에 있습니다.
           Touchline은 프리미어리그·각 구단과 관계가 없습니다.
         </p>
-        <p className="m-0 shrink-0">© 2026 Touchline</p>
+        <div className="flex shrink-0 flex-wrap items-center gap-x-4">
+          <nav aria-label="약관" className="flex items-center gap-x-4">
+            <Link href="/terms" className="inline-flex min-h-11 items-center text-ink-muted no-underline hover:text-accent hover:underline">
+              이용약관
+            </Link>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center font-bold text-ink-muted no-underline hover:text-accent hover:underline">
+              개인정보처리방침
+            </Link>
+          </nav>
+          <p className="m-0">© 2026 Touchline</p>
+        </div>
       </div>
     </footer>
   );
