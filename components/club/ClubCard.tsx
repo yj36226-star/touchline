@@ -1,7 +1,8 @@
 // 빅4 구단 카드 (/clubs 목록, 홈 "구단 둘러보기"). 카드 전체가 구단 페이지 링크.
-// 위쪽 6px 구단색 띠만 쓰고 엠블럼·로고 이미지는 쓰지 않는다 (CLAUDE.md 3장, club-page.md 8절).
+// 위쪽 6px 구단색 띠 + 이름 왼쪽 엠블럼(40px, 모바일 32px, docs/design/crest.md 1-2). 엠블럼이 없으면 색상 칩.
 import Link from "next/link";
 import type { ClubCardView } from "@/lib/view-models/club";
+import { ClubMark } from "@/components/ui/primitives";
 
 export function ClubCard({ club }: { club: ClubCardView }) {
   return (
@@ -11,9 +12,13 @@ export function ClubCard({ club }: { club: ClubCardView }) {
     >
       <span aria-hidden="true" className="block h-1.5 w-full" style={{ background: club.color }} />
       <span className="flex flex-col gap-1.5 px-5 pb-5 pt-3">
-        <span className="flex items-baseline gap-2">
-          <span className="text-[20px] font-black">{club.nameKo}</span>
-          <span className="font-num text-[13px] font-bold text-ink-muted">{club.shortName}</span>
+        <span className="flex min-h-8 items-center gap-3 sm:min-h-10">
+          <span className="sm:hidden"><ClubMark club={club} size={32} /></span>
+          <span className="hidden sm:inline-flex"><ClubMark club={club} size={40} /></span>
+          <span className="flex flex-col">
+            <span className="text-[20px] font-black leading-tight">{club.nameKo}</span>
+            <span className="font-num text-[13px] font-bold text-ink-muted">{club.shortName}</span>
+          </span>
         </span>
         <span className="font-num text-[14px]">{club.standingText}</span>
         <span className="text-[13px] text-ink-muted">{club.managerText}</span>

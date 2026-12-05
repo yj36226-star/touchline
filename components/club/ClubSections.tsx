@@ -15,7 +15,7 @@ import type {
 import { RESULT_LABEL } from "@/lib/view-models/club";
 import { NAVER_EPL_SCHEDULE_URL } from "@/lib/view-models/links";
 import { TermTooltip } from "@/components/ui/TermTooltip";
-import { Badge, ClubChip, ExternalLink, NoData, SampleBadge, SectionCard } from "@/components/ui/primitives";
+import { Badge, ClubChip, ClubMark, ExternalLink, NoData, SampleBadge, SectionCard } from "@/components/ui/primitives";
 
 function Thumb({ url, initials, w, h }: { url: string | null; initials: string; w: number; h: number }) {
   const cls = "shrink-0 rounded-md bg-track object-cover object-top";
@@ -290,7 +290,7 @@ function StandingsTable({ rows, caption, gaps }: { rows: ({ kind: "row"; row: St
                 <th scope="row" className={`!text-left ${item.row.current ? "sticky left-0 z-[1] bg-highlight shadow-[1px_0_0_var(--color-line)]" : stickyCell}`}>
                   {item.row.current ? (
                     <span className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-black">
-                      <span aria-hidden="true" className="inline-block h-3 w-3 rounded-[3px] border border-black/10" style={{ background: item.row.club.color }} />
+                      <ClubMark club={item.row.club} size={20} />
                       {item.row.club.nameKo}
                     </span>
                   ) : (
@@ -319,7 +319,7 @@ function MatchRowCells({ m }: { m: ClubMatchView }) {
       <td className="text-right font-num">{m.gameweek ?? "–"}</td>
       <td>{m.venueLabel}</td>
       <th scope="row" className="!text-left">
-        <ClubChip club={m.opponent} size="sm" />
+        <ClubChip club={m.opponent} size="sm" markSize={20} />
       </th>
     </>
   );
@@ -411,7 +411,7 @@ export function SeasonSection({ view }: { view: ClubPageView }) {
                   {view.next.dateText} {view.next.timeText} (한국 시간)
                 </span>
                 <span>· {view.next.venueLabel} ·</span>
-                <ClubChip club={view.next.opponent} size="sm" />
+                <ClubChip club={view.next.opponent} size="sm" markSize={20} />
               </p>
               <ExternalLink href={NAVER_EPL_SCHEDULE_URL} className="inline-flex min-h-11 items-center text-[14px]">
                 중계·실시간 점수는 네이버 스포츠

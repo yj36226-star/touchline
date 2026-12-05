@@ -31,8 +31,10 @@ test("빅4 구단 페이지가 섹션·선수단·순위와 함께 렌더링된�
     await expect(page.getByText("공식 순위와 다를 수 있습니다").first(), href).toBeVisible();
     // 바로가기 띠
     await expect(page.getByRole("navigation", { name: "구단 페이지 바로가기" }), href).toBeVisible();
-    // 엠블럼·로고 이미지 없음: 머리말 카드 안 이미지는 0
-    await expect(page.locator("section#club img"), href).toHaveCount(0);
+    // 머리말 이미지는 저장소 안 구단 엠블럼만 (2026-12-05 사용자 결정, 리그 로고·외부 주소 금지)
+    const headerImgs = await page.locator("section#club img").evaluateAll((els) => els.map((e) => e.getAttribute("src") ?? ""));
+    expect(headerImgs.length, href).toBeGreaterThan(0);
+    for (const src of headerImgs) expect(src, href).toMatch(/^\/crests\/[A-Z]{3}\.svg$/);
     // 선수단 선수 이름은 선수 상세로 링크
     await expect(page.locator('section#squad a[href^="/players/"]').first(), href).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

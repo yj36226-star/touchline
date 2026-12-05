@@ -2,7 +2,8 @@
 // 구단 한 줄 요약(해석 문장)은 넣지 않는다 (사용자 결정 Q4). 사실 숫자와 기준만.
 import type { ReactNode } from "react";
 import type { ClubPageView } from "@/lib/view-models/club";
-import { ExternalLink, NoData } from "@/components/ui/primitives";
+import { ClubMark, ExternalLink, NoData } from "@/components/ui/primitives";
+import { crestPath } from "@/lib/view-models/crests";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -25,21 +26,30 @@ function SummaryNumber({ label, value, title, small = false }: { label: string; 
 export function ClubHeader({ view }: { view: ClubPageView }) {
   const { info, summary } = view;
   const m = info.manager;
+  const hasCrest = crestPath(view.shortName) !== null;
   return (
     <section aria-labelledby="club-title" id="club" className="card overflow-hidden !p-0">
       <div aria-hidden="true" className="h-1.5 w-full" style={{ background: view.color }} />
       <div className="flex flex-col gap-6 p-[18px] sm:p-8 md:flex-row md:items-stretch">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <p className="m-0 flex items-center gap-2 text-[13px] text-ink-muted">
-            <span aria-hidden="true" className="inline-block h-4 w-4 rounded-[3px] border border-black/10" style={{ background: view.color }} />
+            {hasCrest ? null : <span aria-hidden="true" className="inline-block h-4 w-4 rounded-[3px] border border-black/10" style={{ background: view.color }} />}
             <span className="font-num font-bold text-ink">{view.shortName}</span>
             <span>· {view.seasonLabel}</span>
           </p>
-          <div>
+          <div className="flex items-center gap-3 sm:gap-4">
+            {hasCrest ? (
+              <>
+                <span className="sm:hidden"><ClubMark club={view} size={48} /></span>
+                <span className="hidden sm:inline-flex"><ClubMark club={view} size={64} /></span>
+              </>
+            ) : null}
+            <div className="min-w-0">
             <h1 id="club-title" className="text-[32px] font-black leading-tight sm:text-[44px]">
               {view.nameKo}
             </h1>
             <p className="mt-1 text-[15px] text-ink-muted">{view.nameEn}</p>
+            </div>
           </div>
           <dl className="m-0 grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1.5">
             <Fact label="경기장">{info.stadium ?? <NoData />}</Fact>

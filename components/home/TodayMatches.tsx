@@ -27,11 +27,11 @@ export function TodayMatchList({ matches, dayLabel }: { matches: MatchRow[]; day
               <span className="font-num text-ink-muted">
                 {formatShortDate(m.date)} {kstTime(m.date)}
               </span>
-              <ClubChip club={{ ...m.homeClub, href: clubHref(m.homeClub.shortName) }} size="sm" />
+              <ClubChip club={{ ...m.homeClub, href: clubHref(m.homeClub.shortName) }} size="sm" markSize={20} />
               <span className="font-num font-bold">
                 {m.homeScore !== null && m.awayScore !== null ? `${m.homeScore} – ${m.awayScore}` : "vs"}
               </span>
-              <ClubChip club={{ ...m.awayClub, href: clubHref(m.awayClub.shortName) }} size="sm" />
+              <ClubChip club={{ ...m.awayClub, href: clubHref(m.awayClub.shortName) }} size="sm" markSize={20} />
               <span className="text-[12px] text-ink-muted">{m.finished ? "종료" : m.homeScore !== null ? "진행 중(지연)" : "예정"}</span>
             </li>
           ))}

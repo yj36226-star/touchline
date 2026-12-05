@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Analysis, ClubChip as ClubChipData } from "@/lib/view-models/common";
+import { crestPath } from "@/lib/view-models/crests";
 
 /** 섹션 카드: 제목(h2) + 오른쪽 보조 문구 */
 export function SectionCard({
@@ -96,21 +97,49 @@ export function SampleBadge({ title }: { title?: string }) {
  * href(빅4 구단 페이지)가 있으면 칩+이름 전체를 하나의 링크로, 밑줄은 이름에만 (club-page.md 1-2절).
  * 카드 전체가 이미 링크인 곳(선수 카드 등)에서는 link={false} 로 링크를 겹치지 않는다.
  */
+/**
+ * 구단 표시 기호: 엠블럼이 있으면 엠블럼(장식, 옆에 구단 이름이 있으므로 alt=""), 없으면 색상 칩.
+ * 엠블럼은 색·모양을 바꾸지 않는다(상표 변형 금지). 칩은 엠블럼 상자 안 가운데에 둬 이름 시작 위치를 맞춘다.
+ */
+export function ClubMark({
+  club,
+  size,
+  chipSize,
+}: {
+  club: Pick<ClubChipData, "shortName" | "color">;
+  size: 16 | 20 | 24 | 32 | 40 | 48 | 64;
+  chipSize?: 12 | 16;
+}) {
+  const src = crestPath(club.shortName);
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element -- 저장소 안 작은 SVG, 최적화 서버 불필요
+    return <img src={src} alt="" width={size} height={size} className="shrink-0 object-contain" style={{ width: size, height: size }} />;
+  }
+  const chip = chipSize ?? (size >= 24 ? 16 : 12);
+  return (
+    <span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center" style={{ width: Math.max(size, chip), height: Math.max(size, chip) }}>
+      <span className="inline-block rounded-[3px] border border-black/10" style={{ background: club.color, width: chip, height: chip }} />
+    </span>
+  );
+}
+
 export function ClubChip({
   club,
   size = "md",
   link = true,
   chipSize,
+  markSize,
 }: {
   club: ClubChipData;
   size?: "sm" | "md" | "lg";
   link?: boolean;
   /** 칩 사각형 크기만 바꿀 때 (머리말 16px) */
   chipSize?: 12 | 16;
+  /** 엠블럼 크기를 따로 정할 때 (경기 행 20px, docs/design/crest.md 1절) */
+  markSize?: 16 | 20 | 24;
 }) {
   const text = size === "sm" ? "text-[13px]" : size === "lg" ? "text-[15px]" : "text-[14px]";
-  const box = (chipSize ?? 12) === 16 ? "h-4 w-4" : "h-3 w-3";
-  const swatch = <span aria-hidden="true" className={`inline-block ${box} shrink-0 rounded-[3px] border border-black/10`} style={{ background: club.color }} />;
+  const swatch = <ClubMark club={club} size={markSize ?? (size === "sm" ? 16 : size === "lg" ? 24 : 20)} chipSize={chipSize} />;
   if (link && club.href) {
     return (
       <Link href={club.href} className={`group inline-flex min-h-11 items-center gap-1.5 font-bold text-ink no-underline ${text}`}>
