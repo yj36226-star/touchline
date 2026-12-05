@@ -160,9 +160,8 @@ export interface ClubSummaryView {
 
 export interface KeyPlayerView {
   label: string;
-  /** 용어 툴팁 키 (지표 사전) */
+  /** 용어 툴팁 키 (지표 사전). 라벨 전체에 툴팁을 단다 */
   termKey?: string;
-  termLabel?: string;
   slug: string;
   name: string;
   nameEn: string;
@@ -475,9 +474,9 @@ interface SquadEntry {
 
 function buildKeyPlayers(entries: SquadEntry[]): KeyPlayerView[] {
   const played = entries.filter((e): e is SquadEntry & { stat: ClubSeasonStatRecord } => e.stat !== null && e.stat.minutes > 0);
-  const card = (e: SquadEntry & { stat: ClubSeasonStatRecord }, label: string, valueText: string, term?: { key: string; label: string }): KeyPlayerView => ({
+  const card = (e: SquadEntry & { stat: ClubSeasonStatRecord }, label: string, valueText: string, termKey?: string): KeyPlayerView => ({
     label,
-    ...(term ? { termKey: term.key, termLabel: term.label } : {}),
+    ...(termKey ? { termKey } : {}),
     slug: e.player.slug,
     name: nameOf(e.player),
     nameEn: e.player.nameEn,
@@ -496,29 +495,26 @@ function buildKeyPlayers(entries: SquadEntry[]): KeyPlayerView[] {
   const ga = (e: SquadEntry & { stat: ClubSeasonStatRecord }) => e.stat.goals + e.stat.assists;
   const scorer = top(played, (a, b) => ga(b) - ga(a) || a.stat.minutes - b.stat.minutes || byName(a, b));
   if (scorer && ga(scorer) > 0) {
-    out.push(card(scorer, "최다 공격포인트", `${scorer.stat.goals}골 ${scorer.stat.assists}도움`, { key: "attacking-points", label: "공격포인트" }));
+    out.push(card(scorer, "최다 공격포인트", `${scorer.stat.goals}골 ${scorer.stat.assists}도움`, "attacking-points"));
   }
 
   const creator = top(played, (a, b) => b.stat.xgi - a.stat.xgi || byName(a, b));
   if (creator && creator.stat.xgi > 0) {
     out.push(
-      card(creator, "기회 관여 1위", `xGI ${creator.stat.xgi.toFixed(1)} (xG ${creator.stat.xg.toFixed(1)} · xA ${creator.stat.xa.toFixed(1)})`, {
-        key: "xgi",
-        label: "기회 관여(xGI)",
-      }),
+      card(creator, "기회 관여 1위", `xGI ${creator.stat.xgi.toFixed(1)} (xG ${creator.stat.xg.toFixed(1)} · xA ${creator.stat.xa.toFixed(1)})`, "xgi"),
     );
   }
 
   const outfield = played.filter((e) => e.player.position !== "GK" && e.stat.defensiveContribution !== null);
   const defender = top(outfield, (a, b) => (b.stat.defensiveContribution ?? 0) - (a.stat.defensiveContribution ?? 0) || byName(a, b));
   if (defender && (defender.stat.defensiveContribution ?? 0) > 0) {
-    out.push(card(defender, "수비 기여 1위 (필드)", `수비 기여 ${formatInt(defender.stat.defensiveContribution ?? 0)}`, { key: "defensive-contribution", label: "수비 기여" }));
+    out.push(card(defender, "수비 기여 1위 (필드)", `수비 기여 ${formatInt(defender.stat.defensiveContribution ?? 0)}`, "defensive-contribution"));
   } else {
     const keeper = top(
       played.filter((e) => e.player.position === "GK"),
       (a, b) => b.stat.cleanSheets - a.stat.cleanSheets || b.stat.minutes - a.stat.minutes || byName(a, b),
     );
-    if (keeper) out.push(card(keeper, "최다 클린시트 (골키퍼)", `클린시트 ${keeper.stat.cleanSheets}`, { key: "clean-sheet", label: "클린시트" }));
+    if (keeper) out.push(card(keeper, "최다 클린시트 (골키퍼)", `클린시트 ${keeper.stat.cleanSheets}`, "clean-sheet"));
   }
   return out;
 }

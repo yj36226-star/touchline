@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { listMatchesBetween, type MatchRow } from "@/lib/db/queries/matches";
 import { NAVER_EPL_SCHEDULE_URL, kstDayRange } from "@/lib/view-models/links";
 import { formatShortDate } from "@/lib/view-models/format";
+import { clubHref } from "@/lib/view-models/club-slugs";
 import { ClubChip, ExternalLink, NoData } from "@/components/ui/primitives";
 
 function kstTime(d: Date): string {
@@ -26,11 +27,11 @@ export function TodayMatchList({ matches, dayLabel }: { matches: MatchRow[]; day
               <span className="font-num text-ink-muted">
                 {formatShortDate(m.date)} {kstTime(m.date)}
               </span>
-              <ClubChip club={m.homeClub} size="sm" />
+              <ClubChip club={{ ...m.homeClub, href: clubHref(m.homeClub.shortName) }} size="sm" />
               <span className="font-num font-bold">
                 {m.homeScore !== null && m.awayScore !== null ? `${m.homeScore} – ${m.awayScore}` : "vs"}
               </span>
-              <ClubChip club={m.awayClub} size="sm" />
+              <ClubChip club={{ ...m.awayClub, href: clubHref(m.awayClub.shortName) }} size="sm" />
               <span className="text-[12px] text-ink-muted">{m.finished ? "종료" : m.homeScore !== null ? "진행 중(지연)" : "예정"}</span>
             </li>
           ))}

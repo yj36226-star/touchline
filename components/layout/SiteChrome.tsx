@@ -12,7 +12,7 @@ export function SiteHeader() {
           <span className="font-num text-[22px] font-bold tracking-wide">Player Lens</span>
           <span className="text-[13px] text-[#B8C0CC]">플레이어 렌즈</span>
         </Link>
-        <nav aria-label="주요 메뉴" className="flex-1 basis-auto">
+        <nav aria-label="주요 메뉴" className="-mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:flex-1 sm:basis-auto sm:overflow-visible sm:px-0">
           <Suspense fallback={<NavList pathname={null} />}>
             <NavLinks />
           </Suspense>

@@ -58,8 +58,8 @@ export function ProfileInfo({ profile }: { profile: ProfileView }) {
     <div className="flex min-w-0 flex-1 basis-[320px] flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         {profile.club ? (
-          <span className="rounded-full bg-[#F3F4F0] px-2.5 py-1">
-            <ClubChip club={profile.club} size="sm" />
+          <span className="pr-1">
+            <ClubChip club={profile.club} size="lg" />
           </span>
         ) : (
           <Badge>소속 정보 없음</Badge>
