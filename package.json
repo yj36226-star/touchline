@@ -24,7 +24,8 @@
     "crests:apply": "tsx scripts/crests.ts apply",
     "crests:takedown": "tsx scripts/crests.ts takedown",
     "contact:list": "tsx scripts/contact.ts list",
-    "contact:done": "tsx scripts/contact.ts done"
+    "contact:done": "tsx scripts/contact.ts done",
+    "photos:improve": "tsx scripts/photos-improve.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",

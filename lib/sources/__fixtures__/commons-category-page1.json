@@ -1,0 +1,203 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gcmcontinue": "timestamp|20230101000000|123",
+  "continue": "gcmcontinue||"
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 79287437,
+    "ns": 6,
+    "title": "File:Arsenal players training before 2019 UEFA Europa League final 06.jpg",
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 297157,
+      "width": 1050,
+      "height": 700,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Arsenal_players_training_before_2019_UEFA_Europa_League_final_06.jpg/500px-Arsenal_players_training_before_2019_UEFA_Europa_League_final_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "thumbwidth": 480,
+      "thumbheight": 320,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Arsenal_players_training_before_2019_UEFA_Europa_League_final_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Arsenal_players_training_before_2019_UEFA_Europa_League_final_06.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/79287437",
+      "extmetadata": {
+       "Categories": {
+        "value": "Bernd Leno|Files from external sources with reviewed licenses|Eddie Nketiah|Bukayo Saka|Photographs from farsnews.ir|Petr Čech in 2019|Photos by Amir Hosseini for Fars News Agency|2019-05-28 Arsenal F.C. training",
+        "source": "commons-categories",
+        "hidden": ""
+       },
+       "ImageDescription": {
+        "value": "تمرین تیم فوتبال آرسنال پیش از فینال لیگ قهرمانان اروپا ۲۰۱۹",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2019-05-28",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "Amir Hosseini",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY 4.0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by/4.0",
+        "source": "commons-desc-page"
+       }
+      },
+      "mime": "image/jpeg"
+     }
+    ]
+   },
+   {
+    "pageid": 131660667,
+    "ns": 6,
+    "title": "File:Premier League Newcastle-Arsenal 2023-05-07 15.jpg",
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 114358,
+      "width": 1600,
+      "height": 747,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Premier_League_Newcastle-Arsenal_2023-05-07_15.jpg/500px-Premier_League_Newcastle-Arsenal_2023-05-07_15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "thumbwidth": 480,
+      "thumbheight": 224,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Premier_League_Newcastle-Arsenal_2023-05-07_15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Premier_League_Newcastle-Arsenal_2023-05-07_15.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/131660667",
+      "extmetadata": {
+       "Categories": {
+        "value": "Martin Ødegaard|Sven Botman|Alexander Isak|Gabriel Martinelli|Bukayo Saka|Jakub Kiwior|Self-published work|Gabriel Jesus in 2023|Newcastle United vs Arsenal, 7 May 2023|Chris Kavanagh",
+        "source": "commons-categories",
+        "hidden": ""
+       },
+       "ImageDescription": {
+        "value": "Premier League match between Newcastle-Arsenal 2023-05-07",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2023-05-07",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:SonoGrazy\" title=\"User:SonoGrazy\">SonoGrazy</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 4.0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "commons-desc-page"
+       }
+      },
+      "mime": "image/jpeg"
+     }
+    ]
+   },
+   {
+    "pageid": 170603724,
+    "ns": 6,
+    "title": "File:1 bukayo saka arsenal 2025.jpg",
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 25011212,
+      "width": 8640,
+      "height": 12336,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/1_bukayo_saka_arsenal_2025.jpg/500px-1_bukayo_saka_arsenal_2025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "thumbwidth": 480,
+      "thumbheight": 685,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/1_bukayo_saka_arsenal_2025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:1_bukayo_saka_arsenal_2025.jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/170603724",
+      "extmetadata": {
+       "Categories": {
+        "value": "Personality rights warning|Bukayo Saka|Self-published work|Images with extracted images|Gigapixel retouched pictures|Arsenal v AC Milan, 23 July 2025",
+        "source": "commons-categories",
+        "hidden": ""
+       },
+       "ImageDescription": {
+        "value": "bukayo saka",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2025-07-23 21:10:56",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Chensiyuan\" title=\"User:Chensiyuan\">Chensiyuan</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 4.0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "commons-desc-page"
+       }
+      },
+      "mime": "image/jpeg"
+     }
+    ]
+   },
+   {
+    "pageid": 170788318,
+    "ns": 6,
+    "title": "File:1 bukayo saka arsenal 2025 (cropped).jpg",
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 2440675,
+      "width": 2715,
+      "height": 3207,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/1_bukayo_saka_arsenal_2025_%28cropped%29.jpg/500px-1_bukayo_saka_arsenal_2025_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "thumbwidth": 480,
+      "thumbheight": 567,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/1_bukayo_saka_arsenal_2025_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:1_bukayo_saka_arsenal_2025_(cropped).jpg",
+      "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/170788318",
+      "extmetadata": {
+       "Categories": {
+        "value": "Personality rights warning|Bukayo Saka|Self-published work|Extracted images|Gigapixel retouched pictures|Arsenal v AC Milan, 23 July 2025",
+        "source": "commons-categories",
+        "hidden": ""
+       },
+       "ImageDescription": {
+        "value": "bukayo saka",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2025-07-23 21:10:56",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Chensiyuan\" title=\"User:Chensiyuan\">Chensiyuan</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 4.0",
+        "source": "commons-desc-page",
+        "hidden": ""
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "commons-desc-page"
+       }
+      },
+      "mime": "image/jpeg"
+     }
+    ]
+   }
+  ]
+ }
+}
