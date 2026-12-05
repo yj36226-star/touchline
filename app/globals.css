@@ -1,81 +1,137 @@
 @import "tailwindcss";
 
-/* 디자인 토큰 — CLAUDE.md 11장 (시안 기준) */
+/*
+ * 디자인 토큰 — CLAUDE.md 11장 (2026-12-05 사용자 결정: 시안 B "원장형·데이터 보드").
+ * 기준 시안: docs/design/variants/ledger/style.css
+ * 이름은 예전 밝은 토큰과 같게 두고 값만 어두운 보드 값으로 바꿨다 (화면 코드가 이름으로만 색을 쓰게).
+ */
 @theme {
-  --color-bg: #f5f6f2;
-  --color-card: #ffffff;
-  --color-ink: #0e1726;
-  --color-ink-muted: #4a5565;
-  --color-line: #e2e5de;
-  --color-accent: #1d4ed8;
-  --color-warn: #c2410c;
-  --color-up: #15803d;
+  /* 기본 6색 + 강조 3색 (시안 그대로) */
+  --color-bg: #0a101d; /* 바탕 */
+  --color-card: #141d30; /* 타일 */
+  --color-tile2: #1c2740; /* 겹친 타일 (타일 안의 상자·막대 바탕) */
+  --color-ink: #eef2f8; /* 본문 */
+  --color-ink-muted: #a7b2c5; /* 보조 텍스트 */
+  --color-accent: #7aa7ff; /* 강조(파랑) */
+  --color-warn: #fb923c; /* 사건·경고(주황) */
+  --color-up: #4ade80; /* 상승(초록) */
 
-  /* 파생 토큰 (docs/design/system.md 2-2). 코드에 하드코딩된 값과 같은 값 */
-  --color-ink-strong: #2a3444;
-  --color-line-soft: #eceee8;
-  --color-track: #e8ebe4;
-  --color-avatar-ink: #5b6472;
-  --color-surface-muted: #eef0ea;
-  --color-pending: #f3f4f0;
-  --color-accent-soft: #e6ecfb;
-  --color-highlight: #f0f4fe;
-  --color-accent-hover: #1e40af;
-  --color-warn-soft: #fdecdf;
-  --color-warn-ink: #9a3412;
-  --color-up-soft: #e7f4ea;
-  --color-up-ink: #166534;
-  --color-head-muted: #b8c0cc;
-  --color-head-field: #1c2738;
+  /* 파생 토큰. 대비는 docs/phase6-frontend-report.md 의 자동 검사 표 참고 */
+  --color-line: #22304d; /* 표 줄·구분선 */
+  --color-line-soft: #22304d;
+  --color-ink-strong: #d5dce8;
+  --color-track: #1c2740; /* 막대 바탕 */
+  --color-bar-muted: #4a5a7a; /* 회색 막대 (글자 아님) */
+  --color-avatar-ink: #a7b2c5;
+  --color-surface-muted: #1c2740;
+  --color-surface-hover: #2a3858;
+  --color-pending: #1c2740;
+  --color-accent-soft: #1e2d52;
+  --color-highlight: #1c2740;
+  --color-accent-hover: #a5c3ff;
+  --color-on-accent: #0a101d; /* 파랑 바탕 위 글자 */
+  --color-warn-soft: #3b2410;
+  --color-warn-ink: #fdba74;
+  --color-up-soft: #0f2e1c;
+  --color-up-ink: #86efac;
+  --color-head-muted: #a7b2c5;
+  --color-head-field: #141d30;
+  --color-placeholder: #8994a8;
+  /* 엠블럼 받침: 어두운 바탕에서 남색·검정 엠블럼이 묻히지 않게 (docs/phase6-frontend-report.md) */
+  --color-crest-plate: #eef2f8;
 
   --radius-card: 14px;
 
+  /* 보드 3단 배치가 시작되는 폭 (시안 B: 1100px 미만은 타일을 쌓는다) */
+  --breakpoint-board: 68.75rem; /* 1100px */
+
   --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
   --font-num: var(--font-space-grotesk), var(--font-noto-sans-kr), sans-serif;
+  /* 로고 글자 전용 (Big Shoulders 900). 본문·숫자에는 쓰지 않는다 */
+  --font-logo: var(--font-logo-face), "Arial Narrow", sans-serif;
+}
+
+html {
+  color-scheme: dark;
+  scroll-padding-top: 16px;
 }
 
 body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
 }
 
-/* 공통 카드 (시안: 흰 배경, 테두리, 라운드 14px) */
+a {
+  text-underline-offset: 3px;
+}
+
+::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+
 @layer components {
+  /* 보드: 12칸 격자, 타일 사이 8px (시안 .board). 1100px 미만은 페이지가 칸 수를 줄인다 */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* 타일 (예전 .card 이름 유지). 테두리 없이 바탕색 차이로만 구분 */
   .card {
     background: var(--color-card);
-    border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
     padding: 24px;
+    min-width: 0;
   }
-  @media (max-width: 639px) {
+  @media (max-width: 699px) {
     .card {
-      padding: 18px;
+      padding: 20px 16px;
     }
   }
 
   /* 기록 표: 모바일에서는 바깥 상자가 가로 스크롤 (CLAUDE.md 11장) */
   .data-table th,
   .data-table td {
-    padding: 12px 10px;
+    padding: 11px 10px;
     text-align: left;
-    border-bottom: 1px solid #eceee8;
+    box-shadow: inset 0 -1px 0 var(--color-line);
     font-size: 14px;
     white-space: nowrap;
   }
   .data-table th {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--color-ink-muted);
-    font-weight: 700;
+    font-weight: 500;
+  }
+
+  /* 숫자 글꼴 (Space Grotesk) */
+  .num {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
   }
 }
 
 /* 키보드 초점 표시 */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-html {
-  scroll-padding-top: 16px;
+/* 동작 줄이기 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

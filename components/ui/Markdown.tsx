@@ -11,7 +11,7 @@ function InlineView({ items }: { items: Inline[] }) {
         if (it.type === "strong") return <strong key={i}>{it.text}</strong>;
         if (it.type === "code")
           return (
-            <code key={i} className="rounded bg-[#EEF0EA] px-1 py-0.5 font-mono text-[0.9em]">
+            <code key={i} className="rounded bg-surface-muted px-1 py-0.5 font-mono text-[0.9em]">
               {it.text}
             </code>
           );
@@ -32,8 +32,8 @@ function InlineView({ items }: { items: Inline[] }) {
 }
 
 const HEADING_CLASS: Record<number, string> = {
-  2: "mt-4 text-[24px] font-black",
-  3: "mt-3 text-[19px] font-black",
+  2: "mt-4 text-[24px] font-bold",
+  3: "mt-3 text-[19px] font-bold",
   4: "mt-2 text-[16px] font-bold",
   5: "mt-2 text-[15px] font-bold",
 };
@@ -99,7 +99,7 @@ export function Markdown({ blocks, shift = 1 }: { blocks: Block[]; shift?: numbe
             );
           case "quote":
             return (
-              <blockquote key={i} className="m-0 flex flex-col gap-2 rounded-[10px] border-l-4 border-warn bg-[#FDF6F0] px-4 py-3">
+              <blockquote key={i} className="m-0 flex flex-col gap-2 rounded-[10px] border-l-4 border-warn bg-warn-soft px-4 py-3">
                 {b.paragraphs.map((p, j) => (
                   <p key={j} className="m-0">
                     <InlineView items={p} />
@@ -109,7 +109,7 @@ export function Markdown({ blocks, shift = 1 }: { blocks: Block[]; shift?: numbe
             );
           case "code":
             return (
-              <pre key={i} className="m-0 overflow-x-auto rounded-[10px] bg-[#F3F4F0] p-4 font-mono text-[13px] leading-relaxed" tabIndex={0}>
+              <pre key={i} className="m-0 overflow-x-auto rounded-[10px] bg-pending p-4 font-mono text-[13px] leading-relaxed" tabIndex={0}>
                 <code>{b.text}</code>
               </pre>
             );
