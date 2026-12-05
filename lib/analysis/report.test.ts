@@ -1,4 +1,4 @@
-// 레이더 + 스카우팅 리포트
+// 방사형 그래프 + 스카우팅 리포트
 import { describe, expect, it } from "vitest";
 import { CTX, pool, statLine } from "./__fixtures__/factories";
 import { REPORT_MAX_PER_GROUP, RADAR_METRICS } from "./config";
@@ -29,7 +29,7 @@ describe("buildRadar", () => {
     expect(r.weaknesses).toEqual(expect.arrayContaining(["defcon_p90", "recoveries_p90"]));
     expect(r.summary.id).toBe("radar.mixed");
     expect(r.summary.text).toMatch(/약점은 .+다\.$/);
-    expect(r.ariaLabel).toContain("레이더 차트");
+    expect(r.ariaLabel).toContain("방사형 그래프");
     expect(r.summary.evidence.length).toBeGreaterThan(0);
   });
   it("평균권 선수", () => {

@@ -45,7 +45,7 @@ describe("지표 목록", () => {
     for (const map of [KEY_METRICS, RADAR_METRICS, FORM_METRICS])
       for (const keys of Object.values(map)) for (const k of keys) expect(METRICS[k]).toBeDefined();
   });
-  it("리포트 후보는 카드·레이더 합집합이고 중복이 없다", () => {
+  it("리포트 후보는 카드·방사형 그래프 합집합이고 중복이 없다", () => {
     const r = reportMetrics("MID");
     expect(new Set(r).size).toBe(r.length);
     for (const k of [...KEY_METRICS.MID, ...RADAR_METRICS.MID]) expect(r).toContain(k);

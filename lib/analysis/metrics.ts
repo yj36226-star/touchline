@@ -21,7 +21,7 @@ export interface MetricDef {
   key: MetricKey;
   /** 화면 라벨 (한국어) */
   label: string;
-  /** 짧은 라벨 (레이더 축) */
+  /** 짧은 라벨 (방사형 그래프 축) */
   shortLabel: string;
   group: MetricGroup;
   /** true = 높을수록 좋음 */
@@ -139,8 +139,8 @@ const p90Defs: MetricDef[] = [
   },
   {
     key: "recoveries_p90",
-    label: "90분당 볼 회수",
-    shortLabel: "볼 회수",
+    label: "90분당 공 따내기",
+    shortLabel: "공 따내기",
     group: "defending",
     higherIsBetter: true,
     teamDependent: false,
@@ -151,7 +151,7 @@ const p90Defs: MetricDef[] = [
   },
   {
     key: "cbi_p90",
-    label: "90분당 클리어런스·블록·인터셉트",
+    label: "90분당 걷어내기·막기·가로채기",
     shortLabel: "CBI",
     group: "defending",
     higherIsBetter: true,

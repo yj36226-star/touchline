@@ -1,4 +1,4 @@
-// 폼 분석: 최근 5경기 vs 시즌, 사건(감독 교체·부상 등) 전후 비교, 경기별 한 줄 코멘트 (CLAUDE.md 8장 9번, 9장 맥락 분리).
+// 경기력 분석: 최근 5경기 vs 시즌, 사건(감독 교체·부상 등) 전후 비교, 경기별 한 줄 평 (CLAUDE.md 8장 9번, 9장 맥락 분리).
 import {
   CLEAN_SHEET_MIN_MINUTES,
   DEFCON_MATCH_THRESHOLD,
@@ -150,7 +150,7 @@ export function compareRecentForm(matches: MatchLine[], position: Position, wind
   } else if (recent.lowSample) {
     insight = {
       id: "form.low-sample",
-      text: `${recent.label} 출전이 ${formatMinutes(recent.minutes)}뿐이라 최근 폼을 판단하기 이르다.`,
+      text: `${recent.label} 출전이 ${formatMinutes(recent.minutes)}뿐이라 최근 경기력을 판단하기 이르다.`,
       evidence: evidenceBase,
       confidence: "low",
       tone: "neutral",
@@ -238,7 +238,7 @@ export function compareAroundEvent(matches: MatchLine[], position: Position, eve
 }
 
 // ---------------------------------------------------------------------------
-// 경기별 한 줄 코멘트 (최근 5경기 기록표). 그 경기의 기록 사실만 요약한다.
+// 경기별 한 줄 평 (최근 5경기 기록표). 그 경기의 기록 사실만 요약한다.
 // ---------------------------------------------------------------------------
 
 export function matchComment(m: MatchLine, position: Position): Insight {
@@ -280,7 +280,7 @@ export function matchComment(m: MatchLine, position: Position): Insight {
       label: "수비 기여",
       value: m.defensiveContribution,
       display: `${m.defensiveContribution}회`,
-      context: `FPL 보너스 기준 ${defconMin}회`,
+      context: `FPL 가산점 기준 ${defconMin}회`,
     });
     if (tone === "neutral") tone = "positive";
   }

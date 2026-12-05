@@ -221,7 +221,7 @@ export function creationInsight(player: SeasonStatLine, sample: SampleInfo): Ins
 
 /**
  * 프로필 헤더 한 줄 요약 (CLAUDE.md 8장 1번).
- * 스카우팅 리포트와 어긋나지 않도록 포지션 분석 지표 전체(카드·레이더 합집합)에서 고른다.
+ * 스카우팅 리포트와 어긋나지 않도록 포지션 분석 지표 전체(카드·방사형 그래프 합집합)에서 고른다.
  */
 export function headlineInsight(pp: PlayerPercentiles): Insight {
   const pos = POSITION_LABEL[pp.position];
