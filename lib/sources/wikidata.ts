@@ -360,6 +360,36 @@ export function parseCandidates(data: unknown): WikidataCandidate[] {
   return out;
 }
 
+/**
+ * 구단 로고 이미지(P154) 질의 (Phase 4d 구단 엠블럼). 폐기(deprecated) 순위는 뺀다.
+ * 값은 커먼즈 파일(Special:FilePath 주소). 라이선스는 커먼즈 API 로 따로 확인한다.
+ */
+export function buildClubLogoQuery(qids: string[]): string {
+  assertQids(qids);
+  return `SELECT ?club ?logo ?rank WHERE {
+  VALUES ?club { ${qids.map((q) => `wd:${q}`).join(" ")} }
+  ?club p:P154 ?st . ?st ps:P154 ?logo ; wikibase:rank ?rank .
+  FILTER(?rank != wikibase:DeprecatedRank)
+}`;
+}
+
+/** 구단 QID → 커먼즈 로고 파일명. 진술이 여럿이면 선호(preferred) 순위, 같으면 파일명 순으로 하나. */
+export function parseClubLogos(data: unknown): Map<string, string> {
+  const rows = sparqlSchema.parse(data).results.bindings;
+  const best = new Map<string, { file: string; preferred: boolean }>();
+  for (const b of rows) {
+    const qid = qidOf(b.club?.value);
+    const file = commonsFileName(b.logo?.value);
+    if (!qid || !file) continue;
+    const preferred = (b.rank?.value ?? "").endsWith("PreferredRank");
+    const cur = best.get(qid);
+    if (!cur || (preferred && !cur.preferred) || (preferred === cur.preferred && file < cur.file)) {
+      best.set(qid, { file, preferred });
+    }
+  }
+  return new Map([...best].map(([k, v]) => [k, v.file]));
+}
+
 function chunk<T>(list: T[], size: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
@@ -406,6 +436,14 @@ export function createWikidataClient(cfg: HttpClientConfig, minIntervalMs = WIKI
       const result = new Map<string, WikidataClubProfile>();
       for (const part of chunk([...new Set(qids)].sort(), 20)) {
         for (const [k, v] of parseClubProfiles(await query(buildClubProfileQuery(part), opts), opts.asOf)) result.set(k, v);
+      }
+      return result;
+    },
+    /** 구단 로고 파일명(P154). 구단 20개면 질의 1회 */
+    async clubLogos(qids: string[], opts: { force?: boolean } = {}) {
+      const result = new Map<string, string>();
+      for (const part of chunk([...new Set(qids)].sort(), 50)) {
+        for (const [k, v] of parseClubLogos(await query(buildClubLogoQuery(part), opts))) result.set(k, v);
       }
       return result;
     },

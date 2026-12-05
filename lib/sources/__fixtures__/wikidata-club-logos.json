@@ -1,0 +1,27 @@
+{
+  "head": { "vars": ["club", "logo", "rank"] },
+  "results": {
+    "bindings": [
+      {
+        "club": { "type": "uri", "value": "http://www.wikidata.org/entity/Q1130849" },
+        "logo": { "type": "uri", "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Logo%20Liverpool%20FC%20%282024%29.png" },
+        "rank": { "type": "uri", "value": "http://wikiba.se/ontology#NormalRank" }
+      },
+      {
+        "club": { "type": "uri", "value": "http://www.wikidata.org/entity/Q9617" },
+        "logo": { "type": "uri", "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Zzz%20old%20crest.svg" },
+        "rank": { "type": "uri", "value": "http://wikiba.se/ontology#NormalRank" }
+      },
+      {
+        "club": { "type": "uri", "value": "http://www.wikidata.org/entity/Q9617" },
+        "logo": { "type": "uri", "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Test%20crest.svg" },
+        "rank": { "type": "uri", "value": "http://wikiba.se/ontology#PreferredRank" }
+      },
+      {
+        "club": { "type": "uri", "value": "http://www.wikidata.org/entity/Q9616" },
+        "logo": { "type": "literal", "value": "not a file path" },
+        "rank": { "type": "uri", "value": "http://wikiba.se/ontology#NormalRank" }
+      }
+    ]
+  }
+}

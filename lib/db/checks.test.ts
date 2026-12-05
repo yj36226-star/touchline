@@ -197,3 +197,29 @@ describe("DB CHECK 제약 (Phase 1c)", () => {
     expect(() => insertEvent({ title: "가".repeat(121) })).toThrow();
   });
 });
+
+describe("DB CHECK 제약 (Phase 4d 구단 엠블럼)", () => {
+  const insertCrest = (v: { imagePath?: string; imageUrl?: string; source?: string; sourceName?: string }) =>
+    db
+      .prepare(`INSERT INTO ClubCrest (clubId, imagePath, source, sourceName, imageUrl, checkedAt) VALUES (1, ?, ?, ?, ?, '2026-12-05')`)
+      .run(
+        v.imagePath ?? "/crests/ARS.svg",
+        v.source ?? "premierleague",
+        v.sourceName ?? "프리미어리그",
+        v.imageUrl ?? "https://resources.premierleague.com/premierleague/badges/t3.svg",
+      );
+
+  it("원본 주소 http(s)·경로는 /crests/ 아래·출처 종류 제한", () => {
+    expect(() => insertCrest({})).not.toThrow();
+    db.exec("DELETE FROM ClubCrest");
+    expect(() => insertCrest({ imagePath: "https://evil.example/x.svg" })).toThrow();
+    expect(() => insertCrest({ imagePath: "/crests/../x.svg" })).toThrow();
+    expect(() => insertCrest({ imageUrl: "ftp://x" })).toThrow();
+    expect(() => insertCrest({ source: "transfermarkt" })).toThrow();
+    expect(() => insertCrest({ sourceName: " " })).toThrow();
+  });
+  it("구단 하나에 엠블럼 하나", () => {
+    insertCrest({});
+    expect(() => insertCrest({})).toThrow();
+  });
+});

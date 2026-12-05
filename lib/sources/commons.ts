@@ -142,6 +142,103 @@ export function parseImageInfo(
   return out;
 }
 
+// ---- 구단 엠블럼 (Phase 4d) ----
+// 사진과 같은 라이선스 필터를 쓴다. 엠블럼은 촬영자가 아니라 "저작자" 칸이 구단 이름인 경우가 많고
+// 퍼블릭 도메인(PD-textlogo 등)이면 비어 있을 수 있어 저작자는 있으면 기록만 한다.
+
+export interface CommonsCrestInfo {
+  fileName: string;
+  /** 원본 파일 주소 (upload.wikimedia.org) */
+  originalUrl: string;
+  sourcePageUrl: string;
+  license: string;
+  licenseUrl: string | null;
+  author: string | null;
+  /** 커먼즈가 주는 파일 SHA-1. 바뀌었을 때만 다시 받는 기준 */
+  sha1: string;
+  mime: string;
+  width: number;
+  height: number;
+  /** 커먼즈 "Restrictions" (예: trademarked) */
+  restrictions: string | null;
+}
+
+export type CrestInfoResult = { crest: CommonsCrestInfo } | { rejected: "missing" | "license" | "format"; detail?: string };
+
+const crestPageSchema = z.object({
+  title: z.string(),
+  missing: z.boolean().optional(),
+  imageinfo: z
+    .array(
+      z.object({
+        url: z.string(),
+        descriptionurl: z.string(),
+        sha1: z.string(),
+        mime: z.string(),
+        width: z.number(),
+        height: z.number(),
+        extmetadata: z
+          .object({ LicenseShortName: metaValue, LicenseUrl: metaValue, Artist: metaValue, Restrictions: metaValue })
+          .partial()
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+const crestResponseSchema = z.object({
+  query: z
+    .object({
+      normalized: z.array(z.object({ from: z.string(), to: z.string() })).optional(),
+      pages: z.array(crestPageSchema),
+    })
+    .optional(),
+});
+
+export const CREST_MIMES = ["image/svg+xml", "image/png"] as const;
+
+export function parseCrestInfo(data: unknown, requested: string[]): Map<string, CrestInfoResult> {
+  const parsed = crestResponseSchema.parse(data);
+  const normalized = new Map((parsed.query?.normalized ?? []).map((n) => [n.from, n.to]));
+  const byTitle = new Map((parsed.query?.pages ?? []).map((p) => [p.title, p]));
+  const out = new Map<string, CrestInfoResult>();
+  for (const fileName of requested) {
+    const t = fileTitle(fileName);
+    const page = byTitle.get(normalized.get(t) ?? t);
+    const info = page?.imageinfo?.[0];
+    if (!page || page.missing || !info) {
+      out.set(fileName, { rejected: "missing" });
+      continue;
+    }
+    const meta = info.extmetadata ?? {};
+    const license = normalizeLicense(meta.LicenseShortName?.value);
+    if (!license) {
+      out.set(fileName, { rejected: "license", detail: meta.LicenseShortName?.value });
+      continue;
+    }
+    if (!(CREST_MIMES as readonly string[]).includes(info.mime)) {
+      out.set(fileName, { rejected: "format", detail: info.mime });
+      continue;
+    }
+    const author = htmlToText(meta.Artist?.value ?? "");
+    out.set(fileName, {
+      crest: {
+        fileName,
+        originalUrl: cleanUrl(info.url),
+        sourcePageUrl: cleanUrl(info.descriptionurl),
+        license,
+        licenseUrl: meta.LicenseUrl?.value ? cleanUrl(meta.LicenseUrl.value) : null,
+        author: author ? author.slice(0, 300) : null,
+        sha1: info.sha1.toLowerCase(),
+        mime: info.mime,
+        width: info.width,
+        height: info.height,
+        restrictions: meta.Restrictions?.value ? htmlToText(meta.Restrictions.value) || null : null,
+      },
+    });
+  }
+  return out;
+}
+
 export function createCommonsClient(cfg: HttpClientConfig) {
   return {
     /** 파일명 → 사진 정보. 한 번에 최대 50개 (MediaWiki titles 제한). */
@@ -165,6 +262,29 @@ export function createCommonsClient(cfg: HttpClientConfig) {
           force: opts.force,
         });
         for (const [k, v] of parseImageInfo(r.data, part)) result.set(k, v);
+      }
+      return result;
+    },
+    /** 엠블럼 파일 정보 (원본 주소·SHA-1·크기·라이선스). 한 번에 최대 50개 */
+    async crestInfo(fileNames: string[], opts: { force?: boolean } = {}) {
+      const result = new Map<string, CrestInfoResult>();
+      const unique = [...new Set(fileNames)].sort();
+      for (let i = 0; i < unique.length; i += 50) {
+        const part = unique.slice(i, i + 50);
+        const params = new URLSearchParams({
+          action: "query",
+          format: "json",
+          formatversion: "2",
+          prop: "imageinfo",
+          iiprop: "url|extmetadata|sha1|mime|size",
+          iiextmetadatafilter: "LicenseShortName|LicenseUrl|Artist|Restrictions",
+          titles: part.map(fileTitle).join("|"),
+        });
+        const r = await fetchJson(cfg, "commons", `${COMMONS_API}?${params}`, {
+          ttlMs: COMMONS_TTL_MS,
+          force: opts.force,
+        });
+        for (const [k, v] of parseCrestInfo(r.data, part)) result.set(k, v);
       }
       return result;
     },

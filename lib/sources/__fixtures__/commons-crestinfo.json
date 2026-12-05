@@ -1,0 +1,85 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "normalized": [{ "fromencoded": false, "from": "File:Test_crest.svg", "to": "File:Test crest.svg" }],
+    "pages": [
+      {
+        "pageid": 155891961,
+        "ns": 6,
+        "title": "File:Logo Liverpool FC (2024).png",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 22777,
+            "width": 520,
+            "height": 199,
+            "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/Logo_Liverpool_FC_%282024%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Logo_Liverpool_FC_(2024).png",
+            "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/155891961",
+            "sha1": "324dcd9d66acebe3dbdb669dadbd2e192529fc89",
+            "extmetadata": {
+              "Artist": { "value": "Liverpool FC", "source": "commons-desc-page" },
+              "LicenseShortName": { "value": "Public domain", "source": "commons-desc-page", "hidden": "" },
+              "Restrictions": { "value": "trademarked", "source": "commons-desc-page", "hidden": "" }
+            },
+            "mime": "image/png"
+          }
+        ]
+      },
+      {
+        "pageid": 1,
+        "ns": 6,
+        "title": "File:Test crest.svg",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 120,
+            "width": 100,
+            "height": 120,
+            "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Test_crest.svg",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Test_crest.svg",
+            "sha1": "ABCDEF0123456789ABCDEF0123456789ABCDEF01",
+            "extmetadata": {
+              "LicenseShortName": { "value": "Public domain" },
+              "Restrictions": { "value": "<span>trademarked</span>" }
+            },
+            "mime": "image/svg+xml"
+          }
+        ]
+      },
+      {
+        "pageid": 2,
+        "ns": 6,
+        "title": "File:Nc crest.png",
+        "imageinfo": [
+          {
+            "width": 100,
+            "height": 100,
+            "url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Nc_crest.png",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Nc_crest.png",
+            "sha1": "0000000000000000000000000000000000000000",
+            "extmetadata": { "LicenseShortName": { "value": "CC BY-NC 4.0" }, "Artist": { "value": "x" } },
+            "mime": "image/png"
+          }
+        ]
+      },
+      {
+        "pageid": 3,
+        "ns": 6,
+        "title": "File:Gif crest.gif",
+        "imageinfo": [
+          {
+            "width": 100,
+            "height": 100,
+            "url": "https://upload.wikimedia.org/wikipedia/commons/g/gi/Gif_crest.gif",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Gif_crest.gif",
+            "sha1": "1111111111111111111111111111111111111111",
+            "extmetadata": { "LicenseShortName": { "value": "CC0" } },
+            "mime": "image/gif"
+          }
+        ]
+      },
+      { "ns": 6, "title": "File:Missing crest.svg", "missing": true }
+    ]
+  }
+}

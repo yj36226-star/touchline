@@ -9,7 +9,7 @@ if (typeof window !== "undefined") {
   throw new Error("lib/sources 는 서버 전용입니다. 클라이언트 코드에서 import 하지 마세요.");
 }
 
-export type SourceName = "fpl" | "wikidata" | "commons" | "api-football" | "reep";
+export type SourceName = "fpl" | "wikidata" | "commons" | "api-football" | "reep" | "premierleague";
 
 /** SourceLog 기록용 콜백. scripts 에서는 DB 에, 테스트에서는 메모리에 남긴다. */
 export interface CallLogger {
@@ -199,6 +199,76 @@ export async function fetchJson<T = unknown>(
   } catch {
     throw new HttpError(`${source} ${endpointLabel(url)} → JSON 파싱 실패`, 200, url);
   }
+}
+
+export interface BinaryResult {
+  /** 200 = 새 내용, 304 = 바뀌지 않음(조건부 요청) */
+  status: 200 | 304;
+  bytes: Uint8Array | null;
+  contentType: string | null;
+  etag: string | null;
+  lastModified: string | null;
+}
+
+/**
+ * 이미지 같은 바이너리를 받는다 (구단 엠블럼). 캐시 파일을 쓰지 않는다: 호출하는 쪽이 저장 위치와
+ * 바뀜 판단(etag·Last-Modified 조건부 요청, 해시 비교)을 맡는다. 타임아웃·재시도·User-Agent·호출 기록은 fetchText 와 같다.
+ */
+export async function fetchBinary(
+  cfg: HttpClientConfig,
+  source: SourceName,
+  url: string,
+  opts: Pick<HttpOptions, "timeoutMs" | "retries" | "beforeNetwork"> & {
+    etag?: string | null;
+    lastModified?: string | null;
+    maxBytes?: number;
+  } = {},
+): Promise<BinaryResult> {
+  const endpoint = endpointLabel(url);
+  const retries = opts.retries ?? 3;
+  const timeoutMs = opts.timeoutMs ?? 15_000;
+  const maxBytes = opts.maxBytes ?? 2 * 1024 * 1024;
+  const headers: Record<string, string> = { "User-Agent": cfg.userAgent, Accept: "image/svg+xml,image/png,image/*;q=0.8" };
+  if (opts.etag) headers["If-None-Match"] = opts.etag;
+  if (opts.lastModified) headers["If-Modified-Since"] = opts.lastModified;
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    await opts.beforeNetwork?.();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let status = 0;
+    try {
+      const res = await cfg.fetch(url, { method: "GET", headers, signal: controller.signal });
+      status = res.status;
+      await cfg.logger.log({ source, endpoint, status, cached: false });
+      const meta = {
+        contentType: res.headers.get("content-type"),
+        etag: res.headers.get("etag"),
+        lastModified: res.headers.get("last-modified"),
+      };
+      if (status === 304) return { status: 304, bytes: null, ...meta };
+      if (res.ok) {
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        if (bytes.byteLength === 0) throw new HttpError(`${source} ${endpoint} → 빈 응답`, status, url);
+        if (bytes.byteLength > maxBytes) throw new HttpError(`${source} ${endpoint} → 파일이 너무 큼(${bytes.byteLength}B)`, status, url);
+        return { status: 200, bytes, ...meta };
+      }
+      lastError = new HttpError(`${source} ${endpoint} → HTTP ${status}`, status, url);
+      if (!isRetryable(status) || attempt === retries) break;
+      await cfg.sleep(retryAfterMs(res) ?? cfg.backoffMs(attempt));
+    } catch (err) {
+      if (err instanceof HttpError) throw err;
+      if (status === 0) await cfg.logger.log({ source, endpoint, status: 0, cached: false });
+      const reason = controller.signal.aborted ? `시간 초과(${timeoutMs}ms)` : String(err);
+      lastError = new HttpError(`${source} ${endpoint} → ${reason}`, 0, url);
+      if (attempt === retries) break;
+      await cfg.sleep(cfg.backoffMs(attempt));
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastError;
 }
 
 /**

@@ -1,6 +1,7 @@
 // content/ 수동 입력 파일 형식 검사 (DB 불필요). CI 에서 출처 없는 입력을 막는다.
 import path from "node:path";
 import { contentKinds, NAME_OVERRIDES_FILE, type ContentKind } from "../lib/db/content";
+import { readCrestsFile } from "./lib/crests";
 import { loadContentFiles, loadNameOverrides } from "./lib/importContent";
 
 async function main() {
@@ -21,6 +22,14 @@ async function main() {
   } catch (err) {
     failed = true;
     console.error(`✖ content/${NAME_OVERRIDES_FILE}: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  try {
+    const crests = await readCrestsFile(root);
+    const on = crests.entries.filter((e) => e.enabled).length;
+    console.log(`✔ content/crests/crests.json (표시 ${on}건, 내림 ${crests.entries.length - on}건)`);
+  } catch (err) {
+    failed = true;
+    console.error(`✖ content/crests/crests.json: ${err instanceof Error ? err.message : String(err)}`);
   }
   if (failed) process.exit(1);
 }

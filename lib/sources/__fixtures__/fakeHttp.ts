@@ -28,8 +28,17 @@ export function fakeHttp(replies: FakeReply[] | ((url: string, init?: RequestIni
           init?.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
         });
       }
-      const body = typeof r.body === "string" ? r.body : JSON.stringify(r.body ?? {});
-      return new Response(body, { status: r.status ?? 200, headers: r.headers });
+      const status = r.status ?? 200;
+      // 204·304 는 본문을 가질 수 없다 (Response 생성자가 거부)
+      const body =
+        status === 204 || status === 304
+          ? null
+          : r.body instanceof Uint8Array
+            ? (r.body as Uint8Array<ArrayBuffer>)
+            : typeof r.body === "string"
+              ? r.body
+              : JSON.stringify(r.body ?? {});
+      return new Response(body, { status, headers: r.headers });
     },
   });
   return {
