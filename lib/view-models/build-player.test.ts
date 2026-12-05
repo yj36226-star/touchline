@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KEY_METRICS } from "@/lib/analysis";
 import { NO_ANALYSIS_REASON, analyzeRecord } from "./build-analysis";
-import { buildCareerEvents, buildPlayerDetail, buildRecentMatch } from "./build-player";
+import { buildCareerBars, buildCareerEvents, buildPlayerDetail, buildRecentMatch, buildSeasonStats } from "./build-player";
 import { FAKE_CLUB, fakeLeague, fakeMatchStat, fakeRecord, fakeSeason } from "./__fixtures__/player";
 
 const season = fakeSeason();
@@ -211,5 +211,51 @@ describe("buildRecentMatch", () => {
   it("끝나지 않은 경기는 결과 없음", () => {
     const r = buildRecentMatch(fakeMatchStat({ date: "2026-12-30T15:00:00Z", home: true, ours: null, theirs: null }), FAKE_CLUB.id);
     expect(r.resultText).toBeNull();
+  });
+});
+
+describe("buildSeasonStats (첫 화면 시즌 타일)", () => {
+  it("시즌 기록이 없으면 null", () => {
+    expect(buildSeasonStats(fakeRecord())).toBeNull();
+  });
+
+  it("FPL 누적 기록을 그대로 옮긴다 (필드 선수: 득점·도움·xG·xA)", () => {
+    const v = buildSeasonStats(fakeRecord({ season: fakeSeason({ minutes: 1060, starts: 13, goals: 3, assists: 1, xg: 2.56, xa: 3.36, xgi: 5.92 }), appearances: 13 }));
+    expect(v?.season).toBe("2099/00");
+    expect(v?.appearancesText).toBe("13경기 출전");
+    const byLabel = Object.fromEntries(v!.rows.map((r) => [r.label, r.value]));
+    expect(byLabel["출전"]).toBe("1,060분");
+    expect(byLabel["득점 · 도움"]).toBe("3 · 1");
+    expect(byLabel["xG"]).toBe("2.56");
+    expect(byLabel["xGI"]).toBe("5.92");
+  });
+
+  it("골키퍼는 무실점·선방·실점", () => {
+    const base = fakeRecord();
+    const rec = fakeRecord({ player: { ...base.player, position: "GK" }, season: fakeSeason({ position: "GK", cleanSheets: 4, saves: 30, goalsConceded: 12 }) });
+    const labels = buildSeasonStats(rec)!.rows.map((r) => r.label);
+    expect(labels).toEqual(expect.arrayContaining(["무실점", "선방", "실점"]));
+    expect(labels).not.toContain("xG");
+  });
+});
+
+describe("buildCareerBars (구단별 가로 막대)", () => {
+  const d = (s: string) => new Date(`${s}T00:00:00Z`);
+  it("이어지는 같은 구단 완전 소속은 한 막대로 합치고, 임대는 따로, 현재 소속은 끝이 null", () => {
+    const bars = buildCareerBars([
+      { startDate: d("2015-01-01"), startPrecision: 11, endDate: d("2016-07-01"), endPrecision: 11, type: "PERMANENT", club: { nameKo: "가상 A", nameEn: "A" } },
+      { startDate: d("2016-07-01"), startPrecision: 11, endDate: d("2021-08-01"), endPrecision: 11, type: "PERMANENT", club: { nameKo: "가상 A", nameEn: "A" } },
+      { startDate: d("2018-07-01"), startPrecision: 11, endDate: d("2019-06-30"), endPrecision: 11, type: "LOAN", club: { nameKo: "가상 B", nameEn: "B" } },
+      { startDate: d("2021-08-01"), startPrecision: 11, endDate: null, endPrecision: null, type: "PERMANENT", club: { nameKo: "가상 C", nameEn: "C" } },
+      { startDate: null, startPrecision: null, endDate: null, endPrecision: null, type: "PERMANENT", club: { nameKo: "날짜 없음", nameEn: "X" } },
+    ]);
+    expect(bars.map((b) => [b.club, b.kind])).toEqual([
+      ["가상 A", "permanent"],
+      ["가상 B", "loan"],
+      ["가상 C", "permanent"],
+    ]);
+    expect(bars[0].periodText).toBe("2015.01.01 ~ 2021.08.01");
+    expect(bars[2].end).toBeNull();
+    expect(bars[2].periodText).toMatch(/~ 현재$/);
   });
 });

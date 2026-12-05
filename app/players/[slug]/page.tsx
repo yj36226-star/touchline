@@ -9,7 +9,7 @@ import { getPlayerDetailRecord, listPlayerSlugs } from "@/lib/db/queries/players
 import { getLeagueData } from "@/lib/db/queries/analysis";
 import { analyzeRecord } from "@/lib/view-models/build-analysis";
 import { buildPlayerDetail } from "@/lib/view-models/build-player";
-import { PlayerPhoto, ProfileInfo, ValuePanel } from "@/components/player/ProfileHeader";
+import { PlayerPhoto, ProfileInfo, SeasonPanel, ValuePanel } from "@/components/player/ProfileHeader";
 import { PlayerSections } from "@/components/player/sections";
 
 export async function generateStaticParams() {
@@ -37,22 +37,28 @@ async function PlayerDetail({ params }: { params: PageProps<"/players/[slug]">["
   const compareHref = `/compare?a=${encodeURIComponent(slug)}`;
 
   return (
-    <>
-      <section aria-label="선수 기본 정보" className="card flex flex-wrap items-stretch gap-6 sm:gap-8 sm:p-8">
+    <div className="board">
+      {/* 첫 화면 (시안 B): 프로필 5칸 · 추정가치 4칸 · 시즌 기록 3칸 → 핵심 지표 4개 */}
+      <section aria-label="선수 기본 정보" className="card col-span-12 flex gap-4 sm:gap-6 board:col-span-5">
         <PlayerPhoto profile={view.profile} />
-        <ProfileInfo profile={view.profile} />
-        <ValuePanel value={view.value} compareHref={compareHref} />
+        <ProfileInfo profile={view.profile} sample={view.sample} compareHref={compareHref} />
       </section>
+      <div className="card col-span-12 md:col-span-6 board:col-span-4">
+        <ValuePanel value={view.value} />
+      </div>
+      <div className="card col-span-12 md:col-span-6 board:col-span-3">
+        <SeasonPanel stats={view.seasonStats} extraInsights={view.extraInsights} />
+      </div>
       <PlayerSections view={view} compareHref={compareHref} />
-      {view.dataAsOfText ? <p className="m-0 px-1 text-[12px] text-ink-muted">{view.dataAsOfText}</p> : null}
-    </>
+      {view.dataAsOfText ? <p className="col-span-12 m-0 px-2 pt-1 text-[13px] text-ink-muted">{view.dataAsOfText}</p> : null}
+    </div>
   );
 }
 
 function PlayerDetailSkeleton() {
   return (
-    <div aria-busy="true" className="flex flex-col gap-6">
-      <div className="card h-[320px] animate-pulse bg-[#EEF0EA]" />
+    <div aria-busy="true" className="flex flex-col gap-2">
+      <div className="card h-[320px] animate-pulse" />
       <p className="text-ink-muted">선수 정보를 불러오는 중…</p>
     </div>
   );

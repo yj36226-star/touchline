@@ -148,8 +148,22 @@ export interface ValuePointView {
   valueEok: number;
 }
 
+/** 구단별 가로 막대 한 줄 (소속·임대 기간). 위키데이터 소속 이력 그대로, 같은 구단 연속 완전 소속은 합친다 */
+export interface CareerBarView {
+  club: string;
+  kind: "permanent" | "loan";
+  /** 소수 연도 */
+  start: number;
+  /** 소수 연도. 현재 소속이면 null (막대는 기준일까지) */
+  end: number | null;
+  /** 예: "2021.08 ~ 현재" */
+  periodText: string;
+}
+
 export interface CareerView {
   events: CareerEventView[];
+  /** 구단별 가로 막대 (시안 B). 시작일이 있는 소속만 */
+  bars: CareerBarView[];
   /** 추정가치 선 (analysis 담당) */
   valueLine: Analysis<ValuePointView[]>;
   /** x축 끝 (데이터 기준일의 소수 연도). 현재 소속을 지금까지 이어 보이게 한다 */
@@ -239,12 +253,31 @@ export interface RecentMatchView {
   comment: Analysis<Insight>;
 }
 
+// ── 시즌 기록 (첫 화면 타일) ─────────────────────────────────
+
+export interface SeasonStatRowView {
+  label: string;
+  /** 용어 툴팁 키 (xG 등) */
+  termKey?: string;
+  value: string;
+}
+
+/** 이번 시즌 리그 누적 기록 (FPL 실제 기록 그대로, 계산 없음) */
+export interface SeasonStatsView {
+  season: string;
+  /** 예: "13경기 출전" */
+  appearancesText: string;
+  rows: SeasonStatRowView[];
+}
+
 // ── 전체 ────────────────────────────────────────────────────
 
 export interface PlayerDetailView {
   profile: ProfileView;
   value: ValueSectionView;
   sample: SampleView;
+  /** 이번 시즌 누적 기록. 기록이 없으면 null → "정보 없음" */
+  seasonStats: SeasonStatsView | null;
   keyMetrics: KeyMetricView[];
   /** 결정력·창출 보조 해석 (해당될 때만) */
   extraInsights: Insight[];
