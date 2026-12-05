@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>터치라인 디자인 시안 4종 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --ground: #F5F6F2; --ink: #0E1726; --ink2: #4A5565; --tone: #E6E9E1; --accent: #1D4ED8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 400 17px/1.6 "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); }
+  header.wrap { padding-top: 56px; padding-bottom: 40px; }
+  h1 { font: 900 clamp(40px, 5vw, 72px)/1.02 "Noto Sans KR"; letter-spacing: -0.04em; margin: 0 0 16px; }
+  .intro { font-size: 19px; max-width: 62ch; margin: 0 0 8px; }
+  .note { color: var(--ink2); font-size: 15px; margin: 0; max-width: 80ch; }
+  nav.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+  nav.jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 700; }
+  nav.jump a:hover { background: var(--accent); }
+  .v { padding: 80px 0; }
+  .v:nth-of-type(even) { background: var(--tone); }
+  .v-head { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; margin-bottom: 36px; }
+  .v h2 { font: 900 clamp(30px, 3.2vw, 44px)/1.1 "Noto Sans KR"; letter-spacing: -0.03em; margin: 0 0 12px; }
+  .v .one { font-size: 19px; font-weight: 500; margin: 0 0 16px; }
+  .v dl { display: grid; grid-template-columns: 88px 1fr; gap: 8px 16px; margin: 0; font-size: 15px; }
+  .v dt { color: var(--ink2); }
+  .v dd { margin: 0; }
+  .sw { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sw span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .sw i { width: 22px; height: 22px; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: #fff; font-weight: 700; text-decoration: none; color: var(--ink); }
+  .links a:hover { background: var(--ink); color: #fff; }
+  .shots { display: grid; grid-template-columns: 3fr 1fr 3fr 1fr; gap: 16px; align-items: start; }
+  .shots figure { margin: 0; }
+  .shots img { box-shadow: 0 0 0 1px rgba(14,23,38,.1); }
+  .shots figcaption { font-size: 14px; color: var(--ink2); margin-top: 6px; }
+  .rec { background: var(--ink); color: #fff; padding: 64px 0; }
+  .rec h2 { font: 900 clamp(28px, 3vw, 40px)/1.15 "Noto Sans KR"; margin: 0 0 12px; }
+  .rec p { max-width: 70ch; margin: 0 0 8px; color: #E4E7EC; }
+  .rec a { color: #A9C1FF; }
+  footer.wrap { padding: 40px 0 56px; font-size: 14px; color: var(--ink2); }
+  @media (max-width: 900px) {
+    .v-head { grid-template-columns: 1fr; gap: 20px; }
+    .shots { grid-template-columns: 2fr 1fr; }
+    .v { padding: 56px 0; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>터치라인 디자인 시안 4종</h1>
+  <p class="intro">서로 확실히 다른 네 방향. 모두 홈과 선수 상세 두 화면이고, 실제 DB의 마르틴 외데가르드(아스널) 수치를 그대로 썼습니다.</p>
+  <p class="note">2026-12-05 FPL·위키데이터 기준. 앱 코드는 고치지 않았습니다. 하나를 고르면 화면 담당이 실제 앱으로 옮깁니다. 섞고 싶은 부분(예: A의 글꼴 + B의 지표 타일)도 말해 주세요.</p>
+  <nav class="jump" aria-label="시안 바로 가기"><a href="#a">A 편집형</a><a href="#b">B 원장형</a><a href="#c">C 카드형</a><a href="#d">D 경기장형</a></nav>
+</header>
+
+<section class="v" id="a" aria-labelledby="ha">
+  <div class="wrap">
+    <div class="v-head">
+      <div>
+        <h2 id="ha">A · 편집형 (주간지)</h2>
+        <p class="one">선수 한 명을 이번 호 커버스토리처럼. 굵은 명조 제목과 넓은 여백, 어두운 띠로 스카우팅 리포트를 묶습니다.</p>
+        <div class="links"><a href="editorial/index.html">홈 열기</a><a href="editorial/player.html">선수 상세 열기</a></div>
+      </div>
+      <dl>
+        <dt>색</dt><dd><div class="sw"><span><i style="background:#F5F6F2"></i>종이</span><span><i style="background:#0E1726"></i>먹</span><span><i style="background:#1D4ED8"></i>행동</span><span><i style="background:#C2410C"></i>약점·임대</span></div></dd>
+        <dt>글꼴</dt><dd>제목·큰 숫자 Noto Serif KR 900 · 본문 Noto Sans KR</dd>
+        <dt>잘 맞는 곳</dt><dd>읽는 재미, "진지한 분석" 인상, 공유 화면</dd>
+        <dt>약한 곳</dt><dd>스크롤이 길다. 숫자를 한눈에 훑기는 B보다 느리다</dd>
+      </dl>
+    </div>
+    <div class="shots">
+      <figure><img src="shots/editorial-index-d-fold.jpg" alt="편집형 홈, 데스크톱 첫 화면" width="960" height="600" loading="lazy"><figcaption>홈 · 데스크톱</figcaption></figure>
+      <figure><img src="shots/editorial-index-m-fold.jpg" alt="편집형 홈, 모바일 첫 화면" width="390" height="844" loading="lazy"><figcaption>홈 · 모바일</figcaption></figure>
+      <figure><img src="shots/editorial-player-d-fold.jpg" alt="편집형 선수 상세, 데스크톱 첫 화면" width="960" height="600" loading="lazy"><figcaption>선수 · 데스크톱</figcaption></figure>
+      <figure><img src="shots/editorial-player-m-fold.jpg" alt="편집형 선수 상세, 모바일 첫 화면" width="390" height="844" loading="lazy"><figcaption>선수 · 모바일</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="v" id="b" aria-labelledby="hb">
+  <div class="wrap">
+    <div class="v-head">
+      <div>
+        <h2 id="hb">B · 원장형 (데이터 보드)</h2>
+        <p class="one">어두운 남색 바탕에 타일을 빈틈없이 맞춘 보드. 첫 화면에 프로필·추정가치·시즌 기록·핵심 지표 4개가 다 들어옵니다.</p>
+        <div class="links"><a href="ledger/index.html">홈 열기</a><a href="ledger/player.html">선수 상세 열기</a></div>
+      </div>
+      <dl>
+        <dt>색</dt><dd><div class="sw"><span><i style="background:#0A101D"></i>바탕</span><span><i style="background:#141D30"></i>타일</span><span><i style="background:#7AA7FF"></i>데이터</span><span><i style="background:#4ADE80"></i>상승</span><span><i style="background:#FB923C"></i>약점</span></div></dd>
+        <dt>글꼴</dt><dd>숫자 Space Grotesk · 글 Noto Sans KR</dd>
+        <dt>잘 맞는 곳</dt><dd>숫자를 빨리 비교, 데스크톱, "근거 모두 펼치기" 한 번에 보기</dd>
+        <dt>약한 곳</dt><dd>어두운 화면이라 긴 글 읽기는 덜 편하다. 처음 온 사람에게는 빽빽해 보일 수 있다</dd>
+      </dl>
+    </div>
+    <div class="shots">
+      <figure><img src="shots/ledger-index-d-fold.jpg" alt="원장형 홈, 데스크톱 첫 화면" width="960" height="600" loading="lazy"><figcaption>홈 · 데스크톱</figcaption></figure>
+      <figure><img src="shots/ledger-index-m-fold.jpg" alt="원장형 홈, 모바일 첫 화면" width="390" height="844" loading="lazy"><figcaption>홈 · 모바일</figcaption></figure>
+      <figure><img src="shots/ledger-player-d-fold.jpg" alt="원장형 선수 상세, 데스크톱 첫 화면" width="960" height="600" loading="lazy"><figcaption>선수 · 데스크톱</figcaption></figure>
+      <figure><img src="shots/ledger-player-m-fold.jpg" alt="원장형 선수 상세, 모바일 첫 화면" width="390" height="844" loading="lazy"><figcaption>선수 · 모바일</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="v" id="c" aria-labelledby="hc">
+  <div class="wrap">
+    <div class="v-head">
+      <div>
+        <h2 id="hc">C · 스카우팅 카드형</h2>
+        <p class="one">왼쪽에 선수 카드 한 장(사진·이름·추정가치)이 따라오고, 오른쪽은 평가서. 지표는 강점·약점 구간이 칠해진 눈금 위 동그라미로 읽습니다.</p>
+        <div class="links"><a href="scout/index.html">홈 열기</a><a href="scout/player.html">선수 상세 열기</a></div>
+      </div>
+      <dl>
+        <dt>색</dt><dd><div class="sw"><span><i style="background:#EEF0EA"></i>바탕</span><span><i style="background:#FFFFFF"></i>카드</span><span><i style="background:#B5000A"></i>구단 색</span><span><i style="background:#F7E4E4"></i>구단 옅은 색</span><span><i style="background:#1D4ED8"></i>행동</span></div></dd>
+        <dt>글꼴</dt><dd>IBM Plex Sans KR · 숫자 Space Grotesk</dd>
+        <dt>잘 맞는 곳</dt><dd>지금 화면과 가장 가까워 옮기기 쉽다. 구단마다 색이 바뀌어 선수별 얼굴이 생긴다</dd>
+        <dt>약한 곳</dt><dd>둥근 카드가 많아 흔한 앱처럼 보일 위험. 구단 색 대비를 구단마다 따로 확인해야 한다</dd>
+      </dl>
+    </div>
+    <div class="shots">
+      <figure><img src="shots/scout-index-d-fold.jpg" alt="카드형 홈, 데스크톱 첫 화면" width="960" height="600" loading="lazy"><figcaption>홈 · 데스크톱</figcaption></figure>
+      <figure><img src="shots/scout-index-m-fold.jpg" alt="카드형 홈, 모바일 첫 화면" width="390" height="844" loading="lazy"><figcaption>홈 · 모바일</figcaption></figure>
+      <figure><img src="shots/scout-player-d-fold.jpg" alt="카드형 선수 상세, 데스크톱 첫 화면" width="960" height="600" loading="lazy"><figcaption>선수 · 데스크톱</figcaption></figure>
+      <figure><img src="shots/scout-player-m-fold.jpg" alt="카드형 선수 상세, 모바일 첫 화면" width="390" height="844" loading="lazy"><figcaption>선수 · 모바일</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="v" id="d" aria-labelledby="hd">
+  <div class="wrap">
+    <div class="v-head">
+      <div>
+        <h2 id="hd">D · 경기장형 (터치라인 모티프)</h2>
+        <p class="one">이름 그대로, 페이지 왼쪽을 따라 흰 석회선(터치라인)이 내려갑니다. 잔디 면과 밝은 관중석 면이 번갈아 오고, 레이더는 센터서클 안에, 커리어는 터치라인 위에 그립니다.</p>
+        <div class="links"><a href="pitch/index.html">홈 열기</a><a href="pitch/player.html">선수 상세 열기</a></div>
+      </div>
+      <dl>
+        <dt>색</dt><dd><div class="sw"><span><i style="background:#0E4A2C"></i>잔디</span><span><i style="background:#F4F6F1"></i>석회선</span><span><i style="background:#FDE047"></i>선수 수치</span><span><i style="background:#08130D"></i>전광판</span><span><i style="background:#F5F6F2"></i>관중석 면</span></div></dd>
+        <dt>글꼴</dt><dd>Noto Sans KR 900(제목) · 숫자 Space Grotesk</dd>
+        <dt>잘 맞는 곳</dt><dd>이름과 화면이 하나로 기억된다. 다른 축구 사이트와 가장 다르다</dd>
+        <dt>약한 곳</dt><dd>녹색 면이 넓어 오래 보면 무겁다. 왼쪽 선 때문에 좌우 여백이 다르다(의도)</dd>
+      </dl>
+    </div>
+    <div class="shots">
+      <figure><img src="shots/pitch-index-d-fold.jpg" alt="경기장형 홈, 데스크톱 첫 화면" width="960" height="600" loading="lazy"><figcaption>홈 · 데스크톱</figcaption></figure>
+      <figure><img src="shots/pitch-index-m-fold.jpg" alt="경기장형 홈, 모바일 첫 화면" width="390" height="844" loading="lazy"><figcaption>홈 · 모바일</figcaption></figure>
+      <figure><img src="shots/pitch-player-d-fold.jpg" alt="경기장형 선수 상세, 데스크톱 첫 화면" width="960" height="600" loading="lazy"><figcaption>선수 · 데스크톱</figcaption></figure>
+      <figure><img src="shots/pitch-player-m-fold.jpg" alt="경기장형 선수 상세, 모바일 첫 화면" width="390" height="844" loading="lazy"><figcaption>선수 · 모바일</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="rec" aria-labelledby="hr">
+  <div class="wrap">
+    <h2 id="hr">디자인 담당 추천: D 경기장형 (B의 지표 타일을 빌려 오는 안)</h2>
+    <p>이름 '터치라인'이 화면 자체가 되어 한 번 보면 기억에 남고, 네 시안 중 다른 축구 사이트와 가장 다릅니다. 다만 숫자가 빽빽한 구간(핵심 지표·최근 경기)은 밝은 면에 두어 읽기 쉽게 했고, 필요하면 B의 타일 배치를 그 자리에 쓸 수 있습니다.</p>
+    <p>최종 결정은 사용자께서 하십니다. 자세한 비교는 <a href="README.md">README.md</a>에 있습니다.</p>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>사진: Wikimedia Commons — 외데가르드·비르츠·하베르츠·틸레만스 Bryan Berlin (CC BY-SA 4.0), 아라우호 Werner100359 (CC0). 구단 엠블럼: 프리미어리그 공개 배지 (확인 2026-12-05). 수치: FPL 공개 데이터·위키데이터, 터치라인 분석 결과 (2026-12-05).</p>
+</footer>
+</body>
+</html>
