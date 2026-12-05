@@ -53,6 +53,14 @@ enum IssueStatus {
   closed
 }
 
+// 커리어 사건 종류 (content/events, 수동 입력 + 구단 공식 발표 출처). Phase 1c
+enum CareerEventKind {
+  manager_change // 감독 교체 (구단 사건: clubId 필수)
+  injury // 부상
+  suspension // 징계
+  other // 그 밖의 확인된 사건
+}
+
 model Club {
   id         Int     @id @default(autoincrement())
   nameKo     String
@@ -69,6 +77,33 @@ model Club {
   transfersTo     Transfer[]     @relation("TransferTo")
   homeMatches     Match[]        @relation("HomeClub")
   awayMatches     Match[]        @relation("AwayClub")
+  // Phase 1c 추가
+  profile         ClubProfile?
+  matchStatsFor     PlayerMatchStat[] @relation("MatchStatClub")
+  matchStatsAgainst PlayerMatchStat[] @relation("MatchStatOpponent")
+  events          CareerEvent[]
+}
+
+// 구단 페이지용 위키데이터 정보 (빅4부터, Phase 1c). 값마다 출처 QID 를 남긴다.
+// 커뮤니티 편집이라 오류·지연 가능 → 화면에 "위키데이터 기준, 확인일" 표기 권장.
+model ClubProfile {
+  id               Int       @id @default(autoincrement())
+  clubId           Int       @unique
+  club             Club      @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  wikidataQid      String // 구단 항목 QID (출처)
+  foundedDate      DateTime? // 창단(P571)
+  foundedPrecision Int? // 9 = 연, 10 = 월, 11 = 일. 연 정밀도면 "1886년"처럼만 표시
+  stadiumQid       String? // 홈 경기장(P115) 항목 QID (출처)
+  stadiumNameKo    String?
+  stadiumNameEn    String?
+  stadiumCapacity  Int? // 경기장 항목의 수용 인원(P1083)
+  headCoachQid     String? // 현재 감독(P286, 종료일 없는 진술) 항목 QID (출처)
+  headCoachNameKo  String?
+  headCoachNameEn  String?
+  headCoachSince   DateTime?
+  headCoachSincePrecision Int?
+  officialWebsite  String? // P856
+  checkedAt        DateTime // 위키데이터 조회 시각
 }
 
 model Player {
@@ -80,6 +115,13 @@ model Player {
   nationality   String? // 위키데이터 시민권(P27). 화면 표기는 nationalTeam 우선
   nationalTeam  String? // 대표팀 기준 국적 (위키데이터 P54 성인 국가대표팀, 한국어 국가명). 2026-12-05 사용자 결정
   nationalTeamQid String? // 그 국가대표팀의 위키데이터 QID
+  // Phase 1c 추가
+  fplStatus     String? // FPL status: a d i s u n. u(팀을 떠남)·n(자격 없음)은 스쿼드에서 뺀다 (lib/league/squad.ts)
+  contractUntil DateTime? // 계약 만료일 (content/contracts, 수동 입력). 출처 없으면 저장 불가 (CHECK + zod)
+  contractUntilPrecision Int? // 9 = 연("2028년까지"만 발표), 11 = 일
+  contractSourceUrl  String?
+  contractSourceName String?
+  contractAnnouncedAt DateTime? // 발표일
   position      Position // FPL element_type 기준 4분류
   positionDetail String? // 위키데이터 P413 세부 포지션 (한국어 라벨, 없으면 영어)
   foot          Foot?
@@ -100,6 +142,8 @@ model Player {
   matchStats  PlayerMatchStat[]
   issues      Issue[]
   photo       Photo?
+  seasonHistory PlayerSeasonHistory[]
+  events      CareerEvent[]
 
   @@index([currentClubId])
   @@index([position])
@@ -191,6 +235,12 @@ model PlayerMatchStat {
   yellowCards   Int     @default(0)
   redCards      Int     @default(0)
   extra         String? // 소스별 추가 필드 JSON 문자열 (SQLite 호환)
+  // Phase 1c 추가 (FPL element-summary 의 was_home·opponent_team). api-football 행은 비어 있을 수 있다
+  wasHome        Boolean?
+  clubId         Int? // 이 경기에서 뛴 팀
+  club           Club?   @relation("MatchStatClub", fields: [clubId], references: [id])
+  opponentClubId Int? // 상대 팀
+  opponentClub   Club?   @relation("MatchStatOpponent", fields: [opponentClubId], references: [id])
 
   @@unique([playerId, matchId, source])
   @@index([matchId])
@@ -270,4 +320,62 @@ model FplSeasonStat {
 
   @@unique([season, fplId])
   @@index([season, position, minutes])
+}
+
+// 선수별 지난 시즌 프리미어리그 합계 (FPL element-summary 의 history_past, 추가 호출 없음). Phase 1c.
+// 추정가치 v0 에 지난 시즌 기록을 섞기 위해 저장한다 (2026-12-05 사용자 결정).
+// - 프리미어리그 시즌만 들어 있다 (다른 리그 기록 없음). 그 시즌 소속 구단 정보도 없다.
+// - FPL 이 그 시즌에 집계하지 않은 지표는 0 이 아니라 null 로 저장한다:
+//   xG·xA·xGI·선발은 2022/23 부터, 수비 기여는 2024/25 부터, 태클·볼 회수·CBI 는 2025/26 부터.
+model PlayerSeasonHistory {
+  id             Int     @id @default(autoincrement())
+  playerId       Int
+  player         Player  @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  season         String // 예: 2025/26
+  source         String  @default("fpl")
+  fplCode        Int // FPL element_code
+  minutes        Int
+  starts         Int?
+  goals          Int
+  assists        Int
+  xg             Float?
+  xa             Float?
+  xgi            Float?
+  cleanSheets    Int
+  goalsConceded  Int
+  ownGoals       Int
+  penaltiesSaved Int
+  penaltiesMissed Int
+  yellowCards    Int
+  redCards       Int
+  saves          Int
+  bonus          Int
+  totalPoints    Int
+  tackles        Int?
+  recoveries     Int?
+  clearancesBlocksInterceptions Int?
+  defensiveContribution Int?
+
+  @@unique([playerId, season, source])
+  @@index([season])
+}
+
+// 커리어 사건 (content/events 수동 입력, 구단 공식 발표 출처 필수). Phase 1c.
+// 선수 사건(부상·징계)은 playerId, 구단 사건(감독 교체)은 clubId. 둘 중 하나는 반드시 있다 (CHECK + zod).
+model CareerEvent {
+  id         Int             @id @default(autoincrement())
+  playerId   Int?
+  player     Player?         @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  clubId     Int?
+  club       Club?           @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  kind       CareerEventKind
+  date       DateTime
+  endDate    DateTime? // 부상 복귀일 등. null = 진행 중이거나 해당 없음
+  title      String
+  summary    String? // 자체 작성 요약. 기사 본문 복사 금지
+  sourceUrl  String // 필수: 구단 공식 발표
+  sourceName String
+
+  @@index([playerId, date])
+  @@index([clubId, date])
 }
