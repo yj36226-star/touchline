@@ -431,7 +431,7 @@ export function createWikidataClient(cfg: HttpClientConfig, minIntervalMs = WIKI
       }
       return result;
     },
-    /** 구단 페이지 정보. 구단 수가 적어(빅4) 질의 1회 */
+    /** 구단 페이지 정보. 구단 수가 적어(빅6) 질의 1회 */
     async clubProfiles(qids: string[], opts: { force?: boolean; asOf?: Date } = {}) {
       const result = new Map<string, WikidataClubProfile>();
       for (const part of chunk([...new Set(qids)].sort(), 20)) {

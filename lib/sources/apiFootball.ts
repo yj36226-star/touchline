@@ -73,7 +73,7 @@ export type BudgetGuard = ReturnType<typeof createBudgetGuard>;
 
 export interface QueueTask {
   key: string;
-  /** 작을수록 먼저. 예: 0 = 주요 선수(빅4) 구단 일정, 1 = 최근 경기 선수 기록, 2 = 나머지 */
+  /** 작을수록 먼저. 예: 0 = 주요 선수(빅6) 구단 일정, 1 = 최근 경기 선수 기록, 2 = 나머지 */
   priority: number;
   run: () => Promise<void>;
 }

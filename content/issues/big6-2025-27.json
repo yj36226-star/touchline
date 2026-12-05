@@ -1,0 +1,105 @@
+{
+  "note": "빅6 선수 이슈 (2025/26·2026/27 시즌). 구단 공식 사이트·premierleague.com·thefa.com 공식 발표만. 요약은 직접 작성(본문 복사 없음). date = 출처 페이지에 적힌 발표일, 발표일이 페이지에 없으면 확인된 사건일. ongoing = 복귀가 공식 확인되지 않음. 2026-12-05 data 에이전트가 페이지를 한 건씩 열어 확인.",
+  "entries": [
+    {
+      "playerSlug": "harry-maguire",
+      "date": "2026-04-15",
+      "title": "FA 징계: 1경기 출장정지·벌금 3만 파운드",
+      "summary": "2026년 3월 20일 본머스전 후반 퇴장 뒤 대기심에게 부적절한 언행을 했다는 FA 기소를 본인이 인정했다. 독립 규정위원회가 1경기 출장정지와 벌금을 결정했다.",
+      "status": "closed",
+      "outcome": "1경기 출장정지 + 벌금 3만 파운드 (혐의 인정)",
+      "sourceUrl": "https://www.thefa.com/news/2026/apr/15/harry-maguire-sanctioned-150426",
+      "sourceName": "잉글랜드축구협회(FA) 공식 발표"
+    },
+    {
+      "playerSlug": "leny-yoro",
+      "date": "2026-12-02",
+      "title": "리버풀전 퇴장 판정 번복: 출장정지 취소",
+      "summary": "2026년 11월 22일 리버풀 원정에서 명백한 득점 기회 저지로 받은 퇴장에 대해 구단이 부당 퇴장 이의를 냈다. FA 규정위원회가 이의를 받아들였다고 FA 11월 징계 목록에 공개됐다.",
+      "status": "closed",
+      "outcome": "이의 인용, 1경기 출장정지 취소",
+      "sourceUrl": "https://www.thefa.com/news/2026/dec/02/fa-charges---november-2026-021226",
+      "sourceName": "잉글랜드축구협회(FA) 징계 목록 (2026년 11월)"
+    },
+    {
+      "playerSlug": "mykhailo-mudryk",
+      "date": "2026-07-31",
+      "title": "반도핑 절차 종결: 즉시 출전 가능",
+      "summary": "2024년 10월 경기 외 검사에서 금지 약물(멜도니움)이 나와 잠정 출전정지됐고, 2026년 1월 FA 규정위원회가 4년 자격정지를 결정해 본인이 스포츠중재재판소(CAS)에 항소했다. 2026년 7월 30일 WADA 동의 아래 항소가 정리됐다. 당시 소속은 첼시였다.",
+      "status": "closed",
+      "outcome": "위반은 인정, 자격정지는 이미 채운 기간으로 갈음. 즉시 복귀 가능",
+      "sourceUrl": "https://www.thefa.com/news/2026/jul/31/mykhailo-mudryk-update-310726",
+      "sourceName": "잉글랜드축구협회(FA) 공식 발표"
+    },
+    {
+      "playerSlug": "xavi-simons",
+      "date": "2026-05-06",
+      "title": "전방십자인대 파열, 무릎 수술",
+      "summary": "울버햄튼 원정(1-0 승) 후반 상대와 충돌해 들것에 실려 나갔고 전방십자인대 파열로 확인됐다. 구단은 2026년 5월 5일 수술을 받았다고 발표했다. 복귀 시점은 발표되지 않았다.",
+      "status": "ongoing",
+      "outcome": null,
+      "sourceUrl": "https://www.tottenhamhotspur.com/news/1064344/xavi-simons-undergoes-surgery-on-knee-injury",
+      "sourceName": "토트넘 홋스퍼 공식 사이트"
+    },
+    {
+      "playerSlug": "wilson-odobert",
+      "date": "2026-02-12",
+      "title": "왼쪽 무릎 전방십자인대 파열",
+      "summary": "뉴캐슬전 전반에 왼쪽 무릎 전방십자인대가 파열됐다. 구단은 전문의 진료 뒤 수술할 예정이라고 발표했다. 복귀 시점은 발표되지 않았다.",
+      "status": "ongoing",
+      "outcome": null,
+      "sourceUrl": "https://www.tottenhamhotspur.com/news/1008505/odobert-suffers-acl-injury",
+      "sourceName": "토트넘 홋스퍼 공식 사이트"
+    },
+    {
+      "playerSlug": "hugo-ekitike",
+      "date": "2026-11-21",
+      "title": "아킬레스건 파열 재활 중, 복귀 목표 1월",
+      "summary": "2026년 4월 안필드에서 열린 챔피언스리그 파리 생제르맹전에서 아킬레스건이 파열돼 시즌 잔여 경기와 월드컵에 나서지 못했다. 이라올라 감독은 복귀 목표가 1월이며 재활이 아주 잘되면 앞당겨질 수 있다고 밝혔다.",
+      "status": "ongoing",
+      "outcome": null,
+      "sourceUrl": "https://www.liverpoolfc.com/news/hugo-ekitike-injury-update-21112026",
+      "sourceName": "리버풀 FC 공식 사이트"
+    },
+    {
+      "playerSlug": "conor-bradley",
+      "date": "2026-01-08",
+      "title": "무릎 큰 부상, 수술",
+      "summary": "2026년 1월 8일 아스널 원정(0-0) 막판에 무릎을 크게 다쳐 실려 나갔고, 이후 수술을 받았다. 구단은 복귀 시점을 정하지 않았다.",
+      "status": "ongoing",
+      "outcome": null,
+      "sourceUrl": "https://www.liverpoolfc.com/news/conor-bradley-comeback-starts-now-thanks-all-support",
+      "sourceName": "리버풀 FC 공식 사이트"
+    },
+    {
+      "playerSlug": "giovanni-leoni",
+      "date": "2025-09-23",
+      "title": "전방십자인대 파열, 약 1년 결장 예상",
+      "summary": "2025년 9월 23일 카라바오컵 사우샘프턴전(2-1 승) 후반 81분 착지 과정에서 전방십자인대가 파열됐다. 당시 슬롯 감독은 1년가량 뛰지 못한다고 밝혔다.",
+      "status": "ongoing",
+      "outcome": null,
+      "sourceUrl": "https://www.liverpoolfc.com/news/arne-slot-issues-giovanni-leoni-injury-update",
+      "sourceName": "리버풀 FC 공식 사이트"
+    },
+    {
+      "playerSlug": "bukayo-saka",
+      "date": "2026-10-23",
+      "title": "바이에른 원정에서 근육 부상",
+      "summary": "챔피언스리그 바이에른 뮌헨 원정 초반 근육을 다쳐 약 10분 만에 교체됐다. 아르테타 감독은 추가 검사와 전문의 소견이 필요하다고 밝혔고, 다음 에버턴전 결장이 확정됐다.",
+      "status": "ongoing",
+      "outcome": null,
+      "sourceUrl": "https://www.arsenal.com/news/arteta-provides-an-update-on-sakas-injury-aa71C3C72JWp",
+      "sourceName": "아스널 공식 사이트"
+    },
+    {
+      "playerSlug": "reece-james",
+      "date": "2026-10-16",
+      "title": "무릎 수술 뒤 재활",
+      "summary": "알론소 감독이 에버턴전 팀 소식에서 주장 리스 제임스가 무릎 수술 뒤 회복 중이라고 밝혔다. 복귀 시점은 언급하지 않았다.",
+      "status": "ongoing",
+      "outcome": null,
+      "sourceUrl": "https://www.premierleague.com/en/news/4737666/xabi-alonso-confirms-chelsea-team-news-for-everton",
+      "sourceName": "프리미어리그 공식 사이트"
+    }
+  ]
+}

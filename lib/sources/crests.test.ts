@@ -70,8 +70,8 @@ describe("엠블럼 모양", () => {
     expect(isCrestShape(520, 199)).toBe(false);
     expect(isCrestShape(0, 10)).toBe(false);
   });
-  it("정렬: 빅4 먼저, 나머지 약칭 순", () => {
-    expect(["TOT", "MUN", "AVL", "ARS", "LIV", "CHE"].sort(crestOrder)).toEqual(["ARS", "CHE", "LIV", "MUN", "AVL", "TOT"]);
+  it("정렬: 빅6 먼저, 나머지 약칭 순", () => {
+    expect(["TOT", "MUN", "AVL", "ARS", "BOU", "MCI", "LIV", "CHE"].sort(crestOrder)).toEqual(["ARS", "CHE", "LIV", "MCI", "MUN", "TOT", "AVL", "BOU"]);
   });
 });
 
