@@ -28,6 +28,7 @@
     "photos:improve": "tsx scripts/photos-improve.ts"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.10",
