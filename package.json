@@ -25,6 +25,7 @@
     "crests:takedown": "tsx scripts/crests.ts takedown",
     "contact:list": "tsx scripts/contact.ts list",
     "contact:done": "tsx scripts/contact.ts done",
+    "admin:hash": "tsx scripts/admin-hash.ts",
     "photos:improve": "tsx scripts/photos-improve.ts"
   },
   "dependencies": {
