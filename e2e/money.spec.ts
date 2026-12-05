@@ -68,7 +68,9 @@ test.describe("금액은 원으로만 표시", () => {
     // 가성비 순위 페이지(/value)는 2026-12-05 사용자 결정으로 삭제. 환산 표기는 계산 방법 페이지에서 확인한다.
     await page.goto("/value/method");
     await expect(page.getByText("환산 · ECB 기준환율 2026-12-04").first()).toBeVisible();
-    const ecb = page.locator("footer").getByRole("link", { name: /유럽중앙은행\(ECB\) 기준환율/ });
+    // 출처 전체 목록은 꼬리가 아니라 /sources 페이지에 있다 (2026-12-05 사용자 요청).
+    await page.goto("/sources");
+    const ecb = page.getByRole("main").getByRole("link", { name: /유럽중앙은행\(ECB\) 기준환율/ });
     await expect(ecb).toHaveAttribute("href", /ecb\.europa\.eu/);
   });
 });
