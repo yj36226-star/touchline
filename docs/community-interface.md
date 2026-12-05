@@ -78,7 +78,7 @@
 | `listPosts(db, query)` | `{ kind, category?, clubId?, playerId?, sort: "latest" \| "comments" \| "likes" \| "evidence", page, pageSize ≤ 50, viewerId? }` | `{ items: PostListItem[], total, notices: PostListItem[] }` |
 | `getPost(db, postId, viewer)` | | `PostView` (지운 글은 `NOT_FOUND`, 가린 글은 제목·본문 대신 `hidden: { reasonLabel }`; 글쓴이 본인에게는 사유와 원문) |
 | `listPlayerFanPosts(db, playerId, limit=5)` | | `PostListItem[]` — 선수 페이지 아래 "팬 토론" 칸(공개 글만) |
-| `listTagOptions(db)` | | `{ clubs: {id, nameKo, shortName}[], players: {id, nameKo, nameEn, clubId}[] }` — 빅6 구단·1군만 |
+| `listTagOptions(db)` | | `{ clubs: {id, nameKo, shortName}[], players: {id, nameKo, nameEn, slug, clubId}[] }` — 빅6 구단·1군만 |
 | `addComment(db, viewer, { postId, parentId?, body, evidence? })` | | `{ commentId, status, hiddenReason, warnings, maskedPersonalInfo }` |
 | `updateComment(db, viewer, commentId, { body })` | 글쓴이만 | 같은 출력 |
 | `listComments(db, postId, { sort: "latest" \| "likes", viewerId? })` | | `CommentView[]` (답글은 `replies` 안) |
@@ -110,11 +110,11 @@
 
 | 함수 | 입력 | 출력 |
 |---|---|---|
-| `ratingWindow(match, now)` (순수) | `{ date(킥오프), finished }` | `{ state: "before" \| "open" \| "closed", opensAt, closesAt }` |
+| `ratingWindow(match, now)` (순수) | `{ date(킥오프), finished }` | `{ state: "before" \| "open" \| "closed", endsAt, opensAt, closesAt }` |
 | `listRatingMatches(db, { gameweek?, now })` | | 라운드별 빅6 경기 `{ matchId, gameweek, home, away, score, window }[]` |
 | `getMatchRatingBoard(db, matchId, { viewerId?, now })` | | `{ match, window, sides: [{ club, players: RatingPlayerRow[] }], myRatings }` |
 | `submitRatings(db, viewer, { matchId, ratings: { playerId, score, comment? }[] })` | 한 번에 여러 선수 | `{ saved: number, hiddenComments: number }` |
-| `listRatingComments(db, { matchId, playerId, sort: "likes" \| "latest", page })` | | `RatingCommentView[]` |
+| `listRatingComments(db, { matchId, playerId, sort: "likes" \| "latest", page, viewerId? })` | | `{ items: RatingCommentView[], total }` |
 
 - **열림·닫힘:** 경기 종료 시각 = 킥오프 + `MATCH_LENGTH_MIN`(120분, 추가시간 포함 넉넉히). 종료 30분 뒤 열리고 종료 72시간 뒤 닫힌다. `finished = false` 면 항상 닫힘(경기 중엔 안 받음).
 - **1인 1표:** (경기, 선수, 회원) 유일. 닫히기 전까지 다시 내면 고쳐진다(새 표가 아님).
@@ -138,7 +138,7 @@
 | 함수 | 입력 | 출력 |
 |---|---|---|
 | `adminSignIn(db, { password }, ctx)` | `ctx = { ipHash }` | `{ sessionToken, expiresAt }` |
-| `getAdminBySessionToken(db, token, now?)` | | `AdminViewer \| null` (`{ name, sessionId, lastLoginAt }`) — 30분 아무 일 없으면 만료·기록 |
+| `getAdminBySessionToken(db, token, now?)` | | `AdminViewer \| null` (`{ name, sessionId, loggedInAt }`) — 30분 아무 일 없으면 만료·기록 |
 | `adminSignOut(db, token)` | | `void` |
 | `getCurrentAdmin()` (`session.ts`) | | `AdminViewer \| null` — 운영자 화면 서버 컴포넌트·액션 맨 앞에서 부르고 null 이면 로그인 화면으로 |
 
@@ -159,7 +159,7 @@
 | `createNoticePost(db, admin, { kind, title, body })` | 운영자 공지 글 | `{ postId }` |
 | `listAdminPosts(db, admin, { q?, status?, kind?, page })` | 게시글 관리 | `{ items: AdminPostRow[], total }` |
 | `listAuditLog(db, admin, { page, targetType?, targetId? })` | 처리 기록 | `AuditLogRow[]` |
-| `listContacts(db, admin, { status?, kind?, page })` | 문의 함 | `{ items: AdminContactRow[], counts: Record<ContactStatus, number> }` — 답장 메일은 `maskedEmail` 만 |
+| `listContacts(db, admin, { status?, kind?, page })` | 문의 함 | `{ items: AdminContactRow[], counts: Record<ContactStatus, number>, total }` — 목록에는 메일 유무(`hasReplyEmail`)만, 상세(`getContact`)에는 `maskedEmail` 만 |
 | `getContact(db, admin, id)` | | `AdminContactView` (열람 기록 남김) |
 | `updateContact(db, admin, { id, status?, adminNote? })` | `done` 으로 바꾸면 답장 메일 지움 | `void` |
 
