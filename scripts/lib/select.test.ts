@@ -5,28 +5,72 @@ import { deriveShortName, parseIsoDate, selectSeedTargets, slugify } from "./sel
 
 const boot = bootstrapSchema.parse(fixture("fpl-bootstrap.json"));
 
-describe("시드 대상 선정", () => {
-  it("구단별 출전시간 상위 N명 (빅4 × 5 = 20)", () => {
-    const { targets, missingClubs } = selectSeedTargets(boot, { clubs: ["ARS", "CHE", "LIV", "MUN"], perClub: 5, excludedStatus: ["u", "n"] });
+const opts = (over: Partial<Parameters<typeof selectSeedTargets>[1]> = {}) => ({
+  clubs: ["ARS", "CHE", "LIV", "MUN"],
+  goalkeepers: 1,
+  outfield: 4,
+  minForwards: 0,
+  excludedStatus: ["u", "n"],
+  ...over,
+});
+const teamId = (s: string) => boot.teams.find((x) => x.short_name === s)!.id;
+
+describe("시드 대상 선정: 골키퍼 1 + 필드 상위 4", () => {
+  it("빅4 × 5 = 20명, 구단별 골키퍼 정확히 1명", () => {
+    const { targets, missingClubs, shortages } = selectSeedTargets(boot, opts());
     expect(missingClubs).toEqual([]);
+    expect(shortages).toEqual([]);
     expect(targets).toHaveLength(20);
-    const ars = targets.filter((t) => t.team === boot.teams.find((x) => x.short_name === "ARS")!.id);
-    expect(ars.map((t) => t.minutes)).toEqual([...ars.map((t) => t.minutes)].sort((a, b) => b - a));
+    for (const c of ["ARS", "CHE", "LIV", "MUN"]) {
+      const mine = targets.filter((t) => t.team === teamId(c));
+      expect(mine.filter((t) => t.element_type === 1)).toHaveLength(1);
+      expect(mine.filter((t) => t.element_type !== 1)).toHaveLength(4);
+    }
+  });
+
+  it("필드 4명은 골키퍼를 뺀 출전시간 상위 4명", () => {
+    const { targets } = selectSeedTargets(boot, opts({ clubs: ["ARS"] }));
+    const expected = boot.elements
+      .filter((e) => e.team === teamId("ARS") && e.element_type !== 1 && e.minutes > 0 && !["u", "n"].includes(e.status))
+      .sort((a, b) => b.minutes - a.minutes || b.starts - a.starts || a.id - b.id)
+      .slice(0, 4)
+      .map((e) => e.id);
+    expect(targets.filter((t) => t.element_type !== 1).map((t) => t.id)).toEqual(expected);
+  });
+
+  it("최소 공격수 수: 부족하면 출전시간이 가장 적은 비공격수를 공격수로 바꾼다", () => {
+    const team = boot.teams.find((t) => t.short_name === "CHE")!;
+    const base = boot.elements.find((e) => e.team === team.id)!;
+    const el = (id: number, element_type: number, minutes: number) => ({ ...base, id, element_type, minutes, status: "a", starts: 0 });
+    const synthetic = {
+      teams: [team],
+      elements: [el(1, 1, 900), el(2, 3, 900), el(3, 3, 800), el(4, 2, 700), el(5, 2, 600), el(6, 4, 300), el(7, 4, 200)],
+    };
+    const off = selectSeedTargets(synthetic, opts({ clubs: ["CHE"] })).targets.map((t) => t.id);
+    expect(off).toEqual([1, 2, 3, 4, 5]); // 최소 공격수 0: 공격수 없음
+    const on = selectSeedTargets(synthetic, opts({ clubs: ["CHE"], minForwards: 1 })).targets.map((t) => t.id);
+    expect(on).toEqual([1, 2, 3, 4, 6]); // 출전시간이 가장 적은 비공격수(5) → 최상위 공격수(6)
+    const two = selectSeedTargets(synthetic, opts({ clubs: ["CHE"], minForwards: 2 })).targets.map((t) => t.id);
+    expect(two).toEqual([1, 2, 3, 6, 7]);
+  });
+
+  it("공격수가 아예 없으면 부족분을 알려 준다", () => {
+    const noFwd = { teams: boot.teams, elements: boot.elements.filter((e) => e.element_type !== 4) };
+    const r = selectSeedTargets(noFwd, opts({ clubs: ["ARS"], minForwards: 1 }));
+    expect(r.shortages).toContainEqual({ club: "ARS", kind: "FWD", wanted: 1, got: 0 });
   });
 
   it("출전 0분·이적(u) 선수는 고르지 않는다", () => {
-    const { targets } = selectSeedTargets(boot, { clubs: ["ARS", "CHE", "LIV", "MUN"], perClub: 50, excludedStatus: ["u", "n"] });
+    const { targets } = selectSeedTargets(boot, opts({ goalkeepers: 5, outfield: 50 }));
     expect(targets.every((t) => t.minutes > 0 && t.status !== "u")).toBe(true);
   });
 
   it("없는 구단은 따로 알려 준다", () => {
-    expect(selectSeedTargets(boot, { clubs: ["XXX"], perClub: 5, excludedStatus: [] }).missingClubs).toEqual(["XXX"]);
+    expect(selectSeedTargets(boot, opts({ clubs: ["XXX"] })).missingClubs).toEqual(["XXX"]);
   });
 
-  it("동률이면 결과가 실행마다 같다", () => {
-    const a = selectSeedTargets(boot, { clubs: ["LIV"], perClub: 3, excludedStatus: [] }).targets.map((t) => t.id);
-    const b = selectSeedTargets(boot, { clubs: ["LIV"], perClub: 3, excludedStatus: [] }).targets.map((t) => t.id);
-    expect(a).toEqual(b);
+  it("실행마다 같은 결과", () => {
+    expect(selectSeedTargets(boot, opts()).targets.map((t) => t.id)).toEqual(selectSeedTargets(boot, opts()).targets.map((t) => t.id));
   });
 });
 

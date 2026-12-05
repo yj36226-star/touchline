@@ -2,7 +2,7 @@
 import type { FplBootstrap } from "../../lib/sources/fpl";
 import { positionFromElementType } from "../../lib/sources/fpl";
 import type { Position } from "../../lib/db/generated/enums";
-import { EXCLUDED_FPL_STATUS, PLAYERS_PER_CLUB, SEED_TARGET_CLUBS } from "../config";
+import { SEED_SELECT_OPTIONS, SEED_TARGET_CLUBS } from "../config";
 import type { Ctx } from "./context";
 import { selectSeedTargets } from "./select";
 import {
@@ -37,11 +37,7 @@ export async function refreshSeededFromBootstrap(ctx: Ctx, boot: FplBootstrap, c
 
 /** 출전시간 상위 N명에 새로 들어온 선수만 시드한다. 빠진 선수는 지우지 않는다. */
 export async function seedNewTargets(ctx: Ctx, boot: FplBootstrap, clubIdByFpl: Map<number, number>) {
-  const { targets } = selectSeedTargets(boot, {
-    clubs: SEED_TARGET_CLUBS,
-    perClub: PLAYERS_PER_CLUB,
-    excludedStatus: EXCLUDED_FPL_STATUS,
-  });
+  const { targets } = selectSeedTargets(boot, SEED_SELECT_OPTIONS);
   const known = new Set((await ctx.db.player.findMany({ select: { fplId: true } })).map((p) => p.fplId));
   const fresh = targets.filter((t) => !known.has(t.id));
   if (fresh.length === 0) {
