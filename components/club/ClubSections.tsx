@@ -340,13 +340,8 @@ export function SeasonSection({ view }: { view: ClubPageView }) {
           </div>
           {s ? (
             <>
-              <StandingsTable rows={s.mini} caption={`${view.nameKo} 주변 순위와 빅4 순위`} gaps />
-              <details className="rounded-[10px] border border-line-soft px-3">
-                <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-bold">전체 순위 보기 ({s.full.length}개 구단)</summary>
-                <div className="pb-3">
-                  <StandingsTable rows={s.full.map((row) => ({ kind: "row" as const, row }))} caption="프리미어리그 전체 순위 (우리 계산)" />
-                </div>
-              </details>
+              {/* 사용자 결정(2026-12-05): 1위부터 끝까지 전체 순위를 한 번에, 이 구단 행만 연하게 색칠 */}
+              <StandingsTable rows={s.full.map((row) => ({ kind: "row" as const, row }))} caption={`프리미어리그 전체 순위 (우리 계산) · ${view.nameKo} 강조`} />
               <p className="m-0 text-[12px] text-ink-muted">FPL 경기 결과로 계산한 순위입니다. 공식 순위와 다를 수 있습니다.</p>
             </>
           ) : (
