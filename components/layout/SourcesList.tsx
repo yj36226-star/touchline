@@ -42,7 +42,7 @@ export function SourcesList() {
         >
           Wikimedia Commons
         </a>{" "}
-        자유 라이선스 (촬영자·라이선스는 각 사진에 표기)
+        자유 라이선스 (촬영자·라이선스는 각 선수 화면 사진에 표기, 모든 사진은 사이트 톤에 맞게 색을 보정해 표시)
       </li>
       <li>
         세부 기록 보충: API-Football (무료 플랜) · 일정 보조: football-data.org

@@ -19,7 +19,7 @@ export function PlayerCard({ player, showClub = true }: { player: PlayerSummaryV
           width={48}
           height={56}
           unoptimized
-          className="h-14 w-12 shrink-0 rounded-md bg-card object-cover object-top"
+          className="h-14 w-12 shrink-0 rounded-md bg-card object-cover object-[50%_15%] photo-tone"
         />
       ) : (
         <span aria-hidden="true" className="flex h-14 w-12 shrink-0 items-center justify-center rounded-md bg-card font-num font-bold text-avatar-ink">
