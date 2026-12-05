@@ -25,7 +25,7 @@ import {
   ageOn,
   formatDate,
   formatDecimal,
-  formatMoney,
+  formatMoneyKrw,
   formatShortDate,
   initialsOf,
   toDecimalYear,
@@ -151,8 +151,11 @@ export function buildPlayerDetail(rec: PlayerDetailRecord, analysis: PlayerAnaly
 function latestTransfer(transfers: TransferRecord[]): TransferFeeView | null {
   const t = transfers.slice().sort((a, b) => b.date.getTime() - a.date.getTime())[0];
   if (!t) return null;
+  const money = t.fee !== null ? formatMoneyKrw(t.fee, t.currency) : null;
   return {
-    feeText: t.fee !== null ? formatMoney(t.fee, t.currency) : null,
+    feeText: money?.text ?? null,
+    fxNote: money?.fxNote ?? null,
+    originalText: money?.originalText ?? null,
     dateText: formatDate(t.date),
     typeLabel: TRANSFER_TYPE_LABEL[t.type],
     fromClub: t.fromClub?.nameKo ?? null,
@@ -166,8 +169,11 @@ function latestPress(valuations: ValuationRecord[]): PressValuationView | null {
     .filter((x) => x.type === "press" && x.amount !== null && x.sourceUrl)
     .sort((a, b) => b.asOf.getTime() - a.asOf.getTime())[0];
   if (!v || v.amount === null || !v.sourceUrl) return null;
+  const money = formatMoneyKrw(v.amount, v.currency);
   return {
-    amountText: formatMoney(v.amount, v.currency),
+    amountText: money.text,
+    fxNote: money.fxNote,
+    originalText: money.originalText,
     asOfText: formatDate(v.asOf),
     source: { url: v.sourceUrl, name: v.sourceName ?? "출처" },
   };
@@ -215,7 +221,7 @@ export function buildCareerEvents(stints: StintRecord[], transfers: TransferReco
       year: toDecimalYear(t.date),
       dateText: formatDate(t.date),
       title: route ? `${route} ${TRANSFER_TYPE_LABEL[t.type]}` : TRANSFER_TYPE_LABEL[t.type],
-      detail: t.fee !== null ? `이적료 ${formatMoney(t.fee, t.currency)}` : "이적료 비공개",
+      detail: t.fee !== null ? `이적료 ${formatMoneyKrw(t.fee, t.currency).text}` : "이적료 비공개",
       source: { url: t.sourceUrl, name: t.sourceName },
     });
   }

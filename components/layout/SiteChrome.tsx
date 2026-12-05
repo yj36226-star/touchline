@@ -1,6 +1,7 @@
 // 공통 머리(내비·검색)와 꼬리(데이터 출처 전체 표기). 광고 영역 없음 (CLAUDE.md 1·2장).
 import Link from "next/link";
 import { Suspense } from "react";
+import { FX_AS_OF, FX_SOURCE_NAME, FX_SOURCE_URL, KRW_PER_EUR } from "@/lib/analysis/config";
 import { NavLinks, NavList } from "./NavLinks";
 import { PlayerSearchForm } from "./PlayerSearchForm";
 
@@ -41,6 +42,13 @@ export function SiteFooter() {
           <li>세부 기록 보충: API-Football (무료 플랜) · 일정 보조: football-data.org</li>
           <li>이적료: 구단 공식 발표 등 출처 링크 · 언론 보도 시장가치: 보도 출처와 날짜 표기</li>
           <li>추정가치: 플레이어 렌즈 자체 계산 (항상 &lsquo;추정치&rsquo; 표시)</li>
+          <li>
+            금액 원화 환산:{" "}
+            <a className="text-accent underline underline-offset-2" href={FX_SOURCE_URL} rel="noopener noreferrer" target="_blank">
+              {FX_SOURCE_NAME}
+            </a>{" "}
+            {FX_AS_OF} 고정값 (1유로 = {KRW_PER_EUR.toLocaleString("ko-KR")}원)
+          </li>
           <li>이슈·논란: 구단·리그 공식 발표와 확인된 사실만</li>
           <li>구단은 엠블럼 대신 색상과 이름으로 표시합니다.</li>
         </ul>

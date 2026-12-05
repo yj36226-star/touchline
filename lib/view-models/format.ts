@@ -1,5 +1,6 @@
 // 화면 표시용 포맷 함수. 순수 함수만 둔다 (현재 시각을 직접 읽지 않는다).
 // 날짜는 한국 시간(Asia/Seoul) 기준으로 표시한다.
+import { formatKrw, toKrw } from "@/lib/analysis/money";
 import type { PositionCode } from "./player";
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -47,30 +48,47 @@ export function ageOn(birthDate: Date, asOf: Date): number {
   return age;
 }
 
-const CURRENCY_SYMBOL: Record<string, string> = { EUR: "€", GBP: "£", USD: "$" };
+/** 통화 코드 → 우리말 이름 (발표·보도 원문 금액 표기용) */
+const CURRENCY_NAME_KO: Record<string, string> = { EUR: "유로", GBP: "파운드", USD: "달러", KRW: "원" };
 
-/** 금액을 "€12M", "£850K", "€1.25M" 식으로 */
-export function formatMoney(amount: number, currency: string | null | undefined): string {
-  const sym = CURRENCY_SYMBOL[currency ?? ""] ?? (currency ? `${currency} ` : "");
-  if (amount >= 1_000_000) {
-    const m = amount / 1_000_000;
-    return `${sym}${trimNumber(m, m >= 100 ? 0 : 2)}M`;
-  }
-  if (amount >= 1_000) return `${sym}${trimNumber(amount / 1_000, 0)}K`;
-  return `${sym}${trimNumber(amount, 0)}`;
+/**
+ * 원래 통화 금액을 우리말 단위로. 예: 50,000,000 GBP → "5,000만 파운드", 117,500,000 EUR → "1억 1,750만 유로".
+ * 화면 본문 값이 아니라 출처 줄의 "발표 금액" 확인용이다 (2026-12-05 사용자 결정: 본문·표 금액은 원만).
+ * 1만 미만 자리는 버리지 않고 만 단위로 반올림한다.
+ */
+export function formatOriginalAmount(amount: number, currency: string | null | undefined): string {
+  const unit = CURRENCY_NAME_KO[currency ?? ""] ?? (currency ? currency : "");
+  const tail = unit ? ` ${unit}` : "";
+  if (!Number.isFinite(amount) || amount < 0) return "정보 없음";
+  if (amount < 10_000) return `${Math.round(amount).toLocaleString("ko-KR")}${tail}`;
+  const man = Math.round(amount / 10_000);
+  const eok = Math.floor(man / 10_000);
+  const restMan = man - eok * 10_000;
+  const parts: string[] = [];
+  if (eok > 0) parts.push(`${eok.toLocaleString("ko-KR")}억`);
+  if (restMan > 0) parts.push(`${restMan.toLocaleString("ko-KR")}만`);
+  return `${parts.join(" ")}${tail}`;
 }
 
-/** 범위 "€30–38M" (둘 다 백만 단위 이상일 때 단위를 한 번만) */
-export function formatMoneyRange(low: number, high: number, currency: string | null | undefined): string {
-  if (low >= 1_000_000 && high >= 1_000_000) {
-    const sym = CURRENCY_SYMBOL[currency ?? ""] ?? (currency ? `${currency} ` : "");
-    return `${sym}${trimNumber(low / 1_000_000, 1)}–${trimNumber(high / 1_000_000, 1)}M`;
-  }
-  return `${formatMoney(low, currency)}–${formatMoney(high, currency)}`;
+export interface KrwMoneyView {
+  /** 원 표기 (예: "약 710억 원"). 환율을 모르는 통화면 "원화 환산 정보 없음" */
+  text: string;
+  /** 환산 표기 "환산 · ECB 기준환율 2026-12-04". 환산하지 못했으면 null */
+  fxNote: string | null;
+  /** 원래 통화 금액 (우리말 단위, 예: "5,000만 파운드"). 출처 줄에만 작게 쓴다 */
+  originalText: string;
 }
 
-function trimNumber(n: number, maxFraction: number): string {
-  return n.toLocaleString("en-US", { maximumFractionDigits: maxFraction });
+/**
+ * 금액 → 원 표기. 환산·반올림은 분석 모듈(toKrw·formatKrw)만 쓴다 — 여기서 환율 식을 만들지 않는다.
+ * 원래 통화가 원이 아니면 환산이라 "약"을 붙인다.
+ */
+export function formatMoneyKrw(amount: number, currency: string | null | undefined): KrwMoneyView {
+  const originalText = formatOriginalAmount(amount, currency);
+  if (currency === "KRW") return { text: formatKrw(amount), fxNote: null, originalText };
+  const krw = currency ? toKrw(amount, currency) : null;
+  if (!krw) return { text: "원화 환산 정보 없음", fxNote: null, originalText };
+  return { text: formatKrw(krw.krw, { approx: true }), fxNote: krw.fxNote, originalText };
 }
 
 export function formatInt(n: number): string {

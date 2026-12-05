@@ -66,19 +66,19 @@ export function CareerTimelineChart({
   const BASE = hasLine ? 190 : 34 + maxLevel * 24;
   const H = BASE + 30;
 
-  const maxV = hasLine ? Math.max(...valueLine!.map((p) => p.valueM)) : 0;
+  const maxV = hasLine ? Math.max(...valueLine!.map((p) => p.valueEok)) : 0;
   const yOf = (v: number) => BASE - (maxV > 0 ? (v / maxV) * (BASE - TOP) : 0);
   const pts = hasLine ? [...valueLine!].sort((a, b) => a.year - b.year) : [];
   const interp = (year: number): number => {
     if (!hasLine) return BASE - 18;
-    if (year <= pts[0].year) return yOf(pts[0].valueM);
+    if (year <= pts[0].year) return yOf(pts[0].valueEok);
     for (let i = 1; i < pts.length; i++) {
       if (year <= pts[i].year) {
         const t = (year - pts[i - 1].year) / (pts[i].year - pts[i - 1].year);
-        return yOf(pts[i - 1].valueM + t * (pts[i].valueM - pts[i - 1].valueM));
+        return yOf(pts[i - 1].valueEok + t * (pts[i].valueEok - pts[i - 1].valueEok));
       }
     }
-    return yOf(pts[pts.length - 1].valueM);
+    return yOf(pts[pts.length - 1].valueEok);
   };
 
   const markers = events.map((e, i) => ({ n: i + 1, cx: xs[i], cy: interp(e.year) - levels[i] * 24, kind: e.kind }));
@@ -103,13 +103,13 @@ export function CareerTimelineChart({
         {hasLine
           ? [0, 0.5, 1].map((f) => (
               <text key={f} x={0} y={BASE - f * (BASE - TOP) + 4}>
-                {Math.round(maxV * f)}
+                {Math.round(maxV * f).toLocaleString("ko-KR")}
               </text>
             ))
           : null}
       </g>
       {hasLine ? (
-        <polyline points={pts.map((p) => `${g.x(p.year)},${yOf(p.valueM)}`).join(" ")} fill="none" stroke="#1D4ED8" strokeWidth="3" strokeLinejoin="round" />
+        <polyline points={pts.map((p) => `${g.x(p.year)},${yOf(p.valueEok)}`).join(" ")} fill="none" stroke="#1D4ED8" strokeWidth="3" strokeLinejoin="round" />
       ) : null}
       <g aria-hidden="true">
         {markers.map((m) => (

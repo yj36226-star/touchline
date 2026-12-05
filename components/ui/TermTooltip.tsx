@@ -11,7 +11,7 @@ export const TERM_NAMES: Record<string, { label: string; ko: string }> = {
   xg: { label: "xG", ko: "기대득점" },
   xa: { label: "xA", ko: "기대도움" },
   "attacking-points": { label: "공격포인트", ko: "골 + 도움" },
-  "clean-sheet": { label: "클린시트", ko: "무실점 경기" },
+  "clean-sheet": { label: "무실점 경기", ko: "실점하지 않은 경기" },
   "per-90": { label: "90분당", ko: "90분 기준 환산" },
   percentile: { label: "백분위", ko: "같은 포지션 비교 순위" },
   "estimated-value": { label: "추정가치", ko: "플레이어 렌즈 자체 추정 몸값" },

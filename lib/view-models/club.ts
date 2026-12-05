@@ -514,7 +514,7 @@ function buildKeyPlayers(entries: SquadEntry[]): KeyPlayerView[] {
       played.filter((e) => e.player.position === "GK"),
       (a, b) => b.stat.cleanSheets - a.stat.cleanSheets || b.stat.minutes - a.stat.minutes || byName(a, b),
     );
-    if (keeper) out.push(card(keeper, "최다 클린시트 (골키퍼)", `클린시트 ${keeper.stat.cleanSheets}`, "clean-sheet"));
+    if (keeper) out.push(card(keeper, "최다 무실점 경기 (골키퍼)", `무실점 경기 ${keeper.stat.cleanSheets}`, "clean-sheet"));
   }
   return out;
 }
@@ -675,11 +675,11 @@ function buildMetrics(rec: ClubPageRecord, standings: StandingsRow[]): MetricTil
     },
     {
       key: "clean-sheets",
-      label: "클린시트",
+      label: "무실점 경기",
       termKey: "clean-sheet",
       valueText: none ? dash : String(me.cleanSheets),
       rankText: rankLine((a) => a.cleanSheets, true, "많은 순", (n) => n.toFixed(1)),
-      note: none ? "시즌 시작 전" : `무실점 경기 수 · ${me.played}경기 중`,
+      note: none ? "시즌 시작 전" : `${me.played}경기 중`,
     },
     {
       key: "xg-vs-goals",
