@@ -1,39 +1,33 @@
 import { describe, expect, it } from "vitest";
+import { KEY_METRICS } from "@/lib/analysis";
+import { NO_ANALYSIS_REASON, analyzeRecord } from "./build-analysis";
 import { buildCareerEvents, buildPlayerDetail, buildRecentMatch } from "./build-player";
-import { FAKE_CLUB, fakeMatchStat, fakeRecord } from "./__fixtures__/player";
+import { FAKE_CLUB, fakeLeague, fakeMatchStat, fakeRecord, fakeSeason } from "./__fixtures__/player";
 
-const season = {
-  season: "2099/00",
-  position: "MID" as const,
-  minutes: 1000,
-  starts: 11,
-  goals: 3,
-  assists: 4,
-  xg: 2.345,
-  xa: 1.5,
-  cleanSheets: 2,
-  goalsConceded: 10,
-  saves: 0,
-  snapshotAt: new Date("2026-12-05T05:00:00Z"),
-};
+const season = fakeSeason();
+const league = fakeLeague();
 
 describe("buildPlayerDetail", () => {
-  it("데이터가 비어 있으면 '정보 없음' 자리(null)와 분석 준비 중(pending)으로 채운다", () => {
-    const v = buildPlayerDetail(fakeRecord({ player: { ...fakeRecord().player, birthDate: null, foot: null, currentClub: null, currentClubId: null } }));
+  it("이번 시즌 기록이 없으면 분석 자리를 '정보 없음'(이유 포함)으로 채우고 숫자를 만들지 않는다", () => {
+    const rec = fakeRecord({ player: { ...fakeRecord().player, birthDate: null, foot: null, currentClub: null, currentClubId: null } });
+    const v = buildPlayerDetail(rec, analyzeRecord(rec, league));
     expect(v.profile.age).toBeNull();
     expect(v.profile.footLabel).toBeNull();
     expect(v.profile.club).toBeNull();
     expect(v.profile.photo).toBeNull();
-    expect(v.profile.summary.status).toBe("pending");
+    expect(v.profile.summary).toEqual({ status: "empty", reason: NO_ANALYSIS_REASON });
     expect(v.value.latestTransfer).toBeNull();
     expect(v.value.press).toBeNull();
-    expect(v.value.estimate.status).toBe("pending");
+    expect(v.value.estimate.status).toBe("empty");
+    expect(v.value.estimateDraft).toBe(true);
     expect(v.keyMetrics).toHaveLength(4);
     expect(v.keyMetrics.every((m) => m.valueText === null)).toBe(true);
-    expect(v.keyMetrics.every((m) => m.percentile.status === "pending" && m.insight.status === "pending")).toBe(true);
-    expect(v.radar.status).toBe("pending");
-    expect(v.scouting.status).toBe("pending");
-    expect(v.valueMetrics.status).toBe("pending");
+    expect(v.keyMetrics.every((m) => m.percentile.status === "empty" && m.insight.status === "empty")).toBe(true);
+    expect(v.radar.status).toBe("empty");
+    expect(v.scouting.status).toBe("empty");
+    expect(v.valueMetrics.status).toBe("empty");
+    expect(v.recentForm.status).toBe("empty");
+    expect(v.sample.insufficient).toBeNull();
     expect(v.issues).toEqual([]);
     expect(v.recentMatches).toEqual([]);
     expect(v.dataAsOfText).toBeNull();
@@ -45,39 +39,76 @@ describe("buildPlayerDetail", () => {
     expect(v.profile.age).toBe(26);
   });
 
-  it("필드 플레이어는 공격포인트·xG·xA·출전시간 실제 기록을 보여준다", () => {
-    const v = buildPlayerDetail(fakeRecord({ season, appearances: 12 }));
-    expect(v.keyMetrics.map((m) => m.key)).toEqual(["goal_involvements", "xg", "xa", "minutes"]);
-    expect(v.keyMetrics[0].valueText).toBe("7");
-    expect(v.keyMetrics[1].valueText).toBe("2.35");
-    expect(v.keyMetrics[3].valueText).toBe("1,000분");
-    expect(v.keyMetrics[3].detail).toContain("12경기");
+  it("국적은 대표팀 기준을 먼저 쓰고, 없으면 시민권", () => {
+    const withTeam = fakeRecord();
+    withTeam.player.nationalTeam = "가상 대표팀";
+    expect(buildPlayerDetail(withTeam).profile).toMatchObject({ nationality: "가상 대표팀", nationalityBasis: "national-team" });
+    expect(buildPlayerDetail(fakeRecord()).profile).toMatchObject({ nationality: "가상국", nationalityBasis: "citizenship" });
   });
 
-  it("골키퍼는 선방·클린시트·실점을 보여준다", () => {
-    const rec = fakeRecord({ season: { ...season, position: "GK" } });
+  it("분석 결과로 핵심 지표 4개(포지션별)·백분위·해석·한 줄 요약을 채운다", () => {
+    const rec = fakeRecord({ season, appearances: 12 });
+    const v = buildPlayerDetail(rec, analyzeRecord(rec, league));
+    expect(v.keyMetrics.map((m) => m.key)).toEqual(KEY_METRICS.MID);
+    for (const m of v.keyMetrics) {
+      expect(m.valueText).not.toBeNull();
+      expect(m.percentile.status).toBe("ready");
+      expect(m.insight.status).toBe("ready");
+      if (m.insight.status === "ready") expect(m.insight.data.evidence.length).toBeGreaterThan(0);
+      if (m.percentile.status === "ready") expect(m.percentile.data.label).toMatch(/^같은 포지션 (상위|하위) \d+%$/);
+    }
+    expect(v.profile.summary.status).toBe("ready");
+    expect(v.sample.insufficient).toBe(false);
+    expect(v.sample.poolText).toContain("미드필더");
+    expect(v.radar.status).toBe("ready");
+    expect(v.scouting.status).toBe("ready");
+    if (v.scouting.status === "ready") expect(v.scouting.data.basis.some((b) => b.startsWith("비교군:"))).toBe(true);
+  });
+
+  it("골키퍼는 골키퍼 핵심 지표를 쓴다", () => {
+    const rec = fakeRecord({ season: fakeSeason({ position: "GK", saves: 30 }) });
     rec.player.position = "GK";
-    const v = buildPlayerDetail(rec);
-    expect(v.keyMetrics.map((m) => m.key)).toEqual(["minutes", "saves", "clean_sheets", "goals_conceded"]);
+    const v = buildPlayerDetail(rec, analyzeRecord(rec, league));
+    expect(v.keyMetrics.map((m) => m.key)).toEqual(KEY_METRICS.GK);
   });
 
-  it("추정가치는 '시안'으로, 언론 보도는 출처와 함께 최신 값을 쓴다", () => {
-    const v = buildPlayerDetail(
-      fakeRecord({
-        valuations: [
-          { type: "press", amount: 10_000_000, amountLow: null, amountHigh: null, currency: "EUR", asOf: new Date("2026-01-01T00:00:00Z"), sourceUrl: "https://example.org/a", sourceName: "가상 매체 A", calcVersion: null },
-          { type: "press", amount: 20_000_000, amountLow: null, amountHigh: null, currency: "EUR", asOf: new Date("2026-06-01T00:00:00Z"), sourceUrl: "https://example.org/b", sourceName: "가상 매체 B", calcVersion: null },
-          { type: "estimate", amount: 34_000_000, amountLow: 30_000_000, amountHigh: 38_000_000, currency: "EUR", asOf: new Date("2026-06-01T00:00:00Z"), sourceUrl: null, sourceName: null, calcVersion: "v0" },
-        ],
-      }),
-    );
-    expect(v.value.press?.amountText).toBe("€20M");
-    expect(v.value.press?.source.name).toBe("가상 매체 B");
+  it("추정가치는 범위 + '시안' + 계산 방법 페이지 링크", () => {
+    const rec = fakeRecord({ season });
+    const v = buildPlayerDetail(rec, analyzeRecord(rec, league));
     expect(v.value.estimate.status).toBe("ready");
     if (v.value.estimate.status === "ready") {
-      expect(v.value.estimate.data.rangeText).toBe("€30–38M");
+      expect(v.value.estimate.data.rangeText).toMatch(/^€[\d.]+M – €[\d.]+M$/);
       expect(v.value.estimate.data.isDraft).toBe(true);
+      expect(v.value.estimate.data.methodUrl).toBe("/value/method");
+      expect(v.value.estimate.data.factors.length).toBeGreaterThan(0);
     }
+    expect(v.value.estimateDraft).toBe(true);
+  });
+
+  it("출전 0분 선수도 오류 없이 '정보 없음·표본 부족'", () => {
+    const zero = fakeSeason({ minutes: 0, starts: 0, goals: 0, assists: 0, xg: 0, xa: 0, xgi: 0, cleanSheets: 0, goalsConceded: 0, tackles: 0, recoveries: 0, clearancesBlocksInterceptions: 0, defensiveContribution: 0 });
+    const rec = fakeRecord({
+      season: zero,
+      matchStats: [fakeMatchStat({ date: "2026-11-29T15:00:00Z", home: true, ours: 1, theirs: 0, minutes: 0, xg: 0, xa: 0 })],
+    });
+    const v = buildPlayerDetail(rec, analyzeRecord(rec, league));
+    expect(v.sample.insufficient).toBe(true);
+    expect(v.keyMetrics.every((m) => m.valueText === null && m.percentile.status === "empty")).toBe(true);
+    expect(v.value.estimate.status).toBe("empty");
+    expect(v.radar.status).toBe("empty");
+    expect(v.recentMatches).toHaveLength(1);
+    expect(v.recentMatches[0].comment.status).toBe("ready");
+  });
+
+  it("언론 보도는 출처와 함께 최신 값, 추정가치 선은 저장된 추정치가 2개 이상일 때만", () => {
+    const est = (asOf: string, amount: number) => ({ type: "estimate" as const, amount, amountLow: amount * 0.8, amountHigh: amount * 1.2, currency: "EUR", asOf: new Date(asOf), sourceUrl: null, sourceName: null, calcVersion: "v0-draft" });
+    const press = (asOf: string, amount: number, name: string) => ({ type: "press" as const, amount, amountLow: null, amountHigh: null, currency: "EUR", asOf: new Date(asOf), sourceUrl: `https://example.org/${name}`, sourceName: name, calcVersion: null });
+    const one = buildPlayerDetail(fakeRecord({ valuations: [press("2026-01-01T00:00:00Z", 10_000_000, "가상 매체 A"), press("2026-06-01T00:00:00Z", 20_000_000, "가상 매체 B"), est("2026-06-01T00:00:00Z", 30_000_000)] }));
+    expect(one.value.press?.amountText).toBe("€20M");
+    expect(one.value.press?.source.name).toBe("가상 매체 B");
+    expect(one.career.valueLine.status).toBe("empty");
+    const two = buildPlayerDetail(fakeRecord({ valuations: [est("2025-06-01T00:00:00Z", 20_000_000), est("2026-06-01T00:00:00Z", 30_000_000)] }));
+    expect(two.career.valueLine.status).toBe("ready");
   });
 
   it("이적료가 비공개면 금액 대신 null", () => {

@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
     agentFeedback: false,
   },
+  // 선수 사진: 위키미디어 커먼즈 파일만 next/image 로 최적화한다 (CLAUDE.md 2장 사진 규칙).
+  // DB 의 Photo.imageUrl 은 upload.wikimedia.org(원본) 또는 thumb.wikimedia.org(썸네일) 의 /wikipedia/commons/ 경로다.
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "upload.wikimedia.org", pathname: "/wikipedia/commons/**" },
+      { protocol: "https", hostname: "thumb.wikimedia.org", pathname: "/wikipedia/commons/**" },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

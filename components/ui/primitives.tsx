@@ -1,6 +1,6 @@
 // 공통 UI 조각. 서버 컴포넌트(상호작용 없음). 디자인 토큰은 app/globals.css(CLAUDE.md 11장).
 import type { ReactNode } from "react";
-import type { ClubChip as ClubChipData } from "@/lib/view-models/common";
+import type { Analysis, ClubChip as ClubChipData } from "@/lib/view-models/common";
 
 /** 섹션 카드: 제목(h2) + 오른쪽 보조 문구 */
 export function SectionCard({
@@ -46,6 +46,13 @@ export function PendingNote({ children, className = "" }: { children?: ReactNode
       </span>
     </p>
   );
+}
+
+/** 분석 결과가 없을 때의 짧은 상태 글: 준비 중 / 정보 없음(이유) */
+export function AnalysisStatus({ value }: { value: Analysis<unknown> }) {
+  if (value.status === "pending") return <span className="text-ink-muted">분석 준비 중</span>;
+  if (value.status === "empty") return <span className="text-ink-muted">{value.reason ?? "정보 없음"}</span>;
+  return null;
 }
 
 type BadgeTone = "neutral" | "accent" | "warn" | "up";

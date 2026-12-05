@@ -4,7 +4,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buildPlayerDetail } from "@/lib/view-models/build-player";
-import { fakeMatchStat, fakeRecord, withFakeAnalysis } from "@/lib/view-models/__fixtures__/player";
+import { analyzeRecord, NO_ANALYSIS_REASON } from "@/lib/view-models/build-analysis";
+import { fakeLeague, fakeMatchStat, fakeRecord, fakeSeason, withFakeAnalysis } from "@/lib/view-models/__fixtures__/player";
 import { PlayerSections } from "./sections";
 import { PlayerPhoto, ProfileInfo, ValuePanel } from "./ProfileHeader";
 import { stackLevels } from "@/components/charts/CareerTimelineChart";
@@ -22,9 +23,10 @@ describe("데이터가 비어 있는 선수", () => {
     ]),
   );
 
-  it("깨지지 않고 '정보 없음'·'분석 준비 중'으로 채운다", () => {
+  it("깨지지 않고 '정보 없음'(이유 포함)으로 채운다", () => {
     expect(page).toContain("정보 없음");
-    expect(page).toContain("분석 준비 중");
+    expect(page).toContain(NO_ANALYSIS_REASON);
+    expect(page).not.toContain("분석 준비 중");
     expect(page).toContain("등록된 이슈 없음");
     expect(page).toContain("경기 기록 정보 없음");
     expect(page).toContain("소속 이력 정보 없음");
@@ -47,7 +49,7 @@ describe("데이터가 비어 있는 선수", () => {
 
 describe("사진·이적·경기 기록이 있는 선수", () => {
   const rec = fakeRecord({
-    recentStats: [fakeMatchStat({ date: "2026-11-29T15:00:00Z", home: true, ours: 2, theirs: 1, goals: 1 })],
+    matchStats: [fakeMatchStat({ date: "2026-11-29T15:00:00Z", home: true, ours: 2, theirs: 1, goals: 1 })],
     transfers: [
       {
         date: new Date("2025-07-01T00:00:00Z"),
@@ -110,6 +112,34 @@ describe("분석 결과가 붙으면", () => {
   it("레이더는 접근성 라벨과 스크린리더용 표를 갖는다", () => {
     expect(out).toMatch(/<svg[^>]*role="img"[^>]*aria-label="미드필더 맞춤 지표/);
     expect(out).toContain("<caption>미드필더 맞춤 지표</caption>");
+  });
+});
+
+describe("실제 분석 모듈 결과(가상 비교군)를 붙이면", () => {
+  const league = fakeLeague();
+  const render = (rec: ReturnType<typeof fakeRecord>) => {
+    const view = buildPlayerDetail(rec, analyzeRecord(rec, league));
+    return html(
+      createElement("div", null, [
+        createElement(ProfileInfo, { key: 1, profile: view.profile }),
+        createElement(ValuePanel, { key: 2, value: view.value, compareHref: "/compare" }),
+        createElement(PlayerSections, { key: 3, view, compareHref: "/compare" }),
+      ]),
+    );
+  };
+
+  it("백분위 막대·추정치+시안·계산 방법 링크가 나온다", () => {
+    const out = render(fakeRecord({ season: fakeSeason() }));
+    expect(out).toContain('role="meter"');
+    expect(out).toContain("추정치");
+    expect(out).toContain("시안");
+    expect(out).toContain('href="/value/method"');
+    expect(out).not.toContain("분석 준비 중");
+  });
+
+  it("표본이 적으면 '표본 부족' 배지", () => {
+    const out = render(fakeRecord({ season: fakeSeason({ minutes: 100 }) }));
+    expect(out).toContain("표본 부족");
   });
 });
 

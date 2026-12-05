@@ -43,6 +43,8 @@ export interface Insight {
   text: string;
   evidence: EvidenceItem[];
   confidence: Confidence;
+  /** 표본 부족으로 문장을 완화했으면 true → "표본 부족" 배지 */
+  lowSample?: boolean;
 }
 
 /** 출처 링크. 이적료·언론 보도·이슈는 반드시 있어야 한다. */

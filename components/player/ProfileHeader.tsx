@@ -1,7 +1,9 @@
 // 1. 프로필 헤더 + 2. 가치 영역 3단 (시안처럼 한 카드 안에 좌·중·우)
+import Image from "next/image";
 import Link from "next/link";
 import type { ProfileView, ValueSectionView } from "@/lib/view-models/player";
-import { InsightText } from "@/components/ui/Evidence";
+import { ESTIMATE_METHOD_URL } from "@/lib/view-models/build-analysis";
+import { EvidenceDetails, InsightText } from "@/components/ui/Evidence";
 import { TermTooltip } from "@/components/ui/TermTooltip";
 import { Badge, ClubChip, DraftBadge, EstimateBadge, ExternalLink, NoData, PendingNote } from "@/components/ui/primitives";
 
@@ -26,15 +28,15 @@ export function PlayerPhoto({ profile }: { profile: ProfileView }) {
   }
   return (
     <figure className="m-0 flex w-[160px] shrink-0 flex-col gap-2 sm:w-[200px]">
-      {/* 위키미디어 커먼즈 썸네일(500px)을 그대로 쓴다. next/image 원격 허용 설정(next.config) 없이 쓰기 위해 <img>. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      {/* 위키미디어 커먼즈 사진. next.config 의 images.remotePatterns 에 커먼즈 호스트만 허용해 next/image 로 최적화한다. */}
+      <Image
         src={photo.imageUrl}
         alt={`${name} 사진`}
         width={200}
         height={240}
-        className="aspect-[5/6] w-full rounded-xl border border-line bg-[#E8EBE4] object-cover object-top"
-        referrerPolicy="no-referrer"
+        sizes="(min-width: 640px) 200px, 160px"
+        priority
+        className="aspect-[5/6] h-auto w-full rounded-xl border border-line bg-[#E8EBE4] object-cover object-top"
       />
       <figcaption className="text-[12px] leading-normal text-ink-muted">
         사진: {photo.author} /{" "}
@@ -73,7 +75,7 @@ export function ProfileInfo({ profile }: { profile: ProfileView }) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px]">
         <dt className="text-ink-muted">생년월일</dt>
         <dd className="m-0">{profile.birthDateText ?? <NoData />}</dd>
-        <dt className="text-ink-muted">국적</dt>
+        <dt className="text-ink-muted">{profile.nationalityBasis === "national-team" ? "국적(대표팀)" : "국적"}</dt>
         <dd className="m-0">{profile.nationality ?? <NoData />}</dd>
       </dl>
       <div className="max-w-[640px]">
@@ -81,7 +83,7 @@ export function ProfileInfo({ profile }: { profile: ProfileView }) {
         {profile.summary.status === "ready" ? (
           <InsightText insight={profile.summary.data} />
         ) : profile.summary.status === "empty" ? (
-          <NoData />
+          <NoData>{profile.summary.reason ?? "정보 없음"}</NoData>
         ) : (
           <PendingNote>기록을 바탕으로 한 요약이 곧 붙습니다.</PendingNote>
         )}
@@ -136,7 +138,7 @@ export function ValuePanel({ value, compareHref }: { value: ValueSectionView; co
         title={
           <>
             플레이어 렌즈 <TermTooltip termKey="estimated-value">추정가치</TermTooltip> <EstimateBadge />
-            {value.estimate.status === "ready" && value.estimate.data.isDraft ? <DraftBadge /> : null}
+            {value.estimateDraft ? <DraftBadge /> : null}
           </>
         }
       >
@@ -148,11 +150,19 @@ export function ValuePanel({ value, compareHref }: { value: ValueSectionView; co
             </p>
             <p className="m-0 text-[12px] text-ink-muted">
               {value.estimate.data.inputsSummary} · 계산 {value.estimate.data.calcVersion} ·{" "}
-              <Link href={value.estimate.data.methodUrl} className="text-accent underline underline-offset-2">
+              <Link href={value.estimate.data.methodUrl} className="inline-flex min-h-6 items-center text-accent underline underline-offset-2">
                 계산 방법
               </Link>
             </p>
+            <EvidenceDetails items={value.estimate.data.factors} summary="계산 근거 보기" />
           </>
+        ) : value.estimate.status === "empty" ? (
+          <p className="m-0 text-[14px] text-ink-muted">
+            <b className="text-ink">정보 없음</b> · {value.estimate.reason ?? "추정하지 않았습니다."}{" "}
+            <Link href={ESTIMATE_METHOD_URL} className="text-accent underline underline-offset-2">
+              계산 방법
+            </Link>
+          </p>
         ) : (
           <p className="m-0 text-[14px] text-ink-muted">
             <b className="text-ink">분석 준비 중</b> · 공식 승인 전에는 &lsquo;시안&rsquo;으로 표시됩니다.
