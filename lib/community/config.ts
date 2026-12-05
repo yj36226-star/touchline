@@ -60,6 +60,9 @@ export const MEMBER_SESSION = {
   renewWhenLeftMs: 7 * 24 * 60 * 60 * 1000,
 } as const;
 
+/** 닉네임은 이 기간에 1번만 바꿀 수 있다 (메인 기본값 2026-12-06). 가입 뒤 첫 변경은 바로 된다 */
+export const NICKNAME_CHANGE_DAYS = 30;
+
 export const MEMBER_LOCK = {
   /** 같은 메일로 이 시간 안에 */
   windowMs: 15 * 60 * 1000,
@@ -209,5 +212,11 @@ export const AUDIT_ACTIONS = [
   "admin_logout",
   "admin_timeout",
   "member_signup",
+  "member_nickname", // 닉네임 바꿈 (이전·새 닉네임은 기록하지 않는다)
+  "member_withdraw", // 탈퇴 (회원 행 삭제)
+  "crest_takedown", // 엠블럼 먼저 내리기
+  "crest_restore",
+  "photo_takedown", // 선수 사진 먼저 내리기
+  "photo_restore",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
