@@ -96,7 +96,7 @@ export function ClubChip({ club, size = "md" }: { club: ClubChipData; size?: "sm
 /** 외부 링크 (새 탭, rel 보안 속성) */
 export function ExternalLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={`text-accent underline-offset-2 hover:underline ${className}`}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={`text-accent underline underline-offset-2 hover:decoration-2 ${className}`}>
       {children}
       <span className="sr-only"> (새 탭에서 열림)</span>
     </a>

@@ -148,7 +148,7 @@ export function ValuePanel({ value, compareHref }: { value: ValueSectionView; co
             </p>
             <p className="m-0 text-[12px] text-ink-muted">
               {value.estimate.data.inputsSummary} · 계산 {value.estimate.data.calcVersion} ·{" "}
-              <Link href={value.estimate.data.methodUrl} className="text-accent hover:underline">
+              <Link href={value.estimate.data.methodUrl} className="text-accent underline underline-offset-2">
                 계산 방법
               </Link>
             </p>

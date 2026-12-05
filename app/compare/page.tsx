@@ -15,7 +15,7 @@ export default function ComparePage() {
       <SectionCard title="비교 화면 준비 중">
         <PendingNote>백분위·레이더 분석이 연결되면 두 선수를 골라 비교할 수 있습니다.</PendingNote>
         <p className="m-0 text-[14px]">
-          지금은 <Link href="/players" className="text-accent hover:underline">선수 목록</Link>에서 각 선수의 상세 페이지를 볼 수 있습니다.
+          지금은 <Link href="/players" className="text-accent underline underline-offset-2">선수 목록</Link>에서 각 선수의 상세 페이지를 볼 수 있습니다.
         </p>
       </SectionCard>
     </>

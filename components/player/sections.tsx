@@ -97,7 +97,7 @@ export function CareerSection({ career, playerName }: { career: CareerView; play
       title="커리어 타임라인"
       aside={
         <span className="flex flex-wrap gap-x-3">
-          <span className="font-bold text-accent">━ 추정가치(€M)</span>
+          {line ? <span className="font-bold text-accent">━ 추정가치(€M, 추정치)</span> : null}
           <span className="font-bold text-warn">● 입단·이적</span>
           <span className="font-bold text-warn">○ 임대</span>
         </span>

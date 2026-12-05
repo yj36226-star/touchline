@@ -30,13 +30,13 @@ export function SiteFooter() {
         <h2 className="text-[14px] font-bold text-ink">데이터 출처</h2>
         <ul className="m-0 grid list-none gap-x-8 gap-y-1 p-0 md:grid-cols-2">
           <li>
-            경기·시즌 기록: <a className="text-accent hover:underline" href="https://fantasy.premierleague.com/" rel="noopener noreferrer" target="_blank">Fantasy Premier League 공개 데이터</a>
+            경기·시즌 기록: <a className="text-accent underline underline-offset-2" href="https://fantasy.premierleague.com/" rel="noopener noreferrer" target="_blank">Fantasy Premier League 공개 데이터</a>
           </li>
           <li>
-            생년월일·국적·소속 이력: <a className="text-accent hover:underline" href="https://www.wikidata.org/" rel="noopener noreferrer" target="_blank">위키데이터</a> (CC0, 커뮤니티 편집이라 오류가 있을 수 있음)
+            생년월일·국적·소속 이력: <a className="text-accent underline underline-offset-2" href="https://www.wikidata.org/" rel="noopener noreferrer" target="_blank">위키데이터</a> (CC0, 커뮤니티 편집이라 오류가 있을 수 있음)
           </li>
           <li>
-            선수 사진: <a className="text-accent hover:underline" href="https://commons.wikimedia.org/" rel="noopener noreferrer" target="_blank">Wikimedia Commons</a> 자유 라이선스 (촬영자·라이선스는 각 사진에 표기)
+            선수 사진: <a className="text-accent underline underline-offset-2" href="https://commons.wikimedia.org/" rel="noopener noreferrer" target="_blank">Wikimedia Commons</a> 자유 라이선스 (촬영자·라이선스는 각 사진에 표기)
           </li>
           <li>세부 기록 보충: API-Football (무료 플랜) · 일정 보조: football-data.org</li>
           <li>이적료: 구단 공식 발표 등 출처 링크 · 언론 보도 시장가치: 보도 출처와 날짜 표기</li>
