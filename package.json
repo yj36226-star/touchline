@@ -22,7 +22,8 @@
     "content:check": "tsx scripts/check-content.ts",
     "crests:sync": "tsx scripts/crests.ts sync",
     "crests:apply": "tsx scripts/crests.ts apply",
-    "crests:takedown": "tsx scripts/crests.ts takedown"
+    "crests:takedown": "tsx scripts/crests.ts takedown",
+    "photos:improve": "tsx scripts/photos-improve.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",

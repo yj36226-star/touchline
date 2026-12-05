@@ -1,16 +1,17 @@
 // 주 1회: 위키데이터(프로필·소속 이력·빅4 구단 정보)·커먼즈(사진 라이선스)를 새로 확인하고 매칭을 다시 돌린다 (CLAUDE.md 10장).
 // 시드 대상 선수만 조회한다. bootstrap 은 캐시(일일 갱신본)를 쓴다.
+// 선수 사진은 커먼즈 후보 중 더 나은 한 장을 고른다(Phase 8, scripts/lib/photos.ts).
 // 구단 엠블럼(Phase 4d)도 주 1회 확인한다. 바뀌었을 때만 받는다. CI(Actions)는 저장소에 쓸 수 없어 바뀜만 알린다.
 import path from "node:path";
 import { createContext, step } from "./lib/context";
 import { applyCrests, crestClubsFrom, readCrestsFile, syncCrests, todayKst, writeCrestsFile, type CrestDb } from "./lib/crests";
 import { applyNameOverrides } from "./lib/importContent";
+import { improvePhotos, summarizeImprove } from "./lib/photos";
 import { clubIdMapFromDb } from "./lib/refresh";
 import { SEED_TARGET_CLUBS } from "./config";
 import {
   resolveIdentities,
   syncClubProfiles,
-  syncPhotos,
   syncWikidataProfiles,
   upsertPlayers,
   writeUnmatchedReport,
@@ -35,7 +36,15 @@ async function main() {
   await step(ctx, "names", () => applyNameOverrides(ctx));
   await step(ctx, "club-profile", () => syncClubProfiles(ctx, SEED_TARGET_CLUBS, { force: true }));
   let misses: PhotoMiss[] = [];
-  if (profile) misses = (await step(ctx, "photos", () => syncPhotos(ctx, profile.photosWanted, { force: true }))) ?? [];
+  // 사진: P18 대표 사진을 기준으로, 커먼즈 후보 중 더 나은 현재 구단 사진이 있으면 바꾼다 (Phase 8, npm run photos:improve 와 같은 단계)
+  if (profile) {
+    const r = await step(ctx, "photos", () => improvePhotos(ctx, { p18: profile.photosWanted, force: true }));
+    if (r) {
+      misses = r.misses;
+      const s = summarizeImprove(r.results);
+      ctx.log.info("photos", `바뀜 ${s.changed} · 유지 ${s.kept} · 사진 없음 ${s.none} · 현재 소속팀 사진 ${s.clubPhotoAfter}/${s.players}`);
+    }
+  }
   await step(ctx, "crests", async () => {
     const content = path.resolve(process.cwd(), "content");
     const publicDir = path.resolve(process.cwd(), "public");

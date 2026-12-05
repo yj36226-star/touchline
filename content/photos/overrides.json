@@ -1,0 +1,4 @@
+{
+  "note": "선수 사진 직접 고정. 자동 고르기 결과 대신 쓸 위키미디어 커먼즈 파일을 적는다. 형식: { \"playerSlug\": \"bukayo-saka\", \"file\": \"파일 이름.jpg\", \"reason\": \"고른 이유\", \"decidedAt\": \"YYYY-MM-DD\" }. 허용 라이선스(CC0·CC BY·CC BY-SA·퍼블릭 도메인)가 아니면 무시된다. 적용: npm run photos:improve",
+  "entries": []
+}

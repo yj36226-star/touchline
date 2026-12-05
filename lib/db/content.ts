@@ -214,3 +214,37 @@ export const crestsFileSchema = z
   });
 export type CrestEntry = z.infer<typeof crestEntrySchema>;
 export type CrestsFile = z.infer<typeof crestsFileSchema>;
+
+// ---- 선수 사진 직접 고정 (content/photos/overrides.json, Phase 8) ----
+// 자동 고르기(lib/sources/photoPick.ts)가 마음에 들지 않을 때 사람이 커먼즈 파일 하나를 고정한다.
+// 라이선스·촬영자 확인은 그대로 거친다: 허용 라이선스가 아니면 고정을 무시하고 자동 고르기로 돌아간다(로그 경고).
+
+export const PHOTO_OVERRIDES_FILE = "photos/overrides.json";
+
+export const photoOverrideEntrySchema = z
+  .object({
+    playerSlug: slug,
+    /** 커먼즈 파일 이름 ("File:" 없이도, 있어도 된다) */
+    file: z
+      .string()
+      .trim()
+      .min(5)
+      .max(240)
+      .regex(/\.(jpe?g|png)$/i, "JPG·PNG 파일 이름이어야 합니다")
+      .refine((s) => !/[|#<>[\]{}]/.test(s), "파일 이름에 쓸 수 없는 글자"),
+    reason: nonEmpty.max(200),
+    /** 고른 날 (선택) */
+    decidedAt: isoDate.optional(),
+  })
+  .strict();
+
+export const photoOverridesFileSchema = z
+  .object({
+    note: z.string().optional(),
+    entries: z.array(photoOverrideEntrySchema),
+  })
+  .strict()
+  .refine((f) => new Set(f.entries.map((e) => e.playerSlug)).size === f.entries.length, {
+    message: "같은 선수(playerSlug)가 두 번 나옵니다",
+  });
+export type PhotoOverrideEntry = z.infer<typeof photoOverrideEntrySchema>;
