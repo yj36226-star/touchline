@@ -1,0 +1,106 @@
+// 마이그레이션 CHECK 제약이 실제로 출처 없는 저장을 막는지, 빈 SQLite 에 마이그레이션을 모두 적용해 확인한다.
+// (zod 를 거치지 않고 DB 에 직접 넣는 경우의 두 번째 방어선)
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { beforeEach, describe, expect, it } from "vitest";
+
+const MIGRATIONS = path.resolve(__dirname, "../../prisma/migrations");
+
+function freshDb(): DatabaseSync {
+  const db = new DatabaseSync(":memory:");
+  for (const dir of readdirSync(MIGRATIONS).filter((d) => /^\d+_/.test(d)).sort()) {
+    db.exec(readFileSync(path.join(MIGRATIONS, dir, "migration.sql"), "utf8"));
+  }
+  db.exec("PRAGMA foreign_keys=ON");
+  db.exec(`INSERT INTO Club (id, nameKo, nameEn, shortName, color) VALUES (1, '아스널', 'Arsenal', 'ARS', '#EF0107')`);
+  db.exec(`INSERT INTO Player (id, slug, nameEn, position, updatedAt) VALUES (1, 'p', 'P', 'MID', '2026-01-01')`);
+  return db;
+}
+
+let db: DatabaseSync;
+beforeEach(() => {
+  db = freshDb();
+});
+
+const insertTransfer = (url: string | null, name = "공식") =>
+  db
+    .prepare(`INSERT INTO Transfer (playerId, date, type, sourceUrl, sourceName, fee, currency) VALUES (1, '2025-07-01', 'PERMANENT', ?, ?, NULL, NULL)`)
+    .run(url, name);
+const insertValuation = (v: Record<string, unknown>) =>
+  db
+    .prepare(
+      `INSERT INTO Valuation (playerId, amount, amountLow, amountHigh, asOf, type, sourceUrl, sourceName, calcVersion) VALUES (1, ?, ?, ?, '2026-11-01', ?, ?, ?, ?)`,
+    )
+    .run(
+      (v.amount ?? null) as number | null,
+      (v.amountLow ?? null) as number | null,
+      (v.amountHigh ?? null) as number | null,
+      v.type as string,
+      (v.sourceUrl ?? null) as string | null,
+      (v.sourceName ?? null) as string | null,
+      (v.calcVersion ?? null) as string | null,
+    );
+const insertIssue = (url: string) =>
+  db
+    .prepare(`INSERT INTO Issue (playerId, date, title, summary, status, sourceUrl, sourceName) VALUES (1, '2026-01-01', 't', 's', 'closed', ?, '공식')`)
+    .run(url);
+const insertPhoto = (license: string, author = "Ailura", page = "https://commons.wikimedia.org/wiki/File:a.jpg") =>
+  db
+    .prepare(
+      `INSERT INTO Photo (playerId, imageUrl, author, license, fileName, sourcePageUrl, checkedAt) VALUES (1, 'https://upload.wikimedia.org/a.jpg', ?, ?, 'a.jpg', ?, '2026-12-05')`,
+    )
+    .run(author, license, page);
+
+describe("DB CHECK 제약", () => {
+  it("Transfer: http(s) 출처 URL 과 출처 이름이 있어야 저장", () => {
+    expect(() => insertTransfer("https://arsenal.com/news")).not.toThrow();
+    expect(() => insertTransfer(null)).toThrow();
+    expect(() => insertTransfer("")).toThrow();
+    expect(() => insertTransfer("ftp://x")).toThrow();
+    expect(() => insertTransfer("https://x", " ")).toThrow();
+  });
+
+  it("Valuation press: 출처 URL·이름·금액 필수", () => {
+    expect(() => insertValuation({ type: "press", amount: 1, sourceUrl: "https://e.com", sourceName: "매체" })).not.toThrow();
+    expect(() => insertValuation({ type: "press", amount: 1, sourceName: "매체" })).toThrow();
+    expect(() => insertValuation({ type: "press", amount: 1, sourceUrl: "https://e.com" })).toThrow();
+    expect(() => insertValuation({ type: "press", sourceUrl: "https://e.com", sourceName: "매체" })).toThrow();
+  });
+
+  it("Valuation estimate: 계산 버전 + 범위(하한 ≤ 상한) 필수", () => {
+    expect(() => insertValuation({ type: "estimate", amountLow: 1, amountHigh: 2, calcVersion: "v0" })).not.toThrow();
+    expect(() => insertValuation({ type: "estimate", amountLow: 1, amountHigh: 2 })).toThrow();
+    expect(() => insertValuation({ type: "estimate", amountLow: 3, amountHigh: 2, calcVersion: "v0" })).toThrow();
+    expect(() => insertValuation({ type: "estimate", amount: 2, calcVersion: "v0" })).toThrow();
+  });
+
+  it("Valuation: 알 수 없는 유형 거부", () => {
+    expect(() => insertValuation({ type: "rumor", amount: 1, sourceUrl: "https://e.com", sourceName: "x" })).toThrow();
+  });
+
+  it("Issue: 출처 URL 필수", () => {
+    expect(() => insertIssue("https://premierleague.com/news/1")).not.toThrow();
+    expect(() => insertIssue("")).toThrow();
+  });
+
+  it("Photo: 허용 라이선스·촬영자·커먼즈 원본만", () => {
+    expect(() => insertPhoto("CC BY-SA 4.0")).not.toThrow();
+    db.exec("DELETE FROM Photo");
+    expect(() => insertPhoto("CC0 1.0")).not.toThrow();
+    db.exec("DELETE FROM Photo");
+    expect(() => insertPhoto("CC BY-NC 2.0")).toThrow();
+    expect(() => insertPhoto("Public domain")).toThrow();
+    expect(() => insertPhoto("CC BY 4.0", "")).toThrow();
+    expect(() => insertPhoto("CC BY 4.0", "x", "https://example.com/a")).toThrow();
+  });
+
+  it("CHECK 제약이 테이블 정의에 남아 있다 (재생성 마이그레이션이 지우지 않았는지 감시)", () => {
+    const sql = (name: string) =>
+      (db.prepare(`SELECT sql FROM sqlite_master WHERE type='table' AND name=?`).get(name) as { sql: string }).sql;
+    expect(sql("Transfer")).toContain("Transfer_source_check");
+    expect(sql("Valuation")).toContain("Valuation_type_check");
+    expect(sql("Issue")).toContain("Issue_source_check");
+    expect(sql("Photo")).toContain("Photo_license_check");
+  });
+});

@@ -1,0 +1,905 @@
+{
+  "head" : {
+    "vars" : [ "p", "st", "club", "clubLabelEn", "clubLabelKo", "start", "startPrec", "end", "endPrec", "acqLabel", "isNat" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q8682"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "레알 마드리드 CF"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Real Madrid Club de Fútbol"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-411ACB22-F9E0-4CC4-BFAB-BC0BA5C96E1D"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2015-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "10"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2021-08-19T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "11"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q10315"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "레알 소시에다드"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Real Sociedad"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-88d01209-4c54-dd72-376f-06a0471f8cf5"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2019-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2020-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "acqLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "loan"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q9617"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "아스널 FC"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Arsenal F.C."
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-3ac56a48-4325-3766-87cd-b2988d03daa7"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2021-08-20T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "11"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "acqLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "transfer"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q9617"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "아스널 FC"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Arsenal F.C."
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-c5475cd4-48ed-7663-8ed9-b081b04c3d86"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2021-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "acqLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "loan"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2021-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q184387"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "노르웨이 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Norway men's national association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-FF5B4B31-A3C0-43CF-A505-F7E38BC69792"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2014-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q200321"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "SC 헤이렌베인"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "SC Heerenveen"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-e04597a3-44d5-b6c9-a451-3f35a7f36112"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2017-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2018-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "acqLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "loan"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q47762"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "잉글랜드 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "England men's national association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q99760796-f645d302-4208-9b05-1eaf-9cf5064ff625"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2023-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q99760796"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q50602"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "맨체스터 시티 FC"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Manchester City F.C."
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q99760796-55ef5bdb-404b-b8c2-6d3b-d123cea2755e"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2020-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q99760796"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2023-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1049171"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "잉글랜드 U-18 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "England national under-18 association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q99760796-4177e2bd-49e9-fa1f-bcf6-2285f00c02ba"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2019-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q99760796"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2019-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q2446294"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "노르웨이 U-21 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Norway national under-21 association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-5B82FDAA-4F97-46ED-A1CC-CC305AB61437"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2014-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2018-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q2752922"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "잉글랜드 U-17 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "England national under-17 association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q99760796-9962e449-41ca-6785-e8bf-485b5cb012c0"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2019-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q99760796"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2019-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q204238"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "잉글랜드 U-21 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "England national under-21 association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q99760796-41c685b3-4e40-6bfa-fdfb-58595df1e916"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2021-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q99760796"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2023-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q219233"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "피테서"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "SBV Vitesse"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-686a1667-4354-554f-d29e-98c16e265326"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2018-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2019-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      },
+      "acqLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "loan"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q9616"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "첼시 FC"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Chelsea F.C."
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q99760796-96440e29-4890-75b3-57fe-6aed2b8ba6a4"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2023-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q99760796"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q7482049"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "스트룀스고세 IF"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Strømsgodset TF"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-DFD064D9-16CD-4FD1-B569-ED75556905BF"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2014-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2015-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "false"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q121599275"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "노르웨이 U-15 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Norway national under-15 association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-E7CCFA9B-40A5-433C-BF82-2EB2DBB52163"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2013-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2013-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q3590274"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "노르웨이 U-17 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Norway national under-17 association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-EBA68AAD-F07B-495C-B70C-4603A9CC7BFE"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2014-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2014-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q3873500"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "노르웨이 U-16 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Norway national under-16 association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q16902219-9DBBE5AF-925E-43E6-9D2E-E596D7CC4D1C"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2013-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q16902219"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2014-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    }, {
+      "club" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q4201740"
+      },
+      "clubLabelKo" : {
+        "xml:lang" : "ko",
+        "type" : "literal",
+        "value" : "잉글랜드 U-16 축구 국가대표팀"
+      },
+      "clubLabelEn" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "England national under-16 association football team"
+      },
+      "st" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/statement/Q99760796-17777189-4280-e7b7-3670-9abec7476ded"
+      },
+      "start" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2017-01-01T00:00:00Z"
+      },
+      "startPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "p" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q99760796"
+      },
+      "end" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2017-01-01T00:00:00Z"
+      },
+      "endPrec" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      },
+      "isNat" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#boolean",
+        "type" : "literal",
+        "value" : "true"
+      }
+    } ]
+  }
+}

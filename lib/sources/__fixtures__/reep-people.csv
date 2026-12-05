@@ -1,0 +1,6 @@
+reep_id,key_wikidata,type,name,full_name,date_of_birth,nationality,position,position_detail,height_cm,key_transfermarkt,key_transfermarkt_manager,key_fbref,key_soccerway,key_sofascore,key_flashscore,key_opta,key_premier_league,key_11v11,key_espn,key_national_football_teams,key_worldfootball,key_soccerbase,key_kicker,key_uefa,key_lequipe,key_fff_fr,key_serie_a,key_besoccer,key_footballdatabase_eu,key_eu_football_info,key_hugman,key_german_fa,key_statmuse_pl,key_sofifa,key_soccerdonna,key_dongqiudi,key_understat,key_whoscored,key_fbref_verified,key_sportmonks,key_api_football,key_fotmob,key_opta_numeric,key_thesportsdb,key_skillcorner,key_wyscout,key_impect,key_heimspiel,"key_capology"
+reep_p2804f5db,Q99760796,player,Cole Palmer,Cole Jermaine Palmer,2002-05-06,United Kingdom,attacking midfielder,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,152982,,244851,,,,,,
+reep_ptest0001,Q1,player,"""Quoted, Name""",,1990-01-01,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,5,,111,,,,,,
+reep_ptest0002,Q2,player,Dup One,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,222,,,,,,
+reep_ptest0003,Q3,player,Dup Two,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,222,,,,,,
+reep_ptest0004,,player,No Qid,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,9,,333,,,,,,

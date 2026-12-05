@@ -62,7 +62,7 @@ const DEFAULT_UA = "PlayerLens/0.1 (contact: SET_ME)";
 let uaWarned = false;
 
 /** HTTP_USER_AGENT 를 읽는다. 연락처가 SET_ME 면 경고만 남기고 계속한다 (메인 지시 D). */
-export function resolveUserAgent(env: NodeJS.ProcessEnv = process.env, warn: (m: string) => void = console.warn): string {
+export function resolveUserAgent(env: Record<string, string | undefined> = process.env, warn: (m: string) => void = console.warn): string {
   const ua = env.HTTP_USER_AGENT?.trim() || DEFAULT_UA;
   if (ua.includes("SET_ME") && !uaWarned) {
     uaWarned = true;
