@@ -109,7 +109,11 @@ export function CareerSection({ career, playerName }: { career: CareerView; play
         </p>
       ) : (
         <>
-          <CareerTimelineChart events={career.events} valueLine={line} label={label} />
+          <div className="-mx-1 overflow-x-auto px-1" role="region" aria-label="커리어 타임라인 차트 (좁은 화면에서는 가로로 스크롤)" tabIndex={0}>
+            <div className="min-w-[560px]">
+              <CareerTimelineChart events={career.events} valueLine={line} untilYear={career.untilYear} label={label} />
+            </div>
+          </div>
           {career.valueLine.status !== "ready" ? <PendingNote>추정가치 그래프는 분석 모듈이 연결되면 표시됩니다.</PendingNote> : null}
           <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3 p-0">
             {career.events.map((e, i) => (

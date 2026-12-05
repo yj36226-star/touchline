@@ -1,0 +1,120 @@
+// 컴포넌트 렌더링 테스트. 새 의존성 없이 react-dom/server 로 HTML 문자열을 만들어 확인한다.
+// 데이터는 모두 가짜 픽스처 (lib/view-models/__fixtures__).
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { buildPlayerDetail } from "@/lib/view-models/build-player";
+import { fakeMatchStat, fakeRecord, withFakeAnalysis } from "@/lib/view-models/__fixtures__/player";
+import { PlayerSections } from "./sections";
+import { PlayerPhoto, ProfileInfo, ValuePanel } from "./ProfileHeader";
+import { stackLevels } from "@/components/charts/CareerTimelineChart";
+
+const html = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el);
+
+describe("데이터가 비어 있는 선수", () => {
+  const view = buildPlayerDetail(fakeRecord());
+  const page = html(
+    createElement("div", null, [
+      createElement(PlayerPhoto, { key: 1, profile: view.profile }),
+      createElement(ProfileInfo, { key: 2, profile: view.profile }),
+      createElement(ValuePanel, { key: 3, value: view.value, compareHref: "/compare" }),
+      createElement(PlayerSections, { key: 4, view, compareHref: "/compare" }),
+    ]),
+  );
+
+  it("깨지지 않고 '정보 없음'·'분석 준비 중'으로 채운다", () => {
+    expect(page).toContain("정보 없음");
+    expect(page).toContain("분석 준비 중");
+    expect(page).toContain("등록된 이슈 없음");
+    expect(page).toContain("경기 기록 정보 없음");
+    expect(page).toContain("소속 이력 정보 없음");
+  });
+
+  it("사진이 없으면 이니셜 아바타", () => {
+    expect(page).toContain("이니셜 아바타");
+    expect(page).toContain(">TP<");
+  });
+
+  it("추정가치 자리에는 항상 '추정치' 라벨", () => {
+    expect(page).toContain("추정치");
+  });
+
+  it("가상 수치를 지어내지 않는다 (분석 자리에 숫자·백분위 없음)", () => {
+    expect(page).not.toContain("상위");
+    expect(page).not.toContain("role=\"meter\"");
+  });
+});
+
+describe("사진·이적·경기 기록이 있는 선수", () => {
+  const rec = fakeRecord({
+    recentStats: [fakeMatchStat({ date: "2026-11-29T15:00:00Z", home: true, ours: 2, theirs: 1, goals: 1 })],
+    transfers: [
+      {
+        date: new Date("2025-07-01T00:00:00Z"),
+        fee: 12_000_000,
+        currency: "EUR",
+        type: "PERMANENT",
+        sourceUrl: "https://example.org/fake-announcement",
+        sourceName: "가상 구단 발표",
+        fromClub: { nameKo: "가상 A" },
+        toClub: { nameKo: "테스트 FC" },
+      },
+    ],
+  });
+  rec.player.photo = {
+    imageUrl: "https://upload.wikimedia.org/fake.jpg",
+    author: "가상 촬영자",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    sourcePageUrl: "https://commons.wikimedia.org/wiki/File:Fake.jpg",
+  };
+  const view = buildPlayerDetail(rec);
+  const top = html(
+    createElement("div", null, [
+      createElement(PlayerPhoto, { key: 1, profile: view.profile }),
+      createElement(ValuePanel, { key: 2, value: view.value, compareHref: "/compare" }),
+    ]),
+  );
+  const sections = html(createElement(PlayerSections, { view, compareHref: "/compare" }));
+
+  it("사진 캡션에 촬영자·라이선스·원본 링크", () => {
+    expect(top).toContain("가상 촬영자");
+    expect(top).toContain("CC BY-SA 4.0");
+    expect(top).toContain("https://commons.wikimedia.org/wiki/File:Fake.jpg");
+  });
+
+  it("이적료는 날짜와 출처 링크와 함께", () => {
+    expect(top).toContain("€12M");
+    expect(top).toContain("2025.07.01");
+    expect(top).toContain("https://example.org/fake-announcement");
+    expect(top).toContain('rel="noopener noreferrer"');
+  });
+
+  it("최근 경기표는 가로 스크롤 상자 안", () => {
+    expect(sections).toContain("overflow-x-auto");
+    expect(sections).toContain("승 2–1");
+  });
+});
+
+describe("분석 결과가 붙으면", () => {
+  const view = withFakeAnalysis(buildPlayerDetail(fakeRecord()));
+  const out = html(createElement(PlayerSections, { view, compareHref: "/compare" }));
+
+  it("스카우팅 리포트 문장마다 근거 보기가 붙는다", () => {
+    expect(out).toContain("가상 강점 1");
+    expect(out).toContain("가상 총평");
+    expect(out).toContain("이 판단의 근거");
+    expect((out.match(/<details/g) ?? []).length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("레이더는 접근성 라벨과 스크린리더용 표를 갖는다", () => {
+    expect(out).toMatch(/<svg[^>]*role="img"[^>]*aria-label="미드필더 맞춤 지표/);
+    expect(out).toContain("<caption>미드필더 맞춤 지표</caption>");
+  });
+});
+
+describe("stackLevels", () => {
+  it("가까운 마커는 위층으로", () => {
+    expect(stackLevels([100, 105, 200, 210, 212])).toEqual([0, 1, 0, 1, 2]);
+  });
+});

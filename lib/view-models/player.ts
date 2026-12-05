@@ -132,6 +132,8 @@ export interface CareerView {
   events: CareerEventView[];
   /** 추정가치 선 (analysis 담당) */
   valueLine: Analysis<ValuePointView[]>;
+  /** x축 끝 (데이터 기준일의 소수 연도). 현재 소속을 지금까지 이어 보이게 한다 */
+  untilYear: number | null;
   /** 이력 데이터 출처 설명 */
   sourceNote: string;
 }

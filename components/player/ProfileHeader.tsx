@@ -47,7 +47,8 @@ export function PlayerPhoto({ profile }: { profile: ProfileView }) {
 
 export function ProfileInfo({ profile }: { profile: ProfileView }) {
   const facts: string[] = [];
-  facts.push(profile.positionDetail ? `${profile.positionLabel} · ${profile.positionDetail}` : profile.positionLabel);
+  const detail = profile.positionDetail && profile.positionDetail !== profile.positionLabel ? profile.positionDetail : null;
+  facts.push(detail ? `${profile.positionLabel} · ${detail}` : profile.positionLabel);
   facts.push(profile.age !== null ? `${profile.age}세` : "나이 정보 없음");
   facts.push(profile.footLabel ?? "주발 정보 없음");
 

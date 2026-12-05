@@ -102,6 +102,7 @@ export function buildPlayerDetail(rec: PlayerDetailRecord): PlayerDetailView {
     career: {
       events: buildCareerEvents(rec.stints, rec.transfers),
       valueLine: PENDING,
+      untilYear: asOf ? toDecimalYear(asOf) : null,
       sourceNote: "소속 이력: 위키데이터(커뮤니티 편집, 오류 가능) · 이적: 구단 공식 발표 등 출처 링크",
     },
     radar: PENDING,
