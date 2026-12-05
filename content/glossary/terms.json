@@ -1,0 +1,313 @@
+{
+  "note": "지표 사전. 스키마: lib/analysis/glossary.ts. 분석 지표의 glossarySlug(lib/analysis/metrics.ts)와 slug 가 맞아야 한다. 쉬운 한국어로, 수치 기준은 lib/analysis/config.ts 와 같게 쓴다.",
+  "terms": [
+    {
+      "slug": "xg",
+      "term": "기대득점",
+      "termEn": "xG (expected goals)",
+      "short": "슈팅 하나하나가 골이 될 확률을 더한 값",
+      "body": [
+        "슈팅마다 '이 자리에서 이렇게 찬 슛은 보통 몇 %가 골이 되나'를 0~1 사이 숫자로 매기고, 그 숫자를 모두 더한 값입니다.",
+        "골대 바로 앞 슈팅은 높게, 먼 거리 슈팅은 낮게 나옵니다. 그래서 xG가 높다는 것은 좋은 기회를 많이 잡았다는 뜻입니다.",
+        "실제 득점과 xG를 비교하면 마무리가 좋았는지, 운이 따랐는지를 가늠할 수 있습니다."
+      ],
+      "example": "xG 0.5인 슈팅을 4번 했다면 xG는 2.0입니다. 평균적인 선수라면 2골쯤 넣었을 기회라는 뜻입니다.",
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["goals-minus-xg", "xa", "xgi", "per-90"]
+    },
+    {
+      "slug": "xa",
+      "term": "기대도움",
+      "termEn": "xA (expected assists)",
+      "short": "만든 패스가 도움으로 이어질 확률을 더한 값",
+      "body": [
+        "선수가 동료에게 준 패스가 골로 이어질 가능성을 확률로 매겨 더한 값입니다.",
+        "동료가 실제로 골을 넣었는지와 상관없이 '얼마나 좋은 기회를 만들어 줬나'를 봅니다. 그래서 도움 수보다 기회 창출 능력을 더 안정적으로 보여 줍니다."
+      ],
+      "example": "도움은 1개인데 xA가 3.0이라면, 좋은 패스를 많이 줬지만 동료의 마무리가 따라 주지 않았다고 볼 수 있습니다.",
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["xg", "xgi", "attacking-points"]
+    },
+    {
+      "slug": "xgi",
+      "term": "기대 공격포인트",
+      "termEn": "xGI (expected goal involvements)",
+      "short": "xG + xA. 골과 도움 기회를 합친 값",
+      "body": [
+        "기대득점(xG)과 기대도움(xA)을 더한 값입니다. 직접 넣을 기회와 동료에게 만들어 준 기회를 한 숫자로 봅니다.",
+        "공격형 미드필더처럼 득점과 창출을 함께 하는 선수를 비교할 때 유용합니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["xg", "xa", "attacking-points"]
+    },
+    {
+      "slug": "goals-minus-xg",
+      "term": "결정력 (득점 − xG)",
+      "termEn": "Goals minus xG",
+      "short": "실제 득점에서 기대득점을 뺀 값. 플러스면 기대보다 많이 넣음",
+      "body": [
+        "실제로 넣은 골에서 기대득점(xG)을 뺀 값입니다. 플러스면 기회에 비해 골을 많이 넣었고, 마이너스면 적게 넣었습니다.",
+        "플레이어 렌즈는 xG가 1.5 이상 쌓이고 차이가 1골 이상일 때만 해석 문장을 답니다. 기회 자체가 적으면 차이가 우연일 가능성이 크기 때문입니다.",
+        "기대보다 훨씬 많이 넣는 흐름은 시즌이 길어지면 줄어드는 경우가 많아, 플러스 값도 조심해서 읽어야 합니다."
+      ],
+      "example": "8골을 넣었고 xG가 5.2라면 결정력은 +2.8입니다.",
+      "available": true,
+      "source": "FPL 공개 데이터로 계산",
+      "related": ["xg", "per-90"]
+    },
+    {
+      "slug": "attacking-points",
+      "term": "공격포인트",
+      "termEn": "Goals + Assists",
+      "short": "득점과 도움을 더한 수",
+      "body": ["득점과 도움을 더한 수입니다. 가성비 지표(€1M당 공격포인트)에 이번 시즌 값을 씁니다."],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["value-per-million", "xgi"]
+    },
+    {
+      "slug": "per-90",
+      "term": "90분당 수치",
+      "termEn": "per 90 minutes",
+      "short": "출전시간을 90분(한 경기) 기준으로 맞춘 값",
+      "body": [
+        "기록을 출전시간으로 나누고 90을 곱한 값입니다. 많이 뛴 선수와 적게 뛴 선수를 같은 조건에서 비교하려고 씁니다.",
+        "출전시간이 짧으면 한두 경기의 결과가 90분당 수치를 크게 흔듭니다. 그래서 출전시간이 기준보다 적으면 '표본 부족' 배지를 붙입니다."
+      ],
+      "example": "450분 동안 3골이면 90분당 득점은 3 ÷ 450 × 90 = 0.6입니다.",
+      "available": true,
+      "source": null,
+      "related": ["low-sample", "percentile"]
+    },
+    {
+      "slug": "percentile",
+      "term": "백분위",
+      "termEn": "Percentile",
+      "short": "같은 포지션 비교군에서 몇 %의 선수보다 나은지",
+      "body": [
+        "같은 포지션 비교군 선수 가운데 몇 %보다 기록이 좋은지를 0~100으로 나타냅니다. 80이면 비교군의 80%보다 낫다는 뜻이고, 화면에는 '상위 20%'처럼 씁니다.",
+        "실점처럼 낮을수록 좋은 지표는 거꾸로 계산해, 숫자가 높을수록 좋은 것으로 통일합니다.",
+        "기록이 같은 선수가 있으면 그 절반만 '나보다 아래'로 셉니다. 선수 본인은 비교군에서 뺍니다."
+      ],
+      "example": "90분당 xG 백분위 92 → 같은 포지션 상위 8%.",
+      "available": true,
+      "source": null,
+      "related": ["comparison-pool", "per-90"]
+    },
+    {
+      "slug": "comparison-pool",
+      "term": "비교군",
+      "termEn": "Comparison pool",
+      "short": "같은 포지션이면서 최소 출전시간을 넘긴 리그 선수들",
+      "body": [
+        "백분위를 계산할 때 비교하는 선수 묶음입니다. 프리미어리그 전체에서 같은 포지션(골키퍼·수비수·미드필더·공격수)이면서 최소 출전시간을 넘긴 선수만 들어갑니다.",
+        "최소 출전시간은 '지금까지 치른 라운드에서 뛸 수 있었던 시간의 35%'입니다(최소 270분). 시즌 초반에 기준을 너무 높게 잡지 않고, 시즌이 진행될수록 함께 올라가게 하기 위해서입니다.",
+        "비교군이 10명보다 적으면 백분위를 내지 않습니다."
+      ],
+      "example": "13라운드까지 치렀다면 13 × 90분 × 35% ≈ 410분 이상 뛴 선수끼리 비교합니다.",
+      "available": true,
+      "source": "FPL 공개 데이터 (리그 전체 선수)",
+      "related": ["percentile", "low-sample"]
+    },
+    {
+      "slug": "low-sample",
+      "term": "표본 부족",
+      "termEn": "Small sample",
+      "short": "출전시간이 적어 수치를 믿기 어렵다는 경고",
+      "body": [
+        "출전시간이 비교군 기준보다 적으면 수치 옆에 '표본 부족' 배지를 붙입니다.",
+        "이때 해석 문장은 '단정하기 이르다'처럼 조심스럽게 바꾸고, 확신도를 '낮음'으로 표시합니다. 최근 5경기나 사건 전후 비교에서는 구간별로 270분이 안 되면 같은 경고를 붙입니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": null,
+      "related": ["comparison-pool", "confidence", "per-90"]
+    },
+    {
+      "slug": "confidence",
+      "term": "확신도",
+      "termEn": "Confidence",
+      "short": "해석 문장을 얼마나 믿을 수 있는지 (높음·보통·낮음)",
+      "body": [
+        "모든 해석 문장에는 확신도가 붙습니다. 표본 부족이면 '낮음', 기준의 2배 미만 출전이면 '보통', 그 이상이면 '높음'입니다.",
+        "무실점·실점처럼 팀 수비력의 영향이 큰 지표나 5경기 안팎의 짧은 구간 비교는 출전시간이 충분해도 '보통'을 넘지 않습니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": null,
+      "related": ["low-sample"]
+    },
+    {
+      "slug": "defensive-contribution",
+      "term": "수비 기여",
+      "termEn": "Defensive contribution",
+      "short": "태클·클리어런스·블록·인터셉트(+미드필더·공격수는 볼 회수)의 합",
+      "body": [
+        "FPL이 집계하는 수비 활동 합계입니다. 수비수는 태클과 클리어런스·블록·인터셉트를 더하고, 미드필더와 공격수는 여기에 볼 회수까지 더합니다.",
+        "포지션마다 더하는 항목이 달라서, 플레이어 렌즈는 같은 포지션끼리만 비교합니다.",
+        "경기별 기록표에서는 FPL 보너스 기준(수비수 10회, 미드필더·공격수 12회)을 넘긴 경기에 표시를 답니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["tackles", "cbi", "recoveries"]
+    },
+    {
+      "slug": "tackles",
+      "term": "태클",
+      "termEn": "Tackles",
+      "short": "공을 가진 상대에게서 공을 빼앗으려는 수비 동작",
+      "body": ["공을 가진 상대 선수에게서 공을 빼앗은 횟수입니다. 적극적으로 압박하는 수비수·미드필더에게서 높게 나옵니다."],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["defensive-contribution", "cbi"]
+    },
+    {
+      "slug": "cbi",
+      "term": "클리어런스·블록·인터셉트",
+      "termEn": "CBI (clearances, blocks, interceptions)",
+      "short": "걷어내기·슈팅 막기·패스 끊기를 더한 수",
+      "body": [
+        "위험 지역에서 공을 걷어낸 횟수(클리어런스), 상대 슈팅이나 크로스를 몸으로 막은 횟수(블록), 상대 패스를 중간에 끊은 횟수(인터셉트)를 더한 값입니다.",
+        "팀이 수비하는 시간이 길수록 많이 나오는 경향이 있어, 많다고 무조건 좋은 수비라고 단정하지는 않습니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["defensive-contribution", "tackles"]
+    },
+    {
+      "slug": "recoveries",
+      "term": "볼 회수",
+      "termEn": "Recoveries",
+      "short": "주인 없는 공을 먼저 따낸 횟수",
+      "body": ["어느 팀도 소유하지 않은 공(흘러나온 공 등)을 먼저 차지한 횟수입니다. 위치 선정과 반응 속도를 보여 줍니다."],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["defensive-contribution"]
+    },
+    {
+      "slug": "saves",
+      "term": "선방",
+      "termEn": "Saves",
+      "short": "골키퍼가 유효 슈팅을 막아 낸 횟수",
+      "body": [
+        "골키퍼가 골문으로 향한 슈팅을 막아 낸 횟수입니다.",
+        "수비가 약한 팀의 골키퍼일수록 막을 슈팅이 많아 선방 수가 늘어납니다. 그래서 플레이어 렌즈는 골키퍼 평가에 선방 수 대신 선방률을 씁니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["save-percentage", "goals-conceded"]
+    },
+    {
+      "slug": "save-percentage",
+      "term": "선방률",
+      "termEn": "Save percentage",
+      "short": "선방 ÷ (선방 + 실점)",
+      "body": [
+        "골키퍼가 받은 유효 슈팅 가운데 막아 낸 비율입니다. 선방 수 ÷ (선방 수 + 출전 중 실점)으로 계산합니다.",
+        "슈팅의 어려움(거리·각도)은 반영하지 못하고, 페널티킥 실점도 그대로 들어갑니다. 참고 지표로 읽어 주세요."
+      ],
+      "example": "선방 27회, 실점 10골이면 선방률은 27 ÷ 37 ≈ 73%입니다.",
+      "available": true,
+      "source": "FPL 공개 데이터로 계산",
+      "related": ["saves", "goals-conceded", "clean-sheet"]
+    },
+    {
+      "slug": "clean-sheet",
+      "term": "무실점 경기",
+      "termEn": "Clean sheet",
+      "short": "60분 이상 뛰는 동안 팀이 실점하지 않은 경기",
+      "body": [
+        "선수가 60분 이상 뛰는 동안 팀이 한 골도 내주지 않은 경기입니다(FPL 기준).",
+        "팀 전체 수비력의 영향이 커서, 이 지표로 만든 해석에는 '팀 수비력의 영향이 큰 지표'라는 단서를 답니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["goals-conceded", "save-percentage"]
+    },
+    {
+      "slug": "goals-conceded",
+      "term": "실점",
+      "termEn": "Goals conceded",
+      "short": "선수가 뛰는 동안 팀이 내준 골",
+      "body": [
+        "선수가 경기장에 있는 동안 팀이 내준 골 수입니다. 낮을수록 좋은 지표라 백분위는 거꾸로 계산합니다.",
+        "골키퍼·수비수 한 명이 아니라 팀 전체의 수비 결과라는 점을 함께 봐야 합니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["clean-sheet", "save-percentage"]
+    },
+    {
+      "slug": "progressive-pass",
+      "term": "전진 패스",
+      "termEn": "Progressive pass",
+      "short": "공을 상대 골문 쪽으로 크게 전진시킨 패스",
+      "body": [
+        "공을 상대 골문 방향으로 의미 있는 거리만큼 옮긴 패스입니다. 수비를 뚫고 공격을 앞으로 끌고 가는 능력을 보여 줍니다.",
+        "'얼마나 전진해야 전진 패스인가'는 데이터 회사마다 기준이 조금씩 다릅니다.",
+        "지금 쓰는 무료 데이터(FPL)에는 이 수치가 없어 플레이어 렌즈에서는 아직 보여 주지 않습니다."
+      ],
+      "example": null,
+      "available": false,
+      "source": null,
+      "related": ["xa"]
+    },
+    {
+      "slug": "form",
+      "term": "최근 폼",
+      "termEn": "Recent form",
+      "short": "최근 출전 5경기와 시즌 전체 90분당 기록 비교",
+      "body": [
+        "선수가 실제로 뛴 최근 5경기의 90분당 기록을 시즌 전체와 비교합니다. 결장 경기는 빼고 셉니다.",
+        "시즌 값보다 30% 이상(값이 아주 작으면 90분당 0.15 이상) 달라졌을 때만 '올랐다·내려갔다'고 씁니다.",
+        "감독 교체나 부상 같은 사건이 있으면 그 전후도 나눠 봅니다. 다만 상대 팀·일정 같은 다른 요인도 섞여 있어 사건 때문이라고 단정하지는 않습니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": "FPL 공개 데이터",
+      "related": ["per-90", "low-sample"]
+    },
+    {
+      "slug": "estimated-value",
+      "term": "추정가치",
+      "termEn": "Player Lens estimate",
+      "short": "플레이어 렌즈가 공개 공식으로 계산한 가치 범위 (추정치)",
+      "body": [
+        "플레이어 렌즈가 나이, 출전시간, 같은 포지션 대비 성과, 계약기간, 최근 이적료를 넣어 계산한 가치 범위입니다. 실제 이적료나 시장 시세가 아니라 '추정치'입니다.",
+        "한 숫자가 아니라 범위로 보여 주고, 정보가 빠질수록 범위를 넓힙니다.",
+        "공식과 버전은 계산 방법 문서에 모두 공개합니다. 공식이 확정되기 전에는 '시안'으로 표시합니다."
+      ],
+      "example": null,
+      "available": true,
+      "source": "플레이어 렌즈 계산",
+      "related": ["value-per-million", "percentile"]
+    },
+    {
+      "slug": "value-per-million",
+      "term": "€1M당 공격포인트",
+      "termEn": "Goal involvements per €1M",
+      "short": "이번 시즌 공격포인트 ÷ 최근 이적료(백만 유로)",
+      "body": [
+        "이번 시즌 공격포인트(득점 + 도움)를 최근 이적료(백만 유로 단위)로 나눈 값입니다. 이적료 대비 얼마나 결과를 내고 있는지 보는 가성비 지표입니다.",
+        "자유 이적, 임대, 이적료 비공개 선수는 계산하지 않고 '정보 없음'으로 둡니다. 파운드 이적료는 고정 환율로 환산하고 '환산'이라고 표시합니다.",
+        "수비수·골키퍼는 공격포인트가 적을 수밖에 없어, 같은 포지션끼리 비교해야 의미가 있습니다."
+      ],
+      "example": "이적료 €50M, 이번 시즌 10 공격포인트 → 10 ÷ 50 = 0.20.",
+      "available": true,
+      "source": "FPL 공개 데이터 + 구단 공식 발표 이적료",
+      "related": ["attacking-points", "estimated-value"]
+    }
+  ]
+}

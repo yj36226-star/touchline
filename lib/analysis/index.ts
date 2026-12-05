@@ -19,6 +19,7 @@ export * from "./form";
 export * from "./valuation";
 export * from "./valueMetrics";
 export * from "./adapters";
+export * from "./glossary";
 
 export interface AnalyzePlayerInput {
   /** 선수 시즌 합계 (리그 전체 목록 안에 같은 fplId 가 있어도 된다. 비교군에서 자동 제외) */
