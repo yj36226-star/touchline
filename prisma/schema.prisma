@@ -77,7 +77,9 @@ model Player {
   nameKo        String?
   nameEn        String
   birthDate     DateTime?
-  nationality   String?
+  nationality   String? // 위키데이터 시민권(P27). 화면 표기는 nationalTeam 우선
+  nationalTeam  String? // 대표팀 기준 국적 (위키데이터 P54 성인 국가대표팀, 한국어 국가명). 2026-12-05 사용자 결정
+  nationalTeamQid String? // 그 국가대표팀의 위키데이터 QID
   position      Position // FPL element_type 기준 4분류
   positionDetail String? // 위키데이터 P413 세부 포지션 (한국어 라벨, 없으면 영어)
   foot          Foot?
@@ -215,7 +217,7 @@ model Photo {
   player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
   imageUrl    String
   author      String // 촬영자
-  license     String // CC0 | CC BY x.x | CC BY-SA x.x 만 허용
+  license     String // CC0 1.0 | CC BY x.x | CC BY-SA x.x | Public domain 만 허용
   licenseUrl  String?
   fileName    String // 커먼즈 파일명
   sourcePageUrl String // 커먼즈 원본 페이지

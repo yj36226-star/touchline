@@ -47,3 +47,11 @@ describe("보조 함수", () => {
     expect(deriveShortName("Strømsgodset TF")).toBe("ST");
   });
 });
+
+describe("parseIsoDate (QA 1번)", () => {
+  it("없는 날짜는 null", () => {
+    expect(parseIsoDate("2026-02-30")).toBeNull();
+    expect(parseIsoDate("2025-13-01")).toBeNull();
+    expect(parseIsoDate("2024-02-29")?.toISOString()).toBe("2024-02-29T00:00:00.000Z");
+  });
+});

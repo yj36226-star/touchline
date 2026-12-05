@@ -30,6 +30,7 @@ describe("content 스키마: 출처·날짜 강제", () => {
     expect(transferEntrySchema.safeParse(t).success).toBe(true);
     expect(transferEntrySchema.safeParse({ ...t, sourceUrl: undefined }).success).toBe(false);
     expect(transferEntrySchema.safeParse({ ...t, date: "2023/09/01" }).success).toBe(false);
+    expect(transferEntrySchema.safeParse({ ...t, date: "2026-02-30" }).success).toBe(false); // QA 1번
     expect(transferEntrySchema.safeParse({ ...t, toClubQid: "Chelsea" }).success).toBe(false);
   });
   it("모르는 필드는 거부 (오타로 출처가 빠지는 것 방지)", () => {

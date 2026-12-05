@@ -7,6 +7,13 @@ import { createIssue, createTransfer, createValuation } from "../../lib/db/write
 import type { Ctx } from "./context";
 import { parseIsoDate } from "./select";
 
+/** content 날짜를 Date 로. 스키마를 통과했어도 null 이면 원인을 알려 주는 오류를 낸다 (QA 2번). */
+function requireDate(value: unknown, field: string): Date {
+  const d = typeof value === "string" ? parseIsoDate(value) : null;
+  if (!d) throw new Error(`${field} 날짜가 없거나 잘못됨: ${JSON.stringify(value)} (YYYY-MM-DD, 실제 있는 날짜)`);
+  return d;
+}
+
 export async function loadContentFiles(root: string, kind: ContentKind) {
   const dir = path.join(root, kind);
   const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith(".json")).sort();
@@ -52,7 +59,7 @@ export async function importContent(ctx: Ctx, root = path.resolve(process.cwd(),
         }
         try {
           if (kind === "transfers") {
-            const date = parseIsoDate(e.date as string)!;
+            const date = requireDate(e.date, "date");
             if (await ctx.db.transfer.findFirst({ where: { playerId, date, sourceUrl: e.sourceUrl } })) continue;
             const club = (q: unknown) => (q ? (clubByQid.get(q as string) ?? null) : null);
             if (e.fromClubQid && !club(e.fromClubQid)) ctx.log.warn("content", `${f.file}: 구단 ${String(e.fromClubQid)} 없음 → 비워 둠`);
@@ -69,7 +76,7 @@ export async function importContent(ctx: Ctx, root = path.resolve(process.cwd(),
               sourceName: e.sourceName as string,
             });
           } else if (kind === "valuations") {
-            const asOf = parseIsoDate(e.asOf as string)!;
+            const asOf = requireDate(e.asOf, "asOf");
             if (await ctx.db.valuation.findFirst({ where: { playerId, asOf, sourceUrl: e.sourceUrl } })) continue;
             await createValuation(ctx.db, {
               playerId,
@@ -81,7 +88,7 @@ export async function importContent(ctx: Ctx, root = path.resolve(process.cwd(),
               sourceName: e.sourceName as string,
             });
           } else {
-            const date = parseIsoDate(e.date as string)!;
+            const date = requireDate(e.date, "date");
             if (await ctx.db.issue.findFirst({ where: { playerId, date, sourceUrl: e.sourceUrl } })) continue;
             await createIssue(ctx.db, {
               playerId,

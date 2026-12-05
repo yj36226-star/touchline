@@ -1,5 +1,6 @@
 // 시드 대상 선정·슬러그 같은 순수 함수 (테스트 대상).
 import type { FplBootstrap, FplElement } from "../../lib/sources/fpl";
+import { parseStrictIsoDate } from "../../lib/db/validation";
 import { normalizeName } from "../../lib/sources/matching";
 
 export interface SelectOptions {
@@ -38,11 +39,9 @@ export function slugify(name: string): string {
   return normalizeName(name).replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "player";
 }
 
-/** "1995-09-15" → UTC 자정 Date. 형식이 틀리면 null. */
+/** "1995-09-15" → UTC 자정 Date. 형식이 틀리거나 없는 날짜(2026-02-30)면 null. */
 export function parseIsoDate(s: string | null | undefined): Date | null {
-  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
-  const d = new Date(`${s}T00:00:00Z`);
-  return Number.isNaN(d.getTime()) ? null : d;
+  return s ? parseStrictIsoDate(s) : null;
 }
 
 /** 위키데이터 등에서 온 구단 영어 이름 → 3~4글자 약칭 (FPL 에 없는 구단용) */
