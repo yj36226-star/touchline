@@ -11,6 +11,23 @@
   --color-warn: #c2410c;
   --color-up: #15803d;
 
+  /* 파생 토큰 (docs/design/system.md 2-2). 코드에 하드코딩된 값과 같은 값 */
+  --color-ink-strong: #2a3444;
+  --color-line-soft: #eceee8;
+  --color-track: #e8ebe4;
+  --color-avatar-ink: #5b6472;
+  --color-surface-muted: #eef0ea;
+  --color-pending: #f3f4f0;
+  --color-accent-soft: #e6ecfb;
+  --color-highlight: #f0f4fe;
+  --color-accent-hover: #1e40af;
+  --color-warn-soft: #fdecdf;
+  --color-warn-ink: #9a3412;
+  --color-up-soft: #e7f4ea;
+  --color-up-ink: #166534;
+  --color-head-muted: #b8c0cc;
+  --color-head-field: #1c2738;
+
   --radius-card: 14px;
 
   --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
