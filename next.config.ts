@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // 운영자 화면은 검색에 나오지 않게 (Phase 9). 페이지 메타 noindex 에 더해 머리글로도 알린다.
+  async headers() {
+    return [{ source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] }];
+  },
   turbopack: {
     rules: {
       "*.css": {
