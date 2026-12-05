@@ -52,7 +52,7 @@ export function ProfileInfo({ profile }: { profile: ProfileView }) {
   const detail = profile.positionDetail && profile.positionDetail !== profile.positionLabel ? profile.positionDetail : null;
   facts.push(detail ? `${profile.positionLabel} · ${detail}` : profile.positionLabel);
   facts.push(profile.age !== null ? `${profile.age}세` : "나이 정보 없음");
-  facts.push(profile.footLabel ?? "주발 정보 없음");
+  if (profile.footLabel) facts.push(profile.footLabel); // 주발 정보가 없으면 칩을 아예 뺀다 (사용자 요청 2026-12-05)
 
   return (
     <div className="flex min-w-0 flex-1 basis-[320px] flex-col gap-4">
