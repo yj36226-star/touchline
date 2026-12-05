@@ -1,0 +1,174 @@
+// 분석 기준 상수 (CLAUDE.md 9장). 화면에 기준을 표기할 때도 여기 값을 그대로 쓴다.
+// 기준값을 바꾸면 docs/analysis-criteria.md 의 이유도 함께 고친다.
+import type { MetricKey, Position } from "./types";
+
+/** 프리미어리그 한 시즌 라운드 수 */
+export const SEASON_GAMEWEEKS = 38;
+export const MINUTES_PER_MATCH = 90;
+
+/**
+ * 비교군 최소 출전시간 = 지금까지 치른 라운드에서 뛸 수 있었던 시간 × 이 비율.
+ * 시즌 중반에는 고정값(예: 450분)이 너무 빡빡하거나(초반) 너무 느슨하다(후반).
+ * 35%면 "치른 경기의 3분의 1 이상을 뛴 선수"가 비교군이다.
+ */
+export const MIN_MINUTES_RATIO = 0.35;
+/** 시즌 초반 하한: 최소 3경기 풀타임 분량 */
+export const MIN_MINUTES_FLOOR = 270;
+/** 시즌 후반 상한: CLAUDE.md 9장 예시(450분)의 두 배를 넘기지 않는 선에서 시즌 전체 기준 */
+export const MIN_MINUTES_CAP = 1200;
+
+/** 치른 라운드 수에 맞춘 최소 출전시간 (비교군 기준이자 "표본 부족" 기준) */
+export function minMinutesForPool(gameweeksPlayed: number): number {
+  const gw = Math.max(0, Math.min(SEASON_GAMEWEEKS, Math.floor(gameweeksPlayed)));
+  const scaled = Math.round(gw * MINUTES_PER_MATCH * MIN_MINUTES_RATIO);
+  return Math.min(MIN_MINUTES_CAP, Math.max(MIN_MINUTES_FLOOR, scaled));
+}
+
+/** 비교군 인원이 이보다 적으면 백분위를 내지 않는다 ("비교군 부족") */
+export const MIN_POOL_SIZE = 10;
+
+/** 백분위 해석 구간 (같은 포지션 안에서 몇 %의 선수보다 나은가) */
+export const PERCENTILE_BANDS = {
+  elite: 90, // 상위 10%
+  high: 70,
+  low: 30,
+  poor: 10, // 하위 10%
+} as const;
+
+/** 스카우팅 리포트: 강점은 이 백분위 이상, 약점은 이 백분위 이하에서만 고른다 */
+export const STRENGTH_MIN_PERCENTILE = 65;
+export const WEAKNESS_MAX_PERCENTILE = 35;
+export const REPORT_STRENGTH_COUNT = 3;
+export const REPORT_WEAKNESS_COUNT = 2;
+/** 같은 묶음(득점·창출·수비·골키핑) 지표가 강점·약점을 독차지하지 않게 묶음당 최대 개수 */
+export const REPORT_MAX_PER_GROUP = 2;
+
+/** 결정력: 득점 − xG 가 이 값 이상 벌어지면 해석한다 (CLAUDE.md 9장 예시: −1 미만이면 약점) */
+export const FINISHING_GAP = 1.0;
+/** 결정력 해석은 xG 가 이 이상 쌓였을 때만 (기회 자체가 적으면 의미 없음) */
+export const FINISHING_MIN_XG = 1.5;
+/** 도움 − xA 차이 해석 기준 */
+export const CREATION_GAP = 1.0;
+export const CREATION_MIN_XA = 1.5;
+
+/** 최근 폼 창 크기 (출전한 경기 기준) */
+export const FORM_WINDOW = 5;
+/** 최근 폼·사건 전후 비교에서 구간별 최소 출전시간. 미만이면 "표본 부족" */
+export const SPLIT_MIN_MINUTES = 270;
+/** 최근 vs 시즌 90분당 차이가 이 비율(시즌 값 대비) 이상이면 "상승/하락"으로 본다 */
+export const FORM_CHANGE_RATIO = 0.3;
+/** 시즌 값이 0 근처일 때 비율 대신 쓰는 절대 차이 기준 (90분당) */
+export const FORM_CHANGE_ABS = 0.15;
+
+/** 포지션별 핵심 지표 카드 4개 (CLAUDE.md 8장 3번) */
+export const KEY_METRICS: Record<Position, MetricKey[]> = {
+  FWD: ["goals_p90", "xg_p90", "xgi_p90", "finishing_p90"],
+  MID: ["xgi_p90", "xa_p90", "goals_p90", "defcon_p90"],
+  DEF: ["defcon_p90", "cbi_p90", "xgi_p90", "clean_sheets_p90"],
+  GK: ["save_pct", "clean_sheets_p90", "goals_conceded_p90", "recoveries_p90"],
+};
+
+/** 포지션 맞춤 레이더 축 (CLAUDE.md 8장 5번) */
+export const RADAR_METRICS: Record<Position, MetricKey[]> = {
+  FWD: ["goals_p90", "xg_p90", "assists_p90", "xa_p90", "finishing_p90", "recoveries_p90"],
+  MID: ["goals_p90", "xg_p90", "assists_p90", "xa_p90", "defcon_p90", "recoveries_p90"],
+  DEF: ["defcon_p90", "tackles_p90", "cbi_p90", "recoveries_p90", "xgi_p90", "clean_sheets_p90"],
+  GK: ["save_pct", "clean_sheets_p90", "goals_conceded_p90", "recoveries_p90"],
+};
+
+/** 스카우팅 리포트 후보 지표 (레이더 축 + 카드 지표 합집합) */
+export function reportMetrics(position: Position): MetricKey[] {
+  return [...new Set([...KEY_METRICS[position], ...RADAR_METRICS[position]])];
+}
+
+// ---------------------------------------------------------------------------
+// 추정가치 v0 (docs/valuation.md). 사용자 승인 전까지 "시안" 상태.
+// ---------------------------------------------------------------------------
+
+/** "draft" = 시안 (사용자 미승인). 승인되면 "approved" 로 바꾼다. */
+export const VALUATION_STATUS: "draft" | "approved" = "draft";
+export const VALUATION_VERSION = "v0";
+
+/** 포지션 기본값 (€M, 성과·나이·출전 보정 전). 보정 계수 1.0 기준 "평범한 주전" 수준 */
+export const VALUATION_POSITION_BASE_EUR_M: Record<Position, number> = {
+  GK: 15,
+  DEF: 30,
+  MID: 40,
+  FWD: 45,
+};
+
+/** 성과 계수 = PERF_MIN + PERF_SPAN × (핵심 지표 백분위 평균 / 100)^PERF_EXP */
+export const VALUATION_PERF = { min: 0.4, span: 1.8, exp: 1.5 } as const;
+
+/** 출전 계수 = TIME_MIN + (1 − TIME_MIN) × min(1, 출전 비율 / TIME_FULL_SHARE) */
+export const VALUATION_TIME = { min: 0.5, fullShare: 0.8 } as const;
+
+/** 나이 계수 (만 나이 상한, 계수). 위에서부터 처음 맞는 구간을 쓴다 */
+export const VALUATION_AGE_TABLE: ReadonlyArray<readonly [maxAge: number, factor: number]> = [
+  [21, 1.35],
+  [23, 1.25],
+  [26, 1.1],
+  [28, 1.0],
+  [30, 0.8],
+  [32, 0.6],
+  [Infinity, 0.4],
+];
+
+/** 계약 잔여 계수 (남은 연수 하한, 계수). 정보 없으면 1.0 + 범위 확대 */
+export const VALUATION_CONTRACT_TABLE: ReadonlyArray<readonly [minYears: number, factor: number]> = [
+  [3, 1.0],
+  [2, 0.9],
+  [1, 0.75],
+  [0, 0.55],
+];
+
+/** 최근 이적료 반영 비율 (이적 후 경과 연수 상한, 이적료 가중치). 그 이상 지나면 반영 안 함 */
+export const VALUATION_FEE_ANCHOR: ReadonlyArray<readonly [maxYears: number, weight: number]> = [
+  [2, 0.5],
+  [4, 0.3],
+];
+
+/** 범위 폭 (중앙값 대비 ±) */
+export const VALUATION_SPREAD = {
+  base: 0.15,
+  lowSample: 0.15,
+  noContract: 0.1,
+  noAge: 0.1,
+  noFeeAnchor: 0.05,
+  max: 0.5,
+} as const;
+
+/** 범위 반올림 단위 (€M) */
+export const VALUATION_ROUND_EUR_M = 0.5;
+
+/**
+ * 통화 환산 (가성비 지표·이적료 앵커용). 고정 근사치이며 화면에 "환산" 표시를 단다.
+ * 기준일을 함께 적고, 바꿀 때는 docs/valuation.md 도 고친다.
+ */
+export const FX_TO_EUR: Record<string, number> = {
+  EUR: 1,
+  GBP: 1.17,
+};
+export const FX_AS_OF = "2026-12-01";
+
+/** 최근 폼·사건 전후 비교에 쓰는 포지션별 지표 (첫 지표가 대표) */
+export const FORM_METRICS: Record<Position, MetricKey[]> = {
+  FWD: ["xgi_p90", "goals_p90", "assists_p90", "xg_p90", "xa_p90"],
+  MID: ["xgi_p90", "goals_p90", "assists_p90", "xg_p90", "xa_p90", "defcon_p90"],
+  DEF: ["defcon_p90", "xgi_p90", "clean_sheets_p90"],
+  GK: ["save_pct", "goals_conceded_p90", "clean_sheets_p90"],
+};
+
+/** 경기별 코멘트: FPL 수비 기여 보너스 기준 (DEF 10회, MID·FWD 12회) */
+export const DEFCON_MATCH_THRESHOLD: Record<Position, number | null> = {
+  GK: null,
+  DEF: 10,
+  MID: 12,
+  FWD: 12,
+};
+/** 경기별 코멘트: 득점 없이 이 xG 이상이면 "기회를 놓쳤다"고 적는다 */
+export const MATCH_MISSED_XG = 0.5;
+/** 경기별 코멘트: 골키퍼 선방 언급 기준 */
+export const MATCH_GK_SAVES = 3;
+/** 무실점은 60분 이상 뛰었을 때만 선수 기록으로 본다 (FPL 기준) */
+export const CLEAN_SHEET_MIN_MINUTES = 60;
