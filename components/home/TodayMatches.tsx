@@ -3,9 +3,9 @@
 import { connection } from "next/server";
 import { listMatchesBetween, type MatchRow } from "@/lib/db/queries/matches";
 import { NAVER_EPL_SCHEDULE_URL, kstDayRange } from "@/lib/view-models/links";
-import { formatShortDate } from "@/lib/view-models/format";
 import { clubHref } from "@/lib/view-models/club-slugs";
-import { ClubChip, ExternalLink, NoData } from "@/components/ui/primitives";
+import Link from "next/link";
+import { ClubMark, ExternalLink, NoData } from "@/components/ui/primitives";
 
 function kstTime(d: Date): string {
   const k = new Date(d.getTime() + 9 * 60 * 60 * 1000);
@@ -15,32 +15,64 @@ function kstTime(d: Date): string {
 export function TodayMatchList({ matches, dayLabel }: { matches: MatchRow[]; dayLabel: string }) {
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-[13px] text-ink-muted">{dayLabel} (한국 시간) · 점수는 늦게 반영될 수 있습니다</p>
       {matches.length === 0 ? (
         <p className="m-0 text-[15px]">
-          <NoData>오늘 경기 정보 없음</NoData>
+          <NoData className="font-bold">오늘 경기 정보 없음</NoData>
         </p>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {matches.map((m) => (
-            <li key={`${m.date.toISOString()}-${m.homeClub.shortName}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#ECEEE8] pt-2 text-[14px]">
-              <span className="font-num text-ink-muted">
-                {formatShortDate(m.date)} {kstTime(m.date)}
-              </span>
-              <ClubChip club={{ ...m.homeClub, href: clubHref(m.homeClub.shortName) }} size="sm" markSize={20} />
-              <span className="font-num font-bold">
-                {m.homeScore !== null && m.awayScore !== null ? `${m.homeScore} – ${m.awayScore}` : "vs"}
-              </span>
-              <ClubChip club={{ ...m.awayClub, href: clubHref(m.awayClub.shortName) }} size="sm" markSize={20} />
-              <span className="text-[12px] text-ink-muted">{m.finished ? "종료" : m.homeScore !== null ? "진행 중(지연)" : "예정"}</span>
-            </li>
-          ))}
+        <ul className="m-0 flex list-none flex-col p-0">
+          {matches.map((m) => {
+            const scored = m.homeScore !== null && m.awayScore !== null;
+            const status = m.finished ? "종료" : scored ? "진행 중(지연)" : "예정";
+            return (
+              <li
+                key={`${m.date.toISOString()}-${m.homeClub.shortName}`}
+                className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3 text-center shadow-[inset_0_1px_0_var(--color-line)] first:pt-1 first:shadow-none"
+              >
+                <TeamCell club={m.homeClub} />
+                <div>
+                  <span className="font-num text-[32px] leading-none font-bold sm:text-[40px]">{scored ? `${m.homeScore}–${m.awayScore}` : kstTime(m.date)}</span>
+                  <p className="m-0 mt-1 text-[13px] text-ink-muted">
+                    {scored ? `${kstTime(m.date)} · ` : ""}
+                    {status}
+                  </p>
+                </div>
+                <TeamCell club={m.awayClub} />
+              </li>
+            );
+          })}
         </ul>
       )}
-      <ExternalLink href={NAVER_EPL_SCHEDULE_URL} className="inline-flex min-h-11 items-center font-bold">
+      <ExternalLink
+        href={NAVER_EPL_SCHEDULE_URL}
+        className="inline-flex min-h-12 items-center justify-center rounded-[10px] bg-tile2 font-bold !text-ink !no-underline hover:bg-surface-hover"
+      >
         네이버 스포츠에서 중계·실시간 점수 보기
       </ExternalLink>
+      <p className="m-0 text-[13px] text-ink-muted">{dayLabel} (한국 시간) · 점수는 늦게 반영될 수 있습니다. 선수별 기록은 경기 종료 2~4시간 뒤 갱신.</p>
     </div>
+  );
+}
+
+function TeamCell({ club }: { club: MatchRow["homeClub"] }) {
+  const href = clubHref(club.shortName);
+  const inner = (
+    <>
+      <span className="sm:hidden">
+        <ClubMark club={club} size={40} />
+      </span>
+      <span className="hidden sm:inline-flex">
+        <ClubMark club={club} size={64} />
+      </span>
+      <strong className="text-[15px] leading-tight sm:text-[17px]">{club.nameKo}</strong>
+    </>
+  );
+  return href ? (
+    <Link href={href} className="flex min-h-11 flex-col items-center gap-2 text-ink no-underline hover:text-accent">
+      {inner}
+    </Link>
+  ) : (
+    <div className="flex flex-col items-center gap-2">{inner}</div>
   );
 }
 

@@ -1,59 +1,129 @@
-// 홈: 선수 검색 → 구단별 선수 둘러보기(빅6 구단 카드, 사용자 결정 Q6) → 이번 주 주목할 선수 → 오늘 경기.
-// 순서는 design Q7 권장안. 가성비 순위 상위 10명 칸은 2026-12-05 사용자 결정으로 삭제.
-// 주목할 선수는 시드 선수 전원의 분석 요약(lib/db/queries/analysis, 캐시)에서 고른다.
+// 홈 (시안 B 원장형 홈 구성, 2026-12-05 사용자 결정):
+// 첫 줄: 제호·소개·선수 검색(8칸) + 오늘 경기(4칸)
+// 둘째 줄: 구단별 선수 둘러보기 = 빅6 순위표(7칸) + 이번 주 주목할 선수(5칸)
+// 셋째 줄: 출전시간과 표본 기준선(12칸)
+// 가성비 순위 상위 10명 칸은 2026-12-05 사용자 결정으로 삭제.
 import { Suspense } from "react";
 import Link from "next/link";
-import { getLeagueClubData, listBig6Managers } from "@/lib/db/queries/clubs";
-import { buildClubCards } from "@/lib/view-models/club";
+import { getLeagueClubData } from "@/lib/db/queries/clubs";
+import { buildBig6Standings } from "@/lib/view-models/club";
 import { PlayerSearchForm } from "@/components/layout/PlayerSearchForm";
-import { ClubCardGrid } from "@/components/club/ClubCard";
 import { TodayMatches } from "@/components/home/TodayMatches";
-import { FeaturedPlayers } from "@/components/home/AnalysisHighlights";
-import { SectionCard } from "@/components/ui/primitives";
+import { FeaturedPlayers, SampleMinutes } from "@/components/home/AnalysisHighlights";
+import { ClubMark, NoData, SectionCard } from "@/components/ui/primitives";
 
-async function BrowseClubs() {
-  const [league, managers] = await Promise.all([getLeagueClubData(), listBig6Managers()]);
-  return <ClubCardGrid clubs={buildClubCards(league, managers)} />;
+async function Big6Table() {
+  const league = await getLeagueClubData();
+  const table = buildBig6Standings(league);
+  if (!table) {
+    return (
+      <p className="m-0">
+        <NoData className="font-bold">시즌 시작 전이라 순위가 없습니다.</NoData>
+      </p>
+    );
+  }
+  return (
+    <>
+      <div className="overflow-x-auto" role="region" aria-label="빅6 순위표 (가로로 스크롤)" tabIndex={0}>
+        <table className="data-table w-full border-collapse [&_td]:text-[15px]">
+          <caption className="sr-only">빅6 구단 순위 ({table.gameweekText})</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="!text-right">
+                순위
+              </th>
+              <th scope="col">구단</th>
+              <th scope="col" className="!text-right">
+                승
+              </th>
+              <th scope="col" className="!text-right">
+                무
+              </th>
+              <th scope="col" className="!text-right">
+                패
+              </th>
+              <th scope="col" className="!text-right">
+                득실
+              </th>
+              <th scope="col" className="!text-right">
+                승점
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((r) => (
+              <tr key={r.club.shortName}>
+                <td className="!text-right font-num">{r.rank}</td>
+                <td>
+                  <Link href={r.club.href ?? "/clubs"} className="inline-flex min-h-11 items-center gap-2.5 font-bold text-ink no-underline hover:text-accent">
+                    <ClubMark club={r.club} size={28} />
+                    {r.club.nameKo}
+                  </Link>
+                </td>
+                <td className="!text-right font-num">{r.won}</td>
+                <td className="!text-right font-num">{r.drawn}</td>
+                <td className="!text-right font-num">{r.lost}</td>
+                <td className={`!text-right font-num ${r.goalDiffText.startsWith("+") ? "text-up" : r.goalDiffText.startsWith("−") ? "text-warn" : ""}`}>
+                  {r.goalDiffText}
+                </td>
+                <td className="!text-right font-num !text-[22px] font-bold">{r.points}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="m-0 text-[13px] text-ink-muted">{table.gameweekText} · 구단 이름을 누르면 선수단 전원을 볼 수 있습니다.</p>
+    </>
+  );
 }
+
+const Loading = ({ children }: { children: string }) => <p className="m-0 text-ink-muted">{children}</p>;
 
 export default function Home() {
   return (
-    <>
-      <section aria-labelledby="home-title" className="flex flex-col gap-4 py-2">
-        <h1 id="home-title" className="text-[34px] font-black sm:text-[40px]">
-          터치라인
+    <div className="board">
+      <section aria-labelledby="home-title" className="card col-span-12 flex flex-col board:col-span-8">
+        <h1 id="home-title" className="mb-6 w-fit font-logo text-[clamp(64px,9vw,144px)] leading-[0.9] font-black tracking-[0.03em] uppercase">
+          Touchline
+          <span aria-hidden="true" className="mt-2 block h-[3px] w-full bg-ink" />
         </h1>
-        <p className="m-0 max-w-[640px] text-[16px] leading-relaxed text-[#2A3444]">
-          프리미어리그 선수 한 명을 깊게 읽는 스카우팅 리포트. 숫자마다 출처와 근거를 붙이고, 추정치는 추정치라고 밝힙니다. 광고는 없습니다.
+        <p className="m-0 mb-8 max-w-[36ch] text-[18px] leading-relaxed sm:text-[20px]">
+          프리미어리그 선수 한 명을 깊게 읽는 스카우팅 리포트. 숫자마다 출처와 근거를 붙이고, 추정치는 추정치라고 밝힙니다.
         </p>
-        <PlayerSearchForm />
+        <PlayerSearchForm variant="hero" />
+        <p className="m-0 mt-4 text-[13px] text-ink-muted">FPL 공개 데이터 기준 · 광고 없음 · 실시간 중계 없음, 경기 후 분석</p>
       </section>
+
+      <SectionCard id="today" title="오늘 경기" className="col-span-12 board:col-span-4">
+        <Suspense fallback={<Loading>오늘 경기를 불러오는 중…</Loading>}>
+          <TodayMatches />
+        </Suspense>
+      </SectionCard>
 
       <SectionCard
         id="browse"
         title="구단별 선수 둘러보기"
+        className="col-span-12 board:col-span-7"
         aside={
-          <Link href="/players" className="inline-flex min-h-11 items-center text-accent hover:underline">
-            선수 전체 보기
+          <Link href="/players" className="inline-flex min-h-11 items-center font-bold text-accent hover:underline">
+            선수 전체 보기 →
           </Link>
         }
       >
-        <Suspense fallback={<p className="m-0 text-ink-muted">구단 정보를 불러오는 중…</p>}>
-          <BrowseClubs />
+        <Suspense fallback={<Loading>구단 정보를 불러오는 중…</Loading>}>
+          <Big6Table />
         </Suspense>
       </SectionCard>
 
-      <SectionCard id="featured" title="이번 주 주목할 선수">
-        <Suspense fallback={<p className="m-0 text-ink-muted">분석을 불러오는 중…</p>}>
+      <SectionCard id="featured" title="이번 주 주목할 선수" className="col-span-12 board:col-span-5" aside="최근 5경기 vs 시즌, 90분당">
+        <Suspense fallback={<Loading>분석을 불러오는 중…</Loading>}>
           <FeaturedPlayers />
         </Suspense>
       </SectionCard>
 
-      <SectionCard id="today" title="오늘 경기">
-        <Suspense fallback={<p className="m-0 text-ink-muted">오늘 경기를 불러오는 중…</p>}>
-          <TodayMatches />
-        </Suspense>
-      </SectionCard>
-    </>
+      <Suspense fallback={<div className="card col-span-12">출전시간을 불러오는 중…</div>}>
+        <SampleMinutes className="col-span-12" />
+      </Suspense>
+    </div>
   );
 }

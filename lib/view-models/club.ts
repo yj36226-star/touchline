@@ -589,6 +589,17 @@ function toStandingRow(r: StandingsRow, clubs: Map<number, LeagueClubRecord>, cu
   };
 }
 
+/** 홈 순위표: 빅6만, 리그 전체 순위 그대로 (우리 계산). 경기 전이면 null */
+export function buildBig6Standings(league: LeagueClubData): { rows: StandingRowView[]; gameweekText: string } | null {
+  const standings = leagueStandings(league);
+  if (!standings.some((r) => r.played > 0)) return null;
+  const clubs = new Map(league.clubs.map((c) => [c.id, c]));
+  const rows = standings.filter((r) => clubHref(clubs.get(r.clubId)?.shortName ?? "")).map((r) => toStandingRow(r, clubs, -1));
+  const finishedGw = league.matches.filter((m) => m.finished && m.gameweek !== null).map((m) => m.gameweek as number);
+  const maxGw = finishedGw.length ? Math.max(...finishedGw) : 0;
+  return { rows, gameweekText: `${maxGw}라운드까지 · 순위는 우리 계산` };
+}
+
 /** 미니 순위표: 이 구단 위아래 2팀 + 빅6 나머지, 순위 순, 최대 8행. 끊기는 곳에 "⋯" */
 export function miniStandings(full: StandingRowView[], currentIndex: number, big6Indices: number[]): MiniStandingRow[] {
   const pick = new Set<number>();
@@ -775,7 +786,7 @@ export function buildClubPage(rec: ClubPageRecord): ClubPageView {
       })),
     basis: [
       `경기 결과·선수 기록: FPL 공개 데이터${asOfText ? `, ${asOfText} 기준` : ""}`,
-      "순위: FPL 경기 결과로 터치라인이 계산. 승점 → 득실차 → 다득점 → 동률 팀끼리 맞대결 승점 → 맞대결 원정 다득점 순. 공식 순위와 다를 수 있음",
+      "순위: FPL 경기 결과로 Touchline이 계산. 승점 → 득실차 → 다득점 → 동률 팀끼리 맞대결 승점 → 맞대결 원정 다득점 순. 공식 순위와 다를 수 있음",
       `표본 부족: 이번 시즌 ${formatInt(squad.minMinutes)}분 미만 출전 (${gw}라운드 × 90분 × ${Math.round(MIN_MINUTES_RATIO * 100)}%, 최소 ${MIN_MINUTES_FLOOR}분)`,
       `경기장·창단·감독: 위키데이터 (커뮤니티 편집${rec.profile ? `, ${formatDate(rec.profile.checkedAt)} 확인` : ""}). 구단 공식 발표로 등록된 감독 교체가 있으면 그것을 우선`,
       "구단은 엠블럼 대신 색상과 이름으로 표시합니다.",
