@@ -31,7 +31,7 @@
 | 비용 | **무료 플랜·무료 데이터만** 사용 |
 | 시장가치 | ① 최근 이적료 + 이적 날짜(구단 공식 발표 출처) ② 플레이어 렌즈 자체 추정가치("추정치" 표시) ③ 언론·해외 사이트 보도 시장가치는 출처 링크 + 날짜와 함께 표시하고, 없으면 **"정보 없음"** |
 | 라이브 | 경기 중: 스코어만 간단히, 또는 네이버 중계 링크로 연결. 경기 종료 몇 시간 뒤: 선수별 기록 + 한 줄 해석 업데이트 |
-| 사진 | 위키미디어 커먼즈의 자유 라이선스 사진만. 촬영자·라이선스·원본 링크 표기 필수. 없으면 이니셜 아바타 |
+| 사진 | 위키미디어 커먼즈의 자유 라이선스 사진만(CC0·CC BY·CC BY-SA·퍼블릭 도메인, 퍼블릭 도메인은 2026-12-05 사용자 결정으로 추가). 촬영자·라이선스·원본 링크 표기 필수. 없으면 이니셜 아바타 |
 | 이슈·논란 | 구단·리그 공식 발표나 확인된 사실만. 루머 금지. 상태(진행 중/종결) + 원문 출처 링크 |
 | 광고 | 배팅 광고 금지. 수익화는 후원·프리미엄 구독을 나중에 검토 |
 
@@ -59,7 +59,7 @@
 | └ `fixtures/` | 경기 일정·결과 | |
 | └ `event/{gw}/live/` | 라운드 진행 중 선수 기록 | 몇 분 지연. 경기 후 확정용으로 사용 |
 | **위키데이터** SPARQL `https://query.wikidata.org/sparql` | 생년월일, 국적, 포지션, 소속팀 이력(P54 + 시작·종료일 한정자), 대표 사진(P18) | CC0. 커뮤니티 편집이라 오류 가능. User-Agent 헤더 필수 |
-| **위키미디어 커먼즈 API** `https://commons.wikimedia.org/w/api.php` | 사진 URL, 촬영자, 라이선스 (`prop=imageinfo&iiprop=url|extmetadata`) | CC0 / CC BY / CC BY-SA만 허용. 저작자 표기 필수 |
+| **위키미디어 커먼즈 API** `https://commons.wikimedia.org/w/api.php` | 사진 URL, 촬영자, 라이선스 (`prop=imageinfo&iiprop=url|extmetadata`) | CC0 / CC BY / CC BY-SA / 퍼블릭 도메인만 허용. 저작자 표기 필수 |
 | **API-Football 무료** `https://v3.football.api-sports.io` | FPL에 없는 세부 기록 보충(슈팅, 드리블, 패스 등). 나중에 타 리그 확장용 | **하루 100회**. 반드시 DB 캐싱. 호출 예산 관리 모듈 필수 |
 | **football-data.org 무료** `https://api.football-data.org/v4` | 일정·순위표 보조 | 분당 10회, 스코어 지연, 선수 기록 없음 |
 | **reep** (github.com/withqwerty/reep, CC0) | 위키데이터 ↔ API-Football 등 선수 ID 매핑 | FPL ID는 이름 + 구단 + 생년월일로 매칭 |
@@ -223,7 +223,7 @@ Phase 1~3은 인터페이스(타입, DB 스키마)를 먼저 확정한 뒤 병�
 1. DB 스키마 구현 (CLAUDE.md 7장 데이터 모델). Transfer·Valuation(press)·Issue는 source_url 없이 저장되지 않게 스키마로 강제.
 2. lib/sources/fpl.ts: bootstrap-static, element-summary, fixtures, event live 클라이언트. 파일·DB 캐시, 타임아웃, 재시도, User-Agent.
 3. lib/sources/wikidata.ts: SPARQL로 생년월일, 국적, 포지션, P54 소속 이력(시작·종료일), P18 사진 파일명.
-4. lib/sources/commons.ts: 사진 URL, 촬영자, 라이선스 조회. CC0·CC BY·CC BY-SA만 통과시키고 나머지는 null(→ 이니셜 아바타).
+4. lib/sources/commons.ts: 사진 URL, 촬영자, 라이선스 조회. CC0·CC BY·CC BY-SA·퍼블릭 도메인만 통과시키고 나머지는 null(→ 이니셜 아바타).
 5. lib/sources/apiFootball.ts: 하루 100회 예산 관리(SourceLog 기록, 90% 도달 시 중단), 우선순위 큐.
 6. 선수 ID 매칭: FPL ↔ 위키데이터(이름+구단+생년월일), reep 데이터로 위키데이터 ↔ API-Football. 매칭 실패 목록은 /docs/unmatched.md로 출력.
 7. 시드: 프리미어리그 주전급 약 100명 (구단별 출전시간 상위 5명 기준, 기준은 스크립트 상수로).

@@ -48,3 +48,13 @@
 - 포지션 세부 라벨은 위키데이터 한국어 라벨이 비거나 들쭉날쭉해서 `lib/sources/wikidata.ts` 의 영어 → 한국어 사전(POSITION_KO)을 먼저 쓴다.
 - Valuation CHECK NULL 버그 수정(마이그레이션 `20261205110000`): SQLite CHECK 는 결과가 NULL 이면 통과시키므로 press 행이 `sourceUrl` NULL 로 저장될 수 있었다. coalesce 로 고침. CHECK 를 새로 쓸 때는 NULL 이 섞이는 조건을 coalesce 로 감싼다.
 - GitHub Actions 데이터 워크플로(daily·after-match·weekly)는 저장소 변수 `DATA_PIPELINE_ENABLED='true'` 일 때만 돈다. 지금 DB 는 로컬 SQLite 라 Actions 에서 결과가 남지 않기 때문. 배포용 Postgres 연결 후 켠다.
+
+## 2026-12-05 Phase 1 결과에 대한 사용자 결정
+
+- 사진: 커먼즈 "퍼블릭 도메인" 표기 사진도 허용 (CC0·CC BY·CC BY-SA에 추가). 촬영자·출처 표기는 그대로 필수. CLAUDE.md 2·4장, 13-1 반영.
+- 국적: 위키데이터 시민권과 별도로 대표팀 기준 필드를 추가해 화면에는 대표팀 기준으로 표기.
+- 한국어 이름: `content/` 아래 선수별 한국어 이름 보정 파일(수동, zod 검증)을 두고 위키데이터 라벨보다 우선 적용.
+- 시드 기준: 구단별 골키퍼 1명 + 필드 플레이어 출전시간 상위 4명.
+- API-Football: 키를 받은 뒤 현재 시즌 조회 가능 여부를 확인하고 결정.
+- 배포 DB(Postgres) 전환: 배포 직전(Phase 4).
+- codex(security) 사용량 한도: 기다리기 (gpt-6-luna 전환 안 함).
