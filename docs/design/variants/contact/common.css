@@ -1,0 +1,34 @@
+/* 문의 시안 공통 (원장형 토큰 위에 얹음) */
+.brand { font: 900 27px/1 "Big Shoulders Display", "Arial Narrow", sans-serif; letter-spacing: .06em; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--ink); padding-bottom: 3px; }
+.page { max-width: 1440px; margin: 0 auto; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.field label { font-size: 14px; font-weight: 700; }
+.field .hint { font-size: 13px; color: var(--ink2); }
+.req { color: var(--warn); font-weight: 700; margin-left: 4px; font-size: 12px; }
+.opt { color: var(--ink2); font-weight: 400; margin-left: 4px; font-size: 12px; }
+input[type=text], input[type=email], textarea, select { background: var(--ground); color: var(--ink); border: 1px solid #2A3858; font: 15px var(--sans); padding: 12px 14px; min-height: 44px; }
+textarea { min-height: 180px; resize: vertical; line-height: 1.6; }
+input::placeholder, textarea::placeholder { color: #8994A8; }
+.btn { background: var(--hue); color: #0A101D; border: 0; font: 700 16px var(--sans); min-height: 48px; padding: 0 28px; cursor: pointer; }
+.btn:hover { background: #A5C3FF; }
+.count { font: 13px var(--num); color: var(--ink2); text-align: right; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.kind { position: relative; }
+.kind input { position: absolute; opacity: 0; }
+.kind label { display: flex; flex-direction: column; gap: 4px; background: var(--ground); border: 1px solid #2A3858; padding: 14px; min-height: 84px; cursor: pointer; }
+.kind label b { font-size: 15px; }
+.kind label span { font-size: 13px; color: var(--ink2); }
+.kind input:checked + label { border-color: var(--hue); background: #16233F; box-shadow: inset 3px 0 0 var(--hue); }
+.kind input:focus-visible + label { outline: 3px solid var(--hue); outline-offset: 2px; }
+.steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.steps li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; font-size: 14px; color: var(--ink2); }
+.steps .no { font: 700 15px var(--num); color: var(--ink); background: var(--tile2); width: 32px; height: 32px; display: grid; place-items: center; }
+.note { background: var(--tile2); padding: 14px 16px; font-size: 13px; color: var(--ink2); margin: 0; }
+.mock { position: fixed; top: 8px; right: 8px; background: #3B2410; color: #FDBA74; font: 700 12px var(--sans); padding: 6px 10px; z-index: 9; }
+footer.ft { margin-top: 24px; border-top: 1px solid #ffffff1a; background: #070C17; }
+.ft .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1.2fr; gap: 32px; padding: 40px 32px 24px; max-width: 1440px; margin: 0 auto; }
+.ft h3 { font-size: 12px; letter-spacing: .08em; color: var(--ink2); margin: 0 0 8px; }
+.ft a.l { display: flex; align-items: center; min-height: 40px; color: var(--ink); text-decoration: none; font-size: 14px; }
+.ft .cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--hue); color: var(--hue); font-weight: 700; text-decoration: none; font-size: 14px; }
+.ft .bottom { border-top: 1px solid #ffffff1a; padding: 18px 32px; font-size: 12px; color: var(--ink2); display: flex; justify-content: space-between; max-width: 1440px; margin: 0 auto; }
+@media (max-width: 760px) { .ft .cols { grid-template-columns: 1fr 1fr; } .ft .cols > .wide { grid-column: span 2; } .s4, .s8, .s5, .s7 { grid-column: span 12; } }
