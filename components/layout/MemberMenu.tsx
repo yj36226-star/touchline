@@ -1,7 +1,7 @@
 // 머리 오른쪽 회원 자리 (Phase 9): 로그인 안 했으면 "로그인", 했으면 닉네임(→ 내 정보).
 // 쿠키를 읽으므로 SiteHeader 에서 Suspense 로 감싼다. 대체 화면은 "로그인" 링크와 같은 크기.
 import Link from "next/link";
-import { getCurrentMember } from "@/lib/community/session";
+import { requestMember } from "@/components/community/data";
 
 const linkClass =
   "inline-flex min-h-11 max-w-[11rem] items-center gap-1.5 truncate rounded-md px-3 text-[14px] font-bold text-ink no-underline hover:bg-tile2 hover:text-accent";
@@ -15,7 +15,7 @@ export function MemberMenuFallback() {
 }
 
 export async function MemberMenu() {
-  const member = await getCurrentMember();
+  const member = await requestMember();
   if (!member) return <MemberMenuFallback />;
   return (
     <Link href="/me" className={linkClass} data-testid="member-menu">

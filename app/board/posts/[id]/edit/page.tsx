@@ -6,9 +6,8 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { getPost } from "@/lib/community/posts";
-import { getCurrentMember } from "@/lib/community/session";
 import { PostEditor } from "@/components/community/PostEditor";
-import { loadTagOptions } from "@/components/community/data";
+import { loadTagOptions, requestMember } from "@/components/community/data";
 import { positiveInt } from "@/components/community/format";
 import { AutoCheckRules, BoardTabs } from "@/components/community/parts";
 
@@ -17,7 +16,7 @@ export const metadata: Metadata = { title: "글 고치기", robots: { index: fal
 async function EditArea({ params }: { params: PageProps<"/board/posts/[id]/edit">["params"] }) {
   const postId = positiveInt((await params).id);
   if (!postId) notFound();
-  const viewer = await getCurrentMember();
+  const viewer = await requestMember();
   if (!viewer) redirect(`/login?next=${encodeURIComponent(`/board/posts/${postId}/edit`)}`);
   const res = await getPost(prisma, postId, viewer);
   if (!res.ok) notFound();

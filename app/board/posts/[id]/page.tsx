@@ -7,13 +7,12 @@ import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { getPost, listComments, listPosts } from "@/lib/community/posts";
 import { listEvidenceOptions } from "@/lib/community/evidence";
-import { getCurrentMember } from "@/lib/community/session";
 import { BOARD_CATEGORIES, POST_KIND_LABELS } from "@/lib/community/labels";
 import { LINK_REL } from "@/lib/community/render";
 import { Comments } from "@/components/community/Comments";
 import { EvidenceCard } from "@/components/community/EvidenceCard";
 import { JudgeBox, LikeButton, ReportButton } from "@/components/community/Interactive";
-import { loadTagOptions, withWhen } from "@/components/community/data";
+import { loadTagOptions, withWhen, requestMember } from "@/components/community/data";
 import { authorName, formatDateTime, initialOf, percentileText, pickParam, positiveInt } from "@/components/community/format";
 import { BoardTabs, TagChips, TextBody } from "@/components/community/parts";
 
@@ -61,7 +60,7 @@ async function PostArea({ params, searchParams }: { params: PageProps<"/board/po
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const postId = positiveInt(id);
   if (!postId) notFound();
-  const viewer = await getCurrentMember();
+  const viewer = await requestMember();
   const res = await getPost(prisma, postId, viewer);
   if (!res.ok) notFound();
   const post = res.data;

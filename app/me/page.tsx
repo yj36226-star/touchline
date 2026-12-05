@@ -4,14 +4,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentMember } from "@/lib/community/session";
 import { signOutAction } from "@/app/login/actions";
 import { formatDay } from "@/components/community/format";
+import { requestMember } from "@/components/community/data";
 
 export const metadata: Metadata = { title: "내 정보", robots: { index: false } };
 
 async function MeArea() {
-  const member = await getCurrentMember();
+  const member = await requestMember();
   if (!member) redirect("/login?next=/me");
   const suspended = !member.canWrite && member.suspendedUntil;
   return (

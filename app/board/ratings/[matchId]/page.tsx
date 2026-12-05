@@ -6,12 +6,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { getMatchRatingBoard, listRatingComments } from "@/lib/community/ratings";
-import { getCurrentMember } from "@/lib/community/session";
 import { FAN_RATING_NOTE } from "@/lib/community/labels";
 import { LikeButton, ReportButton } from "@/components/community/Interactive";
 import { BoardTabs, CrestImg, TextBody } from "@/components/community/parts";
 import { Distribution, WindowLabel, scoreText } from "@/components/community/ratingParts";
 import { formatCount, formatDateTime, pickParam, positiveInt } from "@/components/community/format";
+import { requestMember } from "@/components/community/data";
 
 export const metadata: Metadata = { title: "경기 후 평점" };
 
@@ -28,7 +28,7 @@ async function BoardArea({ params, searchParams }: { params: PageProps<"/board/r
   const [{ matchId: raw }, sp] = await Promise.all([params, searchParams]);
   const matchId = positiveInt(raw);
   if (!matchId) notFound();
-  const viewer = await getCurrentMember();
+  const viewer = await requestMember();
   const now = new Date();
   const res = await getMatchRatingBoard(prisma, matchId, { viewerId: viewer?.id ?? null, now });
   if (!res.ok) notFound();

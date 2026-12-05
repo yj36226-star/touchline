@@ -4,9 +4,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { listPosts } from "@/lib/community/posts";
-import { getCurrentMember } from "@/lib/community/session";
 import { BoardHead, NoteHow, Pager, PostRow } from "@/components/community/parts";
 import { pickParam, positiveInt } from "@/components/community/format";
+import { requestMember } from "@/components/community/data";
 
 export const metadata: Metadata = {
   title: "게시판 · 분석 노트",
@@ -30,7 +30,7 @@ const href = (sort: Sort, page = 1) => {
 
 async function NoteList({ searchParams }: { searchParams: PageProps<"/board/notes">["searchParams"] }) {
   const sp = await searchParams;
-  const viewer = await getCurrentMember();
+  const viewer = await requestMember();
   const now = new Date();
   const sort = pickParam(sp.sort, SORTS.map((s) => s.value), "evidence");
   const page = positiveInt(sp.page) ?? 1;

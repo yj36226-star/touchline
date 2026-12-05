@@ -68,7 +68,8 @@ export function PostEditor({
 
   const bodyMax = kind === "note" ? L.noteBodyMax : L.boardBodyMax;
   const cleanLinks = links.map((l) => l.trim()).filter(Boolean);
-  const preview = useMemo(() => previewModeration({ title, body, officialLinks: cleanLinks }), [title, body, cleanLinks.join("\n")]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 규칙 검사는 가볍다(정규식 몇 개) — 매번 다시 계산해도 된다
+  const preview = previewModeration({ title, body, officialLinks: cleanLinks });
   const fieldErrors = failure?.fieldErrors ?? {};
   const clubName = useMemo(() => new Map(clubs.map((c) => [c.id, c.nameKo])), [clubs]);
 

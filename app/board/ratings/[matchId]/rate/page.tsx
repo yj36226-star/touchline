@@ -5,18 +5,18 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { getMatchRatingBoard } from "@/lib/community/ratings";
-import { getCurrentMember } from "@/lib/community/session";
 import { RatingForm } from "@/components/community/RatingForm";
 import { BoardTabs, RatingRules } from "@/components/community/parts";
 import { WindowLabel, scoreText } from "@/components/community/ratingParts";
 import { formatDay, positiveInt } from "@/components/community/format";
+import { requestMember } from "@/components/community/data";
 
 export const metadata: Metadata = { title: "내 평점 매기기", robots: { index: false } };
 
 async function RateArea({ params }: { params: PageProps<"/board/ratings/[matchId]/rate">["params"] }) {
   const matchId = positiveInt((await params).matchId);
   if (!matchId) notFound();
-  const viewer = await getCurrentMember();
+  const viewer = await requestMember();
   if (!viewer) redirect(`/login?next=${encodeURIComponent(`/board/ratings/${matchId}/rate`)}`);
   const now = new Date();
   const res = await getMatchRatingBoard(prisma, matchId, { viewerId: viewer.id, now });

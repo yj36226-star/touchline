@@ -4,9 +4,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentMember } from "@/lib/community/session";
 import { PostEditor } from "@/components/community/PostEditor";
-import { loadTagOptions } from "@/components/community/data";
+import { loadTagOptions, requestMember } from "@/components/community/data";
 import { formatDay, pickParam } from "@/components/community/format";
 import { AutoCheckRules, BoardRules, BoardTabs, NoteHow } from "@/components/community/parts";
 
@@ -15,7 +14,7 @@ export const metadata: Metadata = { title: "글쓰기", robots: { index: false }
 async function WriteArea({ searchParams }: { searchParams: PageProps<"/board/write">["searchParams"] }) {
   const sp = await searchParams;
   const kind = pickParam(sp.kind, ["board", "note"] as const, "board");
-  const viewer = await getCurrentMember();
+  const viewer = await requestMember();
   if (!viewer) redirect(`/login?next=${encodeURIComponent(`/board/write?kind=${kind}`)}`);
   const isNote = kind === "note";
   const tags = viewer.canWrite ? await loadTagOptions() : null;

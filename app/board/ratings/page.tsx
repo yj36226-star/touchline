@@ -5,11 +5,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { listRatingMatches } from "@/lib/community/ratings";
-import { getCurrentMember } from "@/lib/community/session";
 import { FAN_RATING_NOTE } from "@/lib/community/labels";
 import { BoardHead, RatingRules } from "@/components/community/parts";
 import { MatchLine } from "@/components/community/ratingParts";
 import { positiveInt } from "@/components/community/format";
+import { requestMember } from "@/components/community/data";
 
 export const metadata: Metadata = {
   title: "게시판 · 경기 후 평점",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 async function MatchList({ searchParams }: { searchParams: PageProps<"/board/ratings">["searchParams"] }) {
   const sp = await searchParams;
-  await getCurrentMember(); // 요청 때 그린다 (열림·닫힘은 지금 시각 기준)
+  await requestMember(); // 요청 때 그린다 (열림·닫힘은 지금 시각 기준, connection 포함)
   const now = new Date();
   const gwParam = positiveInt(sp.gw);
   const { gameweek, matches } = await listRatingMatches(prisma, { gameweek: gwParam ?? undefined, now });

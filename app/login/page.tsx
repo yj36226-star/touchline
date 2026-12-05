@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentMember } from "@/lib/community/session";
 import { enabledSocialProviders } from "@/lib/community/social";
 import { LoginForm } from "@/components/community/AuthForms";
 import { safeNextPath } from "@/components/community/format";
+import { requestMember } from "@/components/community/data";
 
 export const metadata: Metadata = {
   title: "로그인",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 async function LoginArea({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
   const sp = await searchParams;
   const next = safeNextPath(typeof sp.next === "string" ? sp.next : "/board");
-  if (await getCurrentMember()) redirect(next);
+  if (await requestMember()) redirect(next);
   const social = enabledSocialProviders();
   return (
     <>

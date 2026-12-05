@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getCurrentMember } from "@/lib/community/session";
 import { SignUpForm } from "@/components/community/AuthForms";
 import { safeNextPath } from "@/components/community/format";
+import { requestMember } from "@/components/community/data";
 
 export const metadata: Metadata = {
   title: "회원 가입",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 async function SignUpArea({ searchParams }: { searchParams: PageProps<"/signup">["searchParams"] }) {
   const sp = await searchParams;
   const next = safeNextPath(typeof sp.next === "string" ? sp.next : "/board");
-  if (await getCurrentMember()) redirect(next);
+  if (await requestMember()) redirect(next);
   return <SignUpForm next={next} />;
 }
 

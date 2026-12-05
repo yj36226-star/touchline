@@ -5,9 +5,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { listPosts } from "@/lib/community/posts";
-import { getCurrentMember } from "@/lib/community/session";
 import { BoardHead, BoardRules, CrestImg, Pager, PostRow } from "@/components/community/parts";
-import { loadTagOptions } from "@/components/community/data";
+import { loadTagOptions, requestMember } from "@/components/community/data";
 import { pickParam, positiveInt } from "@/components/community/format";
 
 export const metadata: Metadata = {
@@ -43,7 +42,7 @@ function href(q: { sort: Sort; cat: Cat; club: number | null; player: number | n
 
 async function BoardList({ searchParams }: { searchParams: PageProps<"/board">["searchParams"] }) {
   const sp = await searchParams;
-  const viewer = await getCurrentMember();
+  const viewer = await requestMember();
   const now = new Date();
   const sort = pickParam(sp.sort, SORTS.map((s) => s.value), "latest");
   const cat = pickParam(sp.category, CATS.map((c) => c.value), "all");
