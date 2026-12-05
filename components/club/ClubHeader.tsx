@@ -33,7 +33,7 @@ export function ClubHeader({ view }: { view: ClubPageView }) {
       <div className="flex flex-col gap-6 p-[18px] sm:p-8 md:flex-row md:items-stretch">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <p className="m-0 flex items-center gap-2 text-[13px] text-ink-muted">
-            {hasCrest ? null : <span aria-hidden="true" className="inline-block h-4 w-4 rounded-[3px] border border-black/10" style={{ background: view.color }} />}
+            {hasCrest ? null : <span aria-hidden="true" className="inline-block h-4 w-4 rounded-[3px] border border-white/25" style={{ background: view.color }} />}
             <span className="font-num font-bold text-ink">{view.shortName}</span>
             <span>· {view.seasonLabel}</span>
           </p>
@@ -45,7 +45,7 @@ export function ClubHeader({ view }: { view: ClubPageView }) {
               </>
             ) : null}
             <div className="min-w-0">
-            <h1 id="club-title" className="text-[32px] font-black leading-tight sm:text-[44px]">
+            <h1 id="club-title" className="text-[32px] font-bold leading-tight tracking-[-0.03em] sm:text-[44px]">
               {view.nameKo}
             </h1>
             <p className="mt-1 text-[15px] text-ink-muted">{view.nameEn}</p>
@@ -87,13 +87,13 @@ export function ClubHeader({ view }: { view: ClubPageView }) {
           ) : null}
         </div>
 
-        <div className="flex flex-col justify-center gap-3 border-t border-line pt-5 md:w-[300px] md:shrink-0 md:border-l md:border-t-0 md:pl-8 md:pt-0 lg:w-[320px]">
+        <div className="flex flex-col justify-center gap-3 border-t border-tile2 pt-5 md:w-[300px] md:shrink-0 md:border-l md:border-t-0 md:pl-8 md:pt-0 lg:w-[320px]">
           <h2 className="sr-only">시즌 요약</h2>
           <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4">
             <SummaryNumber
               label="순위"
               value={summary.rankText ?? "–"}
-              title="FPL 경기 결과로 터치라인이 계산한 순위. 공식 순위표와 동점 처리 방식이 다를 수 있음"
+              title="FPL 경기 결과로 Touchline이 계산한 순위. 공식 순위표와 동점 처리 방식이 다를 수 있음"
             />
             <SummaryNumber label="승점" value={summary.pointsText} />
             <SummaryNumber label="전적" value={summary.recordText} small />
@@ -118,8 +118,8 @@ export function ClubJumpNav({ squadCount }: { squadCount: number }) {
     { href: "#issues", label: "이슈" },
   ];
   return (
-    <nav aria-label="구단 페이지 바로가기" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="m-0 flex w-max list-none gap-2 p-0 pr-4">
+    <nav aria-label="구단 페이지 바로가기" className="-mx-2 overflow-x-auto px-2 sm:mx-0 sm:px-0">
+      <ul className="m-0 flex w-max list-none gap-2 p-0 pr-2">
         {items.map((i) => (
           <li key={i.href}>
             <a

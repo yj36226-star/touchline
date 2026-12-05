@@ -11,8 +11,8 @@ export default async function GlossaryPage() {
   const entries = await listGlossaryEntries();
   return (
     <>
-      <div>
-        <h1 className="text-[32px] font-black">지표 사전</h1>
+      <div className="card">
+        <h1 className="text-[32px] font-bold tracking-[-0.03em]">지표 사전</h1>
         <p className="mt-1 text-[15px] text-ink-muted">화면에 나오는 지표와 약어를 쉬운 한국어로 풉니다.</p>
       </div>
       {entries.length === 0 ? (
@@ -32,7 +32,7 @@ export default async function GlossaryPage() {
             <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
               {entries.map((e) => (
                 <li key={e.key}>
-                  <a href={`#${e.key}`} className="inline-flex min-h-11 items-center rounded-full bg-[#EEF0EA] px-3 text-[14px] font-bold text-ink hover:bg-[#E6ECFB]">
+                  <a href={`#${e.key}`} className="inline-flex min-h-11 items-center rounded-full bg-surface-muted px-3 text-[14px] font-bold text-ink hover:bg-accent-soft">
                     {e.term}
                   </a>
                 </li>
@@ -41,7 +41,7 @@ export default async function GlossaryPage() {
           </nav>
           {entries.map((e) => (
             <article key={e.key} id={e.key} className="card scroll-mt-4" aria-labelledby={`${e.key}-term`}>
-              <h2 id={`${e.key}-term`} className="text-[22px] font-black">
+              <h2 id={`${e.key}-term`} className="text-[16px] font-bold">
                 {e.term}
                 {e.termKo ? <span className="ml-2 text-[16px] font-bold text-ink-muted">{e.termKo}</span> : null}
               </h2>

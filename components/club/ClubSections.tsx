@@ -80,7 +80,7 @@ function SquadRow({ r, gk, minMinutes }: { r: SquadRowView; gk: boolean; minMinu
           <Thumb url={r.photoUrl} initials={r.initials} w={32} h={38} />
           <span className="flex flex-col">
             <span className="flex items-center gap-1.5">
-              <Link href={`/players/${r.slug}`} className="inline-flex min-h-8 items-center font-bold text-ink underline decoration-1 underline-offset-2 hover:text-accent">
+              <Link href={`/players/${r.slug}`} className="inline-flex min-h-11 items-center font-bold text-ink underline decoration-1 underline-offset-2 hover:text-accent">
                 {r.name}
               </Link>
               {r.midSeasonArrival ? (
@@ -289,7 +289,7 @@ function StandingsTable({ rows, caption, gaps }: { rows: ({ kind: "row"; row: St
                 <td className="text-right font-num">{item.row.rank}</td>
                 <th scope="row" className={`!text-left ${item.row.current ? "sticky left-0 z-[1] bg-highlight shadow-[1px_0_0_var(--color-line)]" : stickyCell}`}>
                   {item.row.current ? (
-                    <span className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-black">
+                    <span className="inline-flex min-h-11 items-center gap-1.5 text-[14px] font-bold">
                       <ClubMark club={item.row.club} size={20} />
                       {item.row.club.nameKo}
                     </span>
@@ -328,14 +328,14 @@ function MatchRowCells({ m }: { m: ClubMatchView }) {
 export function SeasonSection({ view }: { view: ClubPageView }) {
   const s = view.standings;
   return (
-    <section id="season" aria-labelledby="season-title" className="flex flex-col gap-4">
+    <section id="season" aria-labelledby="season-title" className="flex flex-col gap-2">
       <h2 id="season-title" className="sr-only">
         이번 시즌 성적
       </h2>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-2 lg:grid-cols-12">
         <div className="card flex min-w-0 flex-col gap-3 lg:col-span-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-[22px] font-black">순위</h3>
+            <h3 className="text-[16px] font-bold">순위</h3>
             <p className="m-0 text-[13px] text-ink-muted">{s ? s.gameweekText : "우리 계산"}</p>
           </div>
           {s ? (
@@ -351,7 +351,7 @@ export function SeasonSection({ view }: { view: ClubPageView }) {
 
         <div className="card flex min-w-0 flex-col gap-3 lg:col-span-7">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-[22px] font-black">최근 경기</h3>
+            <h3 className="text-[16px] font-bold">최근 경기</h3>
             <p className="m-0 text-[13px] text-ink-muted">점수: 우리–상대</p>
           </div>
           {view.recent.length === 0 ? (
@@ -478,12 +478,12 @@ export function ClubIssuesSection({ view }: { view: ClubPageView }) {
                 <span className="font-num text-ink-muted">{i.dateText}</span>
                 <b>{i.title}</b>
                 <span className="text-ink-muted">—</span>
-                <Link href={`/players/${i.player.slug}`} className="text-accent underline underline-offset-2">
+                <Link href={`/players/${i.player.slug}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
                   {i.player.name}
                 </Link>
               </p>
               <p className="m-0 text-[14px]">{i.summary}</p>
-              <ExternalLink href={i.source.url} className="text-[13px]">
+              <ExternalLink href={i.source.url} className="inline-flex min-h-11 w-fit items-center text-[13px]">
                 출처: {i.source.name}
               </ExternalLink>
             </li>
