@@ -61,31 +61,34 @@ export function RadarChart({
           })}
         </g>
       </svg>
-      <table className="sr-only">
-        <caption>{title}</caption>
-        <thead>
-          <tr>
-            <th scope="col">지표</th>
-            <th scope="col">{playerLabel} 백분위 (90분당 값)</th>
-            <th scope="col">{cohortLabel} 백분위 (90분당 값)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {axes.map((a) => (
-            <tr key={a.key}>
-              <th scope="row">{a.label}</th>
-              <td>
-                {pctText(a.player)}
-                {a.playerDisplay ? ` (${a.playerDisplay})` : ""}
-              </td>
-              <td>
-                {pctText(a.cohort)}
-                {a.cohortDisplay ? ` (${a.cohortDisplay})` : ""}
-              </td>
+      {/* 표는 width:1px 이 먹지 않아 sr-only 를 감싸는 div 에 준다 (모바일 가로 넘침 방지) */}
+      <div className="sr-only">
+        <table>
+          <caption>{title}</caption>
+          <thead>
+            <tr>
+              <th scope="col">지표</th>
+              <th scope="col">{playerLabel} 백분위 (90분당 값)</th>
+              <th scope="col">{cohortLabel} 백분위 (90분당 값)</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {axes.map((a) => (
+              <tr key={a.key}>
+                <th scope="row">{a.label}</th>
+                <td>
+                  {pctText(a.player)}
+                  {a.playerDisplay ? ` (${a.playerDisplay})` : ""}
+                </td>
+                <td>
+                  {pctText(a.cohort)}
+                  {a.cohortDisplay ? ` (${a.cohortDisplay})` : ""}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

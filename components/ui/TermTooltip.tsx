@@ -1,5 +1,6 @@
 // 용어 툴팁 (CLAUDE.md 9장: 영어 약어는 한국어 풀이 툴팁 + 지표 사전 연결).
 // JS 없이 CSS(hover·focus)로 툴팁을 띄우고, 누르면 지표 사전 해당 항목으로 이동한다.
+// 숨김은 display:none(hidden) 으로 한다. visibility 로 숨기면 화면 오른쪽 끝 용어의 툴팁이 모바일에서 가로 넘침을 만든다.
 // 풀이는 지표 사전(content/glossary/terms.json)의 short 를 쓰고, 없으면 TERM_NAMES 이름표로 대신한다.
 import Link from "next/link";
 import { useId } from "react";
@@ -43,7 +44,7 @@ export function TermTooltip({
       <span
         id={tipId}
         role="tooltip"
-        className="pointer-events-none invisible absolute bottom-full left-0 z-20 mb-2 w-60 rounded-lg bg-ink px-3 py-2 text-[13px] font-normal leading-snug text-white opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+        className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 hidden w-60 max-w-[70vw] rounded-lg bg-ink px-3 py-2 text-[13px] font-normal leading-snug text-white shadow-lg group-focus-within:block group-hover:block"
       >
         {heading ? <b className="mr-1">{heading}</b> : null}
         {text}
