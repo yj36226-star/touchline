@@ -1,0 +1,144 @@
+// 화면용 읽기 전용 조회 (frontend 담당). 쓰기는 하지 않는다.
+// 결과는 'use cache' 로 캐시한다. 데이터는 하루 1회 + 경기 후 갱신되므로 hours 프로필.
+// 갱신 스크립트가 끝난 뒤 revalidateTag("players") 를 부르면 즉시 갱신된다.
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { prisma } from "@/lib/db/client";
+import type { PlayerDetailRecord, PlayerRecord } from "@/lib/view-models/records";
+
+const playerInclude = {
+  currentClub: { select: { id: true, nameKo: true, nameEn: true, shortName: true, color: true } },
+  photo: { select: { imageUrl: true, author: true, license: true, licenseUrl: true, sourcePageUrl: true } },
+} as const;
+
+/** 시드된 선수 전체 (구단 → 포지션 → 이름 순) */
+export async function listPlayers(): Promise<PlayerRecord[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("players");
+  const rows = await prisma.player.findMany({
+    include: playerInclude,
+    orderBy: [{ currentClubId: "asc" }, { position: "asc" }, { nameEn: "asc" }],
+  });
+  return rows;
+}
+
+export async function listPlayerSlugs(): Promise<string[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("players");
+  const rows = await prisma.player.findMany({ select: { slug: true }, orderBy: { slug: "asc" } });
+  return rows.map((r) => r.slug);
+}
+
+/** 가장 최근 시즌 이름 (FplSeasonStat 기준) */
+async function latestSeason(): Promise<string | null> {
+  const row = await prisma.fplSeasonStat.findFirst({ select: { season: true }, orderBy: { season: "desc" } });
+  return row?.season ?? null;
+}
+
+export async function getPlayerDetailRecord(slug: string): Promise<PlayerDetailRecord | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("players", `player:${slug}`);
+
+  const player = await prisma.player.findUnique({ where: { slug }, include: playerInclude });
+  if (!player) return null;
+
+  const season = await latestSeason();
+  const [stints, transfers, valuations, issues, recentStats, appearances, seasonStat] = await Promise.all([
+    prisma.careerStint.findMany({
+      where: { playerId: player.id },
+      select: {
+        startDate: true,
+        startPrecision: true,
+        endDate: true,
+        endPrecision: true,
+        type: true,
+        club: { select: { nameKo: true, nameEn: true } },
+      },
+    }),
+    prisma.transfer.findMany({
+      where: { playerId: player.id },
+      select: {
+        date: true,
+        fee: true,
+        currency: true,
+        type: true,
+        sourceUrl: true,
+        sourceName: true,
+        fromClub: { select: { nameKo: true } },
+        toClub: { select: { nameKo: true } },
+      },
+    }),
+    prisma.valuation.findMany({ where: { playerId: player.id } }),
+    prisma.issue.findMany({ where: { playerId: player.id } }),
+    prisma.playerMatchStat.findMany({
+      where: { playerId: player.id, source: "fpl", match: { finished: true } },
+      orderBy: { match: { date: "desc" } },
+      take: 5,
+      select: {
+        minutes: true,
+        goals: true,
+        assists: true,
+        shots: true,
+        xg: true,
+        xa: true,
+        match: {
+          select: {
+            date: true,
+            finished: true,
+            homeScore: true,
+            awayScore: true,
+            homeClubId: true,
+            awayClubId: true,
+            homeClub: { select: { nameKo: true } },
+            awayClub: { select: { nameKo: true } },
+          },
+        },
+      },
+    }),
+    prisma.playerMatchStat.count({ where: { playerId: player.id, source: "fpl", minutes: { gt: 0 } } }),
+    season && player.fplId !== null
+      ? prisma.fplSeasonStat.findUnique({
+          where: { season_fplId: { season, fplId: player.fplId } },
+          select: {
+            season: true,
+            position: true,
+            minutes: true,
+            starts: true,
+            goals: true,
+            assists: true,
+            xg: true,
+            xa: true,
+            cleanSheets: true,
+            goalsConceded: true,
+            saves: true,
+            snapshotAt: true,
+          },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  return { player, stints, transfers, valuations, issues, recentStats, appearances, season: seasonStat };
+}
+
+/** 이슈 아카이브용: 전체 이슈 최신순 */
+export async function listAllIssues() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("issues");
+  return prisma.issue.findMany({
+    orderBy: { date: "desc" },
+    select: {
+      date: true,
+      title: true,
+      summary: true,
+      status: true,
+      outcome: true,
+      sourceUrl: true,
+      sourceName: true,
+      player: { select: { slug: true, nameKo: true, nameEn: true } },
+    },
+  });
+}

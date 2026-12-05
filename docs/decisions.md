@@ -39,3 +39,9 @@
 - 스키마: `FplSeasonStat` 테이블 추가. bootstrap-static 응답(추가 호출 없음)의 리그 전체 선수 시즌 합계를 저장해 analysis 에이전트가 "같은 포지션 + 최소 출전시간" 백분위를 리그 전체 기준으로 계산하게 한다. 시드 대상 외 선수도 들어가므로 Player FK 없이 `fplId`로 연결한다.
 - 스키마: `Player.fplCode`(FPL `code` = Opta 숫자 ID) 추가. reep `key_opta_numeric`과 같은 값이라 FPL ↔ 위키데이터 ↔ API-Football 을 이름 추측 없이 연결할 수 있다. `Player.positionDetail`(위키데이터 P413 세부 포지션) 추가.
 - 출처 강제: Transfer·Valuation·Issue 에 마이그레이션 CHECK 제약 추가(SQLite 는 테이블 재생성). 빈 문자열·http(s) 아닌 URL 도 막는다. Valuation 은 press → 출처 URL·이름·금액, estimate → 계산 버전·범위(하한 ≤ 상한) 필수. zod(`lib/db/validation.ts`)와 두 겹. Prisma 는 CHECK 를 모르므로 이후 이 테이블들을 재생성하는 마이그레이션은 CHECK 를 다시 넣어야 한다(`lib/db/checks.test.ts`가 감시).
+
+## 2026-12-05 Phase 2 frontend
+
+- 새 폴더 `lib/view-models/`: 화면이 받는 데이터 모양(타입)과 DB 원자료 → 화면 모양 변환(순수 함수)을 둔다. 분석 결과 자리는 `Analysis<T>`(`pending`/`empty`/`ready`)로 두어 analysis 모듈이 붙기 전에도 "분석 준비 중"으로 렌더링되고, 붙일 때는 변환 함수만 바꾸면 되게 하기 위해서다.
+- 새 폴더 `lib/db/queries/`: 화면 전용 읽기 쿼리. 기존 `lib/db` 파일(data 담당)은 건드리지 않는다. `'use cache'` + `cacheLife('hours')` + `cacheTag('players')`로 캐시.
+- 선수 나이는 현재 시각 대신 FPL 스냅숏 시각 기준으로 계산한다. 현재 시각을 읽으면 Cache Components 에서 페이지를 정적으로 만들 수 없고, 데이터 기준일과 나이 기준일이 같아야 일관되기 때문.
