@@ -177,3 +177,4 @@
 - 갱신: `update-weekly` 에 붙임. 커먼즈는 sha1, 프리미어리그는 etag·Last-Modified 조건부 요청(304)으로 바뀌었을 때만 받는다. 받기에 실패하면 기존 파일·기록을 그대로 둔다. GitHub Actions 는 `contents: read` 라 저장소에 쓸 수 없어 CI 에서는 바뀜만 경고하고(`CI=true` → dryRun) 로컬에서 `npm run crests:sync` 후 커밋한다. 시드는 네트워크 없이 기록 → DB 만 적용.
 - 프리미어리그 배지 요청 사이 0.5초 간격, 타임아웃 15초·재시도 3회·User-Agent 는 기존 http 계층과 같다(`fetchBinary`). SourceLog 소스 이름 `premierleague`.
 - 새 npm 의존성 없음.
+- 2026-12-05 (사용자 결정) 배포 때 GitHub 저장소는 **공개**로 만든다. 자료 갱신 예약 실행(GitHub Actions)을 무료·무제한으로 쓰기 위해서다. 맥을 꺼도 갱신된다. 주의: 지금까지 커밋 작성자 메일이 개인 메일이라 그대로 올리면 공개된다. 올리기 전에 작성자 메일을 GitHub 비공개용 주소(noreply)로 바꾸고 기존 기록도 고친 뒤 올린다(사용자 확인 후). 올리기 전 보안 점검에서 비밀키·개인정보 노출도 함께 확인한다.
