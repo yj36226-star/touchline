@@ -1,6 +1,9 @@
 // 주 1회: 위키데이터(프로필·소속 이력·빅4 구단 정보)·커먼즈(사진 라이선스)를 새로 확인하고 매칭을 다시 돌린다 (CLAUDE.md 10장).
 // 시드 대상 선수만 조회한다. bootstrap 은 캐시(일일 갱신본)를 쓴다.
+// 구단 엠블럼(Phase 4d)도 주 1회 확인한다. 바뀌었을 때만 받는다. CI(Actions)는 저장소에 쓸 수 없어 바뀜만 알린다.
+import path from "node:path";
 import { createContext, step } from "./lib/context";
+import { applyCrests, crestClubsFrom, readCrestsFile, syncCrests, todayKst, writeCrestsFile, type CrestDb } from "./lib/crests";
 import { applyNameOverrides } from "./lib/importContent";
 import { clubIdMapFromDb } from "./lib/refresh";
 import { SEED_TARGET_CLUBS } from "./config";
@@ -33,6 +36,25 @@ async function main() {
   await step(ctx, "club-profile", () => syncClubProfiles(ctx, SEED_TARGET_CLUBS, { force: true }));
   let misses: PhotoMiss[] = [];
   if (profile) misses = (await step(ctx, "photos", () => syncPhotos(ctx, profile.photosWanted, { force: true }))) ?? [];
+  await step(ctx, "crests", async () => {
+    const content = path.resolve(process.cwd(), "content");
+    const publicDir = path.resolve(process.cwd(), "public");
+    const dryRun = process.env.CI === "true";
+    const dbClubs = await ctx.db.club.findMany({ where: { fplTeamId: { not: null } } });
+    const r = await syncCrests(
+      { http: ctx.http, commons: ctx.commons, wikidata: ctx.wikidata, publicDir, today: todayKst(), log: ctx.log },
+      crestClubsFrom(dbClubs, boot.data.teams, ctx.log),
+      await readCrestsFile(content),
+      { force: false, dryRun },
+    );
+    if (!dryRun) await writeCrestsFile(content, r.manifest);
+    const count = (s: string) => r.results.filter((x) => x.status === s).length;
+    ctx.log.info(
+      "crests",
+      `받음 ${count("downloaded")} · 그대로 ${count("unchanged")} · 바뀜(CI, 미반영) ${count("changed-dry-run")} · 내림 ${count("disabled")} · 실패 ${count("failed")}`,
+    );
+    await applyCrests(ctx.db as unknown as CrestDb, r.manifest, publicDir, ctx.log);
+  });
   await step(ctx, "report", () =>
     writeUnmatchedReport(ctx, outcomes, misses, new Map(boot.data.teams.map((t) => [t.id, t.short_name]))),
   );

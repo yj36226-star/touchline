@@ -150,3 +150,67 @@ export const nameOverridesFileSchema = z
     message: "같은 선수(playerSlug)가 두 번 나옵니다",
   });
 export type NameOverrideEntry = z.infer<typeof nameOverrideEntrySchema>;
+
+// ---- 구단 엠블럼 기록 (content/crests/crests.json, Phase 4d) ----
+// 2026-12-05 사용자 결정: 구단 엠블럼 사용(상표권 위험 감수, 무료 출처만). 리그 로고는 금지.
+// 이 파일이 원본이다(저장소에 커밋, DB 는 여기서 가져온다). 이미지 파일은 public/crests/ 에 있다.
+// 한 구단을 내리려면 그 구단의 enabled 를 false 로 바꾸고 `npm run crests:apply` (또는 `npm run crests:takedown -- ARS "사유"`).
+// enabled: false 인 구단은 다시 받지 않고, 이미지 파일·DB 행을 지운다(화면은 색상 칩으로 돌아간다).
+
+export const CRESTS_FILE = "crests/crests.json";
+export const CREST_SOURCES = ["commons", "premierleague"] as const;
+
+export const crestEntrySchema = z
+  .object({
+    shortName: z.string().regex(/^[A-Z]{3}$/, "FPL 약칭 (예: ARS)"),
+    clubQid: qid,
+    /** false 면 화면에 쓰지 않는다 (삭제 요청 대응). */
+    enabled: z.boolean(),
+    /** public/ 기준 경로. enabled 면 필수 */
+    file: z.string().regex(/^\/crests\/[A-Z]{3}\.(svg|png)$/).nullable(),
+    source: z.enum(CREST_SOURCES),
+    sourceName: nonEmpty,
+    /** 받은 원본 이미지 주소 */
+    imageUrl: httpUrl,
+    /** 출처 설명 페이지 (커먼즈 파일 페이지 등). 없으면 null */
+    sourcePageUrl: httpUrl.nullable(),
+    license: z.string().trim().min(1).nullable(),
+    licenseUrl: httpUrl.nullable(),
+    author: z.string().trim().min(1).max(300).nullable(),
+    restrictions: z.string().trim().min(1).nullable(),
+    /** 바뀜 판단용: 커먼즈 "sha1:<hex>" 또는 프리미어리그 서버 "etag:<값>" */
+    upstreamVersion: z.string().min(1).nullable(),
+    lastModified: z.string().min(1).nullable(),
+    /** 저장한 파일의 SHA-256 */
+    sha256: z.string().regex(/^[0-9a-f]{64}$/).nullable(),
+    /** 마지막으로 출처를 확인한 날 */
+    checkedAt: isoDate,
+    /** 마지막으로 파일을 받은 날 */
+    fetchedAt: isoDate.nullable(),
+    takedown: z.object({ date: isoDate, reason: nonEmpty.max(300) }).strict().nullable().optional(),
+  })
+  .strict()
+  .refine((e) => !e.enabled || (e.file !== null && e.sha256 !== null && e.fetchedAt !== null), {
+    message: "enabled 인 엠블럼은 file·sha256·fetchedAt 이 필요합니다",
+    path: ["file"],
+  })
+  .refine((e) => !e.file || e.file.startsWith(`/crests/${e.shortName}.`), {
+    message: "파일 이름은 약칭과 같아야 합니다 (/crests/ARS.svg)",
+    path: ["file"],
+  })
+  .refine((e) => e.source !== "commons" || (e.license !== null && e.sourcePageUrl !== null), {
+    message: "커먼즈 엠블럼은 라이선스와 파일 페이지 주소가 필요합니다",
+    path: ["license"],
+  });
+
+export const crestsFileSchema = z
+  .object({
+    note: z.string().optional(),
+    entries: z.array(crestEntrySchema),
+  })
+  .strict()
+  .refine((f) => new Set(f.entries.map((e) => e.shortName)).size === f.entries.length, {
+    message: "같은 구단(약칭)이 두 번 나옵니다",
+  });
+export type CrestEntry = z.infer<typeof crestEntrySchema>;
+export type CrestsFile = z.infer<typeof crestsFileSchema>;

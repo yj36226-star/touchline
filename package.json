@@ -19,7 +19,10 @@
     "update:daily": "tsx scripts/update-daily.ts",
     "update:after-match": "tsx scripts/update-after-match.ts",
     "update:weekly": "tsx scripts/update-weekly.ts",
-    "content:check": "tsx scripts/check-content.ts"
+    "content:check": "tsx scripts/check-content.ts",
+    "crests:sync": "tsx scripts/crests.ts sync",
+    "crests:apply": "tsx scripts/crests.ts apply",
+    "crests:takedown": "tsx scripts/crests.ts takedown"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",

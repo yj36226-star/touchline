@@ -1,7 +1,9 @@
 // 시드: `npm run seed` 한 번으로 빅4 1군 스쿼드 전원 데이터를 DB 에 넣는다 (2026-12-05 사용자 결정, Phase 1c).
 // 실패·누락은 콘솔 + logs/seed-*.json + docs/unmatched.md 로 남는다.
 // 캐시(.cache/http)가 유효하면 외부 API 를 다시 부르지 않는다 (메인 추가 지시 F).
+import path from "node:path";
 import { createContext, step } from "./lib/context";
+import { applyCrests, readCrestsFile, type CrestDb } from "./lib/crests";
 import { EXCLUDED_FPL_STATUS, GOALKEEPERS_PER_CLUB, OUTFIELD_PER_CLUB, SEED_MODE, SEED_SELECT_OPTIONS, SEED_TARGET_CLUBS } from "./config";
 import { refreshSeededFromBootstrap } from "./lib/refresh";
 import { importContent } from "./lib/importContent";
@@ -71,6 +73,15 @@ async function main() {
     .filter(Boolean);
   if (season) await step(ctx, "api-football", () => syncApiFootball(ctx, season, targetClubIds));
   await step(ctx, "content", () => importContent(ctx));
+  // 구단 엠블럼: 저장소의 기록·파일만 DB 로 가져온다 (네트워크 없음. 받기는 crests:sync / update:weekly)
+  await step(ctx, "crests", async () => {
+    await applyCrests(
+      ctx.db as unknown as CrestDb,
+      await readCrestsFile(path.resolve(process.cwd(), "content")),
+      path.resolve(process.cwd(), "public"),
+      ctx.log,
+    );
+  });
   await step(ctx, "report", () =>
     writeUnmatchedReport(ctx, outcomes, photoMisses, new Map(boot.data.teams.map((t) => [t.id, t.short_name]))),
   );
@@ -110,6 +121,7 @@ async function main() {
     clubProfiles: await ctx.db.clubProfile.count(),
     leagueSeasonStats: await ctx.db.fplSeasonStat.count({ where: { season } }),
     clubs: await ctx.db.club.count(),
+    clubCrests: await ctx.db.clubCrest.count(),
   };
   console.log("\n=== 구단별 시드 결과 ===");
   console.table(perClub);

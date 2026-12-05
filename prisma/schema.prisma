@@ -66,7 +66,7 @@ model Club {
   nameKo     String
   nameEn     String
   shortName  String // 약칭 (예: ARS)
-  color      String // 색상 칩 HEX. 엠블럼 이미지 사용 금지 (CLAUDE.md 3장)
+  color      String // 색상 칩 HEX. 엠블럼이 없거나 내렸을 때(삭제 요청) 화면이 쓰는 대체 표시
   fplTeamId  Int?    @unique
   wikidataQid String? @unique
   apiFootballTeamId Int? @unique
@@ -82,6 +82,27 @@ model Club {
   matchStatsFor     PlayerMatchStat[] @relation("MatchStatClub")
   matchStatsAgainst PlayerMatchStat[] @relation("MatchStatOpponent")
   events          CareerEvent[]
+  // Phase 4d 추가
+  crest           ClubCrest?
+}
+
+// 구단 엠블럼 (Phase 4d, 2026-12-05 사용자 결정: 구단 엠블럼 허용·상표권 위험 감수, 리그 로고 금지).
+// 원본 기록은 content/crests/crests.json(커밋), 이미지는 public/crests/. 이 표는 그 기록을 가져온 것이다.
+// 행이 있으면 화면에 엠블럼을 쓰고, 없으면(못 받음·삭제 요청으로 내림) 색상 칩을 쓴다.
+model ClubCrest {
+  id            Int      @id @default(autoincrement())
+  clubId        Int      @unique
+  club          Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  imagePath     String // public/ 기준 경로 (/crests/ARS.svg). 화면은 이 파일만 쓴다 (외부 주소 금지)
+  source        String // commons | premierleague
+  sourceName    String // 화면 출처 표기용 이름
+  imageUrl      String // 받은 원본 이미지 주소 (출처)
+  sourcePageUrl String? // 커먼즈 파일 페이지 등 출처 설명 페이지
+  license       String? // 커먼즈면 라이선스 (프리미어리그 배지는 null: 상표, 라이선스 표기 없음)
+  licenseUrl    String?
+  author        String?
+  restrictions  String? // 커먼즈 Restrictions (예: trademarked)
+  checkedAt     DateTime // 출처 확인일
 }
 
 // 구단 페이지용 위키데이터 정보 (빅4부터, Phase 1c). 값마다 출처 QID 를 남긴다.
@@ -276,7 +297,7 @@ model Photo {
 
 model SourceLog {
   id         Int      @id @default(autoincrement())
-  source     String // fpl | wikidata | commons | api-football | football-data
+  source     String // fpl | wikidata | commons | api-football | football-data | reep | premierleague(구단 배지 이미지)
   endpoint   String
   calledAt   DateTime @default(now())
   status     Int // HTTP 상태 코드 (네트워크 오류는 0)

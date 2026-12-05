@@ -167,3 +167,13 @@
 - 남기는 것: 선수 상세의 가성비 지표 칸(CLAUDE.md 8장 7번)과 추정가치 계산 방법 페이지(/value/method, 추정가치에서 링크). 사용자가 더 지우라고 하면 그때 지운다.
 
 - 상단 메뉴 순서: 구단 → 선수 → 이슈 모음 → 지표 사전 (사용자 결정). "선수 비교"는 사용자가 순서에 넣지 않아 맨 뒤에 임시로 두고 확인 중.
+## 2026-12-05 Phase 4d data (구단 엠블럼 수집)
+
+- 대상: FPL 에 있는 PL 20개 구단(빅4 먼저). 출처 우선순위 ① 위키데이터 P154 → 커먼즈(허용 라이선스·SVG/PNG·엠블럼 모양만) ② 프리미어리그가 FPL 용으로 공개하는 고정 배지 주소 `resources.premierleague.com/premierleague/badges/t{code}.svg` (code = bootstrap-static teams[].code). SVG 가 안전 검사에 걸리면 같은 곳의 PNG(`badges/100/t{code}.png`). HTML 페이지는 받지 않는다.
+- 커먼즈 P154 가 가로로 긴 글자 로고(가로·세로 비 1.4 초과)면 엠블럼으로 쓰지 않는다. 작은 칩 자리에서 알아볼 수 없어서. 2026-12-05 기준 P154 는 리버풀 하나(520×199 글자 로고)뿐이라 20개 모두 ② 에서 받았다.
+- 저장: 이미지는 `public/crests/{약칭}.svg|png` 에 커밋, 화면은 이 파일만 쓴다(방문자 접속이 외부로 나가지 않음). 원본 기록은 `content/crests/crests.json`(출처 이름·원본 주소·라이선스·저작자·제한·etag/sha1·SHA-256·확인일·받은 날), DB `ClubCrest` 는 그 사본. DB 는 커밋되지 않으므로 기록 파일을 원본으로 삼는다.
+- SVG 는 같은 출처(우리 도메인)로 서비스되므로 스크립트·이벤트 속성·외부 참조가 있으면 저장하지 않는다(`svgSafetyProblem`). 고쳐 쓰지 않고 PNG 로 대체한다.
+- **한 구단 내리기**: `npm run crests:takedown -- ARS "사유"` 한 줄. 기록의 `enabled` 를 false 로(사유·날짜 남김) 바꾸고 파일·DB 행을 지운다. 화면은 DB 행이 없으면 색상 칩. 바뀐 기록·파일을 커밋한다. 손으로 할 때는 기록의 `enabled: false` + `npm run crests:apply`. 내린 구단은 주간 갱신이 다시 받지 않는다. 테스트(`scripts/lib/crests-repo.test.ts`)가 내린 구단 파일이 남아 있거나 기록 없는 이미지가 있으면 실패한다.
+- 갱신: `update-weekly` 에 붙임. 커먼즈는 sha1, 프리미어리그는 etag·Last-Modified 조건부 요청(304)으로 바뀌었을 때만 받는다. 받기에 실패하면 기존 파일·기록을 그대로 둔다. GitHub Actions 는 `contents: read` 라 저장소에 쓸 수 없어 CI 에서는 바뀜만 경고하고(`CI=true` → dryRun) 로컬에서 `npm run crests:sync` 후 커밋한다. 시드는 네트워크 없이 기록 → DB 만 적용.
+- 프리미어리그 배지 요청 사이 0.5초 간격, 타임아웃 15초·재시도 3회·User-Agent 는 기존 http 계층과 같다(`fetchBinary`). SourceLog 소스 이름 `premierleague`.
+- 새 npm 의존성 없음.
