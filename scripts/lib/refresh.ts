@@ -3,6 +3,7 @@ import type { FplBootstrap } from "../../lib/sources/fpl";
 import { positionFromElementType } from "../../lib/sources/fpl";
 import type { Position } from "../../lib/db/generated/enums";
 import { SEED_SELECT_OPTIONS, SEED_TARGET_CLUBS } from "../config";
+import { isSquadMember } from "../../lib/league/squad";
 import type { Ctx } from "./context";
 import { selectSeedTargets } from "./select";
 import {
@@ -27,15 +28,15 @@ export async function refreshSeededFromBootstrap(ctx: Ctx, boot: FplBootstrap, c
     }
     const currentClubId = clubIdByFpl.get(e.team) ?? null;
     const position = positionFromElementType(e.element_type) as Position;
-    if (currentClubId !== p.currentClubId || position !== p.position) {
-      await ctx.db.player.update({ where: { id: p.id }, data: { currentClubId, position } });
-      ctx.log.info("refresh", `${p.slug}: 소속·포지션 갱신`);
+    if (currentClubId !== p.currentClubId || position !== p.position || e.status !== p.fplStatus) {
+      await ctx.db.player.update({ where: { id: p.id }, data: { currentClubId, position, fplStatus: e.status } });
+      ctx.log.info("refresh", `${p.slug}: 소속·포지션·FPL 상태 갱신`);
     }
-    if (e.status === "u") ctx.log.warn("refresh", `${p.slug}: FPL 상태 u (이적·임대로 팀을 떠남)`);
+    if (!isSquadMember(e.status)) ctx.log.warn("refresh", `${p.slug}: FPL 상태 ${e.status} (팀을 떠남·자격 없음) → 구단 스쿼드에서 빠짐, DB 에는 유지`);
   }
 }
 
-/** 출전시간 상위 N명에 새로 들어온 선수만 시드한다. 빠진 선수는 지우지 않는다. */
+/** 시드 기준(빅4 1군 스쿼드 전원)에 새로 들어온 선수만 시드한다 (새 영입 등). 빠진 선수는 지우지 않는다. */
 export async function seedNewTargets(ctx: Ctx, boot: FplBootstrap, clubIdByFpl: Map<number, number>) {
   const { targets } = selectSeedTargets(boot, SEED_SELECT_OPTIONS);
   const known = new Set((await ctx.db.player.findMany({ select: { fplId: true } })).map((p) => p.fplId));
