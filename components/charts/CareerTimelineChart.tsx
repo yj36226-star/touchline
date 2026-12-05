@@ -85,16 +85,16 @@ export function CareerTimelineChart({
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={label}>
-      <g stroke="#ECEEE8" strokeWidth="1">
+      <g stroke="#22304D" strokeWidth="1">
         <line x1={PAD_L} y1={BASE} x2={W - PAD_R} y2={BASE} />
         {hasLine ? [0.5, 1].map((f) => <line key={f} x1={PAD_L} y1={BASE - f * (BASE - TOP)} x2={W - PAD_R} y2={BASE - f * (BASE - TOP)} />) : null}
       </g>
       {untilYear !== null ? (
         <g aria-hidden="true">
-          <line x1={g.x(untilYear)} y1={BASE - 6} x2={g.x(untilYear)} y2={BASE + 6} stroke="#4A5565" strokeWidth="2" />
+          <line x1={g.x(untilYear)} y1={BASE - 6} x2={g.x(untilYear)} y2={BASE + 6} stroke="#A7B2C5" strokeWidth="2" />
         </g>
       ) : null}
-      <g fontSize="13" fill="#4A5565" fontFamily="var(--font-num)" aria-hidden="true">
+      <g fontSize="13" fill="#A7B2C5" fontFamily="var(--font-num)" aria-hidden="true">
         {yearTicks(g.minYear, g.maxYear).map((y) => (
           <text key={y} x={g.x(y)} y={BASE + 22} textAnchor="middle">
             {y}
@@ -109,13 +109,13 @@ export function CareerTimelineChart({
           : null}
       </g>
       {hasLine ? (
-        <polyline points={pts.map((p) => `${g.x(p.year)},${yOf(p.valueEok)}`).join(" ")} fill="none" stroke="#1D4ED8" strokeWidth="3" strokeLinejoin="round" />
+        <polyline points={pts.map((p) => `${g.x(p.year)},${yOf(p.valueEok)}`).join(" ")} fill="none" stroke="#7AA7FF" strokeWidth="3" strokeLinejoin="round" />
       ) : null}
       <g aria-hidden="true">
         {markers.map((m) => (
           <g key={m.n}>
-            <circle cx={m.cx} cy={m.cy} r={MARKER_R} fill={m.kind === "loan" ? "#FFFFFF" : "#C2410C"} stroke="#C2410C" strokeWidth="2" />
-            <text x={m.cx} y={m.cy + 4} textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-num)" fill={m.kind === "loan" ? "#C2410C" : "#FFFFFF"}>
+            <circle cx={m.cx} cy={m.cy} r={MARKER_R} fill={m.kind === "loan" ? "#141D30" : "#FB923C"} stroke="#FB923C" strokeWidth="2" />
+            <text x={m.cx} y={m.cy + 4} textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-num)" fill={m.kind === "loan" ? "#FB923C" : "#0A101D"}>
               {m.n}
             </text>
           </g>

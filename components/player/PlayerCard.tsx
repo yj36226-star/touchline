@@ -10,7 +10,7 @@ export function PlayerCard({ player, showClub = true }: { player: PlayerSummaryV
   return (
     <Link
       href={`/players/${player.slug}`}
-      className="card flex min-h-11 items-center gap-3 !p-3 no-underline transition-colors hover:border-accent"
+      className="flex min-h-11 items-center gap-3 rounded-[10px] bg-tile2 p-3 no-underline transition-colors hover:bg-surface-hover"
     >
       {player.photoUrl ? (
         <Image
@@ -19,10 +19,10 @@ export function PlayerCard({ player, showClub = true }: { player: PlayerSummaryV
           width={48}
           height={56}
           unoptimized
-          className="h-14 w-12 shrink-0 rounded-md bg-[#E8EBE4] object-cover object-top"
+          className="h-14 w-12 shrink-0 rounded-md bg-card object-cover object-top"
         />
       ) : (
-        <span aria-hidden="true" className="flex h-14 w-12 shrink-0 items-center justify-center rounded-md bg-[#E8EBE4] font-num font-bold text-[#5B6472]">
+        <span aria-hidden="true" className="flex h-14 w-12 shrink-0 items-center justify-center rounded-md bg-card font-num font-bold text-avatar-ink">
           {player.initials}
         </span>
       )}

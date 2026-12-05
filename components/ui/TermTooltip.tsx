@@ -14,7 +14,7 @@ export const TERM_NAMES: Record<string, { label: string; ko: string }> = {
   "clean-sheet": { label: "무실점 경기", ko: "실점하지 않은 경기" },
   "per-90": { label: "90분당", ko: "90분 기준 환산" },
   percentile: { label: "백분위", ko: "같은 포지션 비교 순위" },
-  "estimated-value": { label: "추정가치", ko: "터치라인 자체 추정 몸값" },
+  "estimated-value": { label: "추정가치", ko: "Touchline 자체 추정 몸값" },
 };
 
 export function TermTooltip({
@@ -44,11 +44,11 @@ export function TermTooltip({
       <span
         id={tipId}
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 hidden w-60 max-w-[70vw] rounded-lg bg-ink px-3 py-2 text-[13px] font-normal leading-snug text-white shadow-lg group-focus-within:block group-hover:block"
+        className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 hidden w-60 max-w-[70vw] rounded-lg bg-tile2 px-3 py-2 text-[13px] font-normal leading-snug text-ink shadow-lg ring-1 ring-surface-hover group-focus-within:block group-hover:block"
       >
         {heading ? <b className="mr-1">{heading}</b> : null}
         {text}
-        <span className="mt-1 block text-[12px] text-[#B8C0CC]">눌러서 지표 사전 보기</span>
+        <span className="mt-1 block text-[12px] text-head-muted">눌러서 지표 사전 보기</span>
       </span>
     </span>
   );

@@ -8,7 +8,7 @@ export function ClubCard({ club }: { club: ClubCardView }) {
   return (
     <Link
       href={`/clubs/${club.slug}`}
-      className="card flex h-full min-h-11 flex-col gap-1.5 overflow-hidden !p-0 text-ink no-underline transition-colors hover:border-accent"
+      className="card flex h-full min-h-11 flex-col gap-1.5 overflow-hidden !p-0 text-ink no-underline transition-colors hover:bg-tile2"
     >
       <span aria-hidden="true" className="block h-1.5 w-full" style={{ background: club.color }} />
       <span className="flex flex-col gap-1.5 px-5 pb-5 pt-3">
@@ -16,7 +16,7 @@ export function ClubCard({ club }: { club: ClubCardView }) {
           <span className="sm:hidden"><ClubMark club={club} size={32} /></span>
           <span className="hidden sm:inline-flex"><ClubMark club={club} size={40} /></span>
           <span className="flex flex-col">
-            <span className="text-[20px] font-black leading-tight">{club.nameKo}</span>
+            <span className="text-[20px] font-bold leading-tight">{club.nameKo}</span>
             <span className="font-num text-[13px] font-bold text-ink-muted">{club.shortName}</span>
           </span>
         </span>

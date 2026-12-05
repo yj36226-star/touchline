@@ -21,8 +21,8 @@ export function SectionCard({
   const headingId = id ? `${id}-title` : undefined;
   return (
     <section id={id} aria-labelledby={headingId} className={`card flex flex-col gap-4 ${className}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={headingId} className="text-[22px] font-black">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id={headingId} className="text-[16px] font-bold">
           {title}
         </h2>
         {aside ? <div className="text-[13px] text-ink-muted">{aside}</div> : null}
@@ -40,8 +40,8 @@ export function NoData({ children = "정보 없음", className = "" }: { childre
 /** 분석 결과가 아직 없을 때 (analysis 모듈 연결 전) */
 export function PendingNote({ children, className = "" }: { children?: ReactNode; className?: string }) {
   return (
-    <p className={`flex items-center gap-2 rounded-[10px] bg-[#F3F4F0] px-3.5 py-3 text-sm text-ink-muted ${className}`}>
-      <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-[#8A93A0]" />
+    <p className={`flex items-center gap-2 rounded-[10px] bg-pending px-3.5 py-3 text-sm text-ink-muted ${className}`}>
+      <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-ink-muted" />
       <span>
         <b className="font-bold text-ink">분석 준비 중</b>
         {children ? <> · {children}</> : null}
@@ -59,10 +59,10 @@ export function AnalysisStatus({ value }: { value: Analysis<unknown> }) {
 
 type BadgeTone = "neutral" | "accent" | "warn" | "up";
 const BADGE_TONE: Record<BadgeTone, string> = {
-  neutral: "bg-[#EEF0EA] text-ink",
-  accent: "bg-[#E6ECFB] text-accent",
-  warn: "bg-[#FDECDF] text-[#9A3412]",
-  up: "bg-[#E7F4EA] text-[#166534]",
+  neutral: "bg-tile2 text-ink",
+  accent: "bg-accent-soft text-accent",
+  warn: "bg-warn-soft text-warn-ink",
+  up: "bg-up-soft text-up-ink",
 };
 
 export function Badge({ tone = "neutral", children, className = "" }: { tone?: BadgeTone; children: ReactNode; className?: string }) {
@@ -75,18 +75,18 @@ export function Badge({ tone = "neutral", children, className = "" }: { tone?: B
 
 /** "추정치" 라벨 — 추정가치는 어디서든 이 배지와 함께 나온다 (CLAUDE.md 3장) */
 export function EstimateBadge() {
-  return <span className="rounded bg-[#EEF0EA] px-1.5 py-0.5 text-[11px] font-bold text-ink-muted">추정치</span>;
+  return <span className="inline-block rounded-[3px] bg-warn-soft px-1.5 py-[3px] text-[12px] font-bold leading-none text-warn-ink">추정치</span>;
 }
 
 /** 사용자 승인 전 공식 */
 export function DraftBadge() {
-  return <span className="rounded bg-[#FDECDF] px-1.5 py-0.5 text-[11px] font-bold text-[#9A3412]">시안</span>;
+  return <span className="inline-block rounded-[3px] bg-ink px-1.5 py-[3px] text-[12px] font-bold leading-none text-bg">시안</span>;
 }
 
 /** 표본 부족 배지 (CLAUDE.md 9장) */
 export function SampleBadge({ title }: { title?: string }) {
   return (
-    <span title={title} className="inline-flex items-center rounded-full bg-[#FDECDF] px-2 py-0.5 text-[12px] font-bold text-[#9A3412]">
+    <span title={title} className="inline-flex items-center rounded-[3px] bg-warn-soft px-1.5 py-[3px] text-[12px] font-bold leading-none text-warn-ink">
       표본 부족
     </span>
   );
@@ -107,18 +107,28 @@ export function ClubMark({
   chipSize,
 }: {
   club: Pick<ClubChipData, "shortName" | "color">;
-  size: 16 | 20 | 24 | 32 | 40 | 48 | 64;
+  size: 16 | 20 | 24 | 28 | 32 | 40 | 48 | 64;
   chipSize?: 12 | 16;
 }) {
   const src = crestPath(club.shortName);
   if (src) {
-    // eslint-disable-next-line @next/next/no-img-element -- 저장소 안 작은 SVG, 최적화 서버 불필요
-    return <img src={src} alt="" width={size} height={size} className="shrink-0 object-contain" style={{ width: size, height: size }} />;
+    // 어두운 바탕에서 남색·검정 엠블럼(토트넘·뉴캐슬·풀럼 등)이 묻히지 않게 모든 엠블럼을 같은 밝은 받침 위에 둔다.
+    // 받침 크기는 size 그대로라 줄 맞춤이 바뀌지 않는다. 엠블럼 자체 색·모양은 그대로(상표 변형 금지).
+    const pad = Math.max(2, Math.round(size * 0.12));
+    return (
+      <span
+        className="inline-flex shrink-0 items-center justify-center bg-crest-plate"
+        style={{ width: size, height: size, padding: pad, borderRadius: Math.max(3, Math.round(size * 0.22)) }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- 저장소 안 작은 SVG, 최적화 서버 불필요 */}
+        <img src={src} alt="" width={size - pad * 2} height={size - pad * 2} className="h-full w-full object-contain" />
+      </span>
+    );
   }
   const chip = chipSize ?? (size >= 24 ? 16 : 12);
   return (
     <span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center" style={{ width: Math.max(size, chip), height: Math.max(size, chip) }}>
-      <span className="inline-block rounded-[3px] border border-black/10" style={{ background: club.color, width: chip, height: chip }} />
+      <span className="inline-block rounded-[3px] border border-white/25" style={{ background: club.color, width: chip, height: chip }} />
     </span>
   );
 }

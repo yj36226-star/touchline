@@ -25,13 +25,16 @@ import {
   ageOn,
   formatDate,
   formatDecimal,
+  formatInt,
   formatMoneyKrw,
   formatShortDate,
   initialsOf,
   toDecimalYear,
 } from "./format";
 import type {
+  CareerBarView,
   CareerEventView,
+  SeasonStatsView,
   IssueView,
   PlayerDetailView,
   PlayerSummaryView,
@@ -111,11 +114,13 @@ export function buildPlayerDetail(rec: PlayerDetailRecord, analysis: PlayerAnaly
       press: latestPress(rec.valuations),
     },
     sample: buildSample(rec, a),
+    seasonStats: buildSeasonStats(rec),
     keyMetrics: buildKeyMetricViews(player.position, a),
     extraInsights: a ? a.insights.extra.map(toInsightView) : [],
     recentForm: a ? ready(toInsightView(a.form.insight)) : empty(NO_ANALYSIS_REASON),
     career: {
       events: buildCareerEvents(rec.stints, rec.transfers),
+      bars: buildCareerBars(rec.stints),
       valueLine: buildValueLine(rec.valuations),
       untilYear: asOf ? toDecimalYear(asOf) : null,
       sourceNote: "소속 이력: 위키데이터(커뮤니티 편집, 오류 가능) · 이적: 구단 공식 발표 등 출처 링크",
@@ -177,6 +182,73 @@ function latestPress(valuations: ValuationRecord[]): PressValuationView | null {
     asOfText: formatDate(v.asOf),
     source: { url: v.sourceUrl, name: v.sourceName ?? "출처" },
   };
+}
+
+/** 이번 시즌 누적 기록 → 첫 화면 시즌 타일. 포지션마다 보여 줄 줄만 고른다 (값은 FPL 기록 그대로) */
+export function buildSeasonStats(rec: PlayerDetailRecord): SeasonStatsView | null {
+  const s = rec.season;
+  if (!s) return null;
+  const pos = rec.player.position;
+  const rows: SeasonStatsView["rows"] = [
+    { label: "출전", value: `${formatInt(s.minutes)}분` },
+    { label: "선발", value: `${formatInt(s.starts)}경기` },
+  ];
+  if (pos === "GK") {
+    rows.push(
+      { label: "무실점", termKey: "clean-sheet", value: `${formatInt(s.cleanSheets)}경기` },
+      { label: "선방", value: formatInt(s.saves) },
+      { label: "실점", value: formatInt(s.goalsConceded) },
+    );
+  } else {
+    rows.push(
+      { label: "득점 · 도움", value: `${s.goals} · ${s.assists}` },
+      { label: "xG", termKey: "xg", value: formatDecimal(s.xg, 2) ?? "-" },
+      { label: "xA", termKey: "xa", value: formatDecimal(s.xa, 2) ?? "-" },
+    );
+    if (pos === "DEF") rows.push({ label: "무실점", termKey: "clean-sheet", value: `${formatInt(s.cleanSheets)}경기` });
+    else rows.push({ label: "xGI", value: formatDecimal(s.xgi, 2) ?? "-" });
+  }
+  rows.push({ label: "경고 · 퇴장", value: `${s.yellowCards} · ${s.redCards}` });
+  return { season: s.season, appearancesText: `${formatInt(rec.appearances)}경기 출전`, rows };
+}
+
+/** 소속 이력 → 구단별 가로 막대. 바로 이어지는 같은 구단 완전 소속은 하나로 합친다 (buildCareerEvents 와 같은 규칙) */
+export function buildCareerBars(stints: StintRecord[]): CareerBarView[] {
+  const sorted = stints
+    .filter((s): s is StintRecord & { startDate: Date } => s.startDate !== null)
+    .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+  const bars: (CareerBarView & { endDate: Date | null; endPrecision: number | null; startLabel: string })[] = [];
+  for (const s of sorted) {
+    const last = bars[bars.length - 1];
+    const kind = s.type === "LOAN" ? "loan" : "permanent";
+    if (
+      last &&
+      last.kind === "permanent" &&
+      kind === "permanent" &&
+      last.club === s.club.nameKo &&
+      last.endDate !== null &&
+      last.endDate.getTime() === s.startDate.getTime()
+    ) {
+      last.endDate = s.endDate;
+      last.endPrecision = s.endPrecision;
+      last.end = s.endDate ? toDecimalYear(s.endDate, s.endPrecision) : null;
+      continue;
+    }
+    bars.push({
+      club: s.club.nameKo,
+      kind,
+      start: toDecimalYear(s.startDate, s.startPrecision),
+      end: s.endDate ? toDecimalYear(s.endDate, s.endPrecision) : null,
+      periodText: "",
+      endDate: s.endDate,
+      endPrecision: s.endPrecision,
+      startLabel: formatDate(s.startDate, s.startPrecision),
+    });
+  }
+  return bars.map(({ endDate, endPrecision, startLabel, ...b }) => ({
+    ...b,
+    periodText: `${startLabel} ~ ${endDate ? formatDate(endDate, endPrecision) : "현재"}`,
+  }));
 }
 
 /**

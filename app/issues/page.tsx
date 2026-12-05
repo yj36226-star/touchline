@@ -24,11 +24,11 @@ function FilterGroup({ label, options, withCount = true }: { label: string; opti
               href={o.href}
               aria-current={o.current ? "page" : undefined}
               className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-bold no-underline ${
-                o.current ? "border-accent bg-accent text-white" : "border-line bg-card text-ink hover:border-accent hover:text-accent"
+                o.current ? "border-accent bg-accent text-on-accent" : "border-line bg-card text-ink hover:border-accent hover:text-accent"
               }`}
             >
               {o.label}
-              {withCount && o.count !== undefined ? <span className={`font-num text-[12px] ${o.current ? "text-white/85" : "text-ink-muted"}`}>{o.count}</span> : null}
+              {withCount && o.count !== undefined ? <span className={`font-num text-[12px] ${o.current ? "text-on-accent" : "text-ink-muted"}`}>{o.count}</span> : null}
             </Link>
           </li>
         ))}
@@ -45,7 +45,7 @@ async function IssuesContent({ searchParams }: { searchParams: PageProps<"/issue
     return (
       <SectionCard id="issues" title="등록된 이슈가 아직 없습니다">
         <p className="m-0 max-w-[720px] text-[15px] leading-relaxed">
-          터치라인은 구단·리그 공식 발표나 확인된 사실만 이슈로 올립니다. 보도나 소문만 있는 일은 싣지 않습니다. 확인된 일이 생기면 날짜·진행 상태·원문 출처와 함께 이곳에 정리합니다.
+          Touchline은 구단·리그 공식 발표나 확인된 사실만 이슈로 올립니다. 보도나 소문만 있는 일은 싣지 않습니다. 확인된 일이 생기면 날짜·진행 상태·원문 출처와 함께 이곳에 정리합니다.
         </p>
         <p className="m-0 text-[14px]">
           그동안 <Link href="/players" className="text-accent underline underline-offset-2">선수 목록</Link>이나{" "}
@@ -98,8 +98,8 @@ async function IssuesContent({ searchParams }: { searchParams: PageProps<"/issue
 export default function IssuesPage(props: PageProps<"/issues">) {
   return (
     <>
-      <div>
-        <h1 className="text-[32px] font-black">이슈 모음</h1>
+      <div className="card">
+        <h1 className="text-[32px] font-bold tracking-[-0.03em]">이슈 모음</h1>
         <p className="mt-1 text-[15px] text-ink-muted">루머는 다루지 않습니다. 구단·리그 공식 발표와 확인된 사실만 요약하고 원문 링크를 붙입니다.</p>
       </div>
       <Suspense fallback={<p className="text-ink-muted">이슈를 불러오는 중…</p>}>

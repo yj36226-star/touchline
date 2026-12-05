@@ -17,8 +17,8 @@ export const NAV_ITEMS = [
 
 export function NavList({ pathname }: { pathname: string | null }) {
   return (
-    // 모바일: 한 줄 가로 스크롤(줄바꿈 없음, 사용자 결정 Q5). 640px 이상은 줄바꿈 허용
-    <ul className="m-0 flex w-max list-none flex-nowrap gap-x-1 p-0 pr-4 text-[15px] font-medium sm:w-auto sm:flex-wrap sm:pr-0">
+    // 좁은 화면: 한 줄 가로 스크롤(줄바꿈 없음, 사용자 결정 Q5). 넓은 화면은 로고 옆 한 줄
+    <ul className="m-0 flex w-max list-none flex-nowrap gap-x-0.5 p-0 pr-2 text-[15px] font-medium lg:w-auto lg:pr-0">
       {NAV_ITEMS.map((item) => {
         const active = pathname !== null && (pathname === item.href || pathname.startsWith(`${item.href}/`));
         return (
@@ -26,7 +26,7 @@ export function NavList({ pathname }: { pathname: string | null }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2.5 no-underline hover:text-white ${active ? "text-white underline decoration-2 underline-offset-8" : "text-[#B8C0CC]"}`}
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 no-underline hover:text-ink ${active ? "bg-tile2 text-ink" : "text-ink-muted"}`}
             >
               {item.label}
             </Link>

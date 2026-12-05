@@ -134,16 +134,32 @@ test("홈의 오늘 경기에는 네이버 중계 링크가 있다", async ({ pa
   await expect(page.getByRole("link", { name: /네이버 스포츠/ })).toHaveAttribute("href", /naver\.com/);
 });
 
-test("홈 순서: 검색 → 구단별 선수 둘러보기 → 이번 주 주목할 선수 → 오늘 경기", async ({ page }) => {
+test("홈 구성(시안 B): 검색 → 오늘 경기 → 구단별 선수 둘러보기 → 이번 주 주목할 선수 → 출전시간", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("section#featured").getByText("선정 기준").first()).toBeVisible();
   await expect(page.locator("section#featured").getByText("분석 준비 중")).toHaveCount(0);
   const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((el) => el.id));
-  expect(ids.filter((id) => ["browse", "featured", "today"].includes(id))).toEqual(["browse", "featured", "today"]);
-  // 검색창은 첫 카드보다 위에 있다
+  expect(ids.filter((id) => ["today", "browse", "featured", "sample"].includes(id))).toEqual(["today", "browse", "featured", "sample"]);
+  // 검색창은 구단 둘러보기보다 위에 있다
   const searchY = (await page.locator("main").getByRole("searchbox").first().boundingBox())!.y;
   const browseY = (await page.locator("section#browse").boundingBox())!.y;
   expect(searchY).toBeLessThan(browseY);
+  // 구단 둘러보기는 빅6 순위표, 구단 이름이 구단 페이지로 간다
+  await expect(page.locator('section#browse a[href^="/clubs/"]')).toHaveCount(6);
+});
+
+test("근거 모두 펼치기 버튼 하나로 선수 화면의 근거를 한꺼번에 열고 닫는다", async ({ page }) => {
+  const [first] = await playerHrefs(page);
+  await page.goto(first);
+  const button = page.getByRole("button", { name: "근거 모두 펼치기" });
+  await expect(button).toBeVisible();
+  const details = page.locator("main details[data-evidence]");
+  const total = await details.count();
+  expect(total).toBeGreaterThan(3);
+  await button.click();
+  await expect(page.locator("main details[data-evidence][open]")).toHaveCount(total);
+  await page.getByRole("button", { name: "근거 모두 접기" }).click();
+  await expect(page.locator("main details[data-evidence][open]")).toHaveCount(0);
 });
 
 test("가성비 순위는 삭제됐다: 메뉴·홈·사이트 안 링크가 없고 /value 는 찾을 수 없음", async ({ page }) => {

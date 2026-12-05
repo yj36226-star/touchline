@@ -36,9 +36,9 @@ export function RadarChart({
   const summary = axes.map((a) => `${a.label} ${pctText(a.player)}`).join(", ");
   const hasCohort = axes.some((a) => a.cohort !== null);
   return (
-    <figure className="m-0 flex flex-1 basis-[280px] flex-col gap-2">
-      <svg viewBox="-50 -10 340 260" className="h-auto w-full max-w-[380px]" role="img" aria-label={ariaLabel ?? `${title}: ${playerLabel} 백분위 — ${summary}. 비교: ${cohortLabel}`}>
-        <g fill="none" stroke="#E2E5DE" aria-hidden="true">
+    <figure className="m-0 flex flex-col gap-2">
+      <svg viewBox="-85 -10 410 260" className="mx-auto h-auto w-full max-w-[440px]" role="img" aria-label={ariaLabel ?? `${title}: ${playerLabel} 백분위 — ${summary}. 비교: ${cohortLabel}`}>
+        <g fill="none" stroke="#2A3858" aria-hidden="true">
           {[100, 66, 33].map((lv) => (
             <polygon key={lv} points={pts(axes, () => lv)} />
           ))}
@@ -47,15 +47,21 @@ export function RadarChart({
             return <line key={a.key} x1={CX} y1={CY} x2={x} y2={y} />;
           })}
         </g>
-        {hasCohort ? <polygon points={pts(axes, (a) => a.cohort)} fill="none" stroke="#C2410C" strokeWidth="2" strokeDasharray="5 4" /> : null}
-        <polygon points={pts(axes, (a) => a.player)} fill="#1D4ED8" fillOpacity="0.18" stroke="#1D4ED8" strokeWidth="2.5" />
-        <g fontSize="12" fontWeight="700" fill="#2A3444" aria-hidden="true">
+        {hasCohort ? <polygon points={pts(axes, (a) => a.cohort)} fill="none" stroke="#A7B2C5" strokeWidth="2" strokeDasharray="5 4" /> : null}
+        <polygon points={pts(axes, (a) => a.player)} fill="#7AA7FF" fillOpacity="0.22" stroke="#7AA7FF" strokeWidth="3" />
+        <g fontSize="13" fontWeight="700" fill="#EEF2F8" aria-hidden="true">
           {axes.map((a, i) => {
             const [x, y] = radarPoint(i, n, 118);
             const anchor = Math.abs(x - CX) < 4 ? "middle" : x > CX ? "start" : "end";
             return (
               <text key={a.key} x={x} y={y + 4} textAnchor={anchor}>
                 {a.label}
+                {a.player !== null ? (
+                  <tspan fill="#7AA7FF" fontFamily="var(--font-num)">
+                    {" "}
+                    {Math.round(a.player)}
+                  </tspan>
+                ) : null}
               </text>
             );
           })}

@@ -75,7 +75,7 @@ function Picker({ picker }: { picker: ComparePickerView }) {
           <PlayerSelect id="compare-b" name="b" label="두 번째 선수" groups={picker.bGroups} value={picker.b} note={picker.bFilterNote} />
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <button type="submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-accent px-5 text-[15px] font-bold text-white hover:bg-accent-hover">
+          <button type="submit" className="inline-flex h-11 items-center justify-center rounded-[10px] bg-accent px-5 text-[15px] font-bold text-on-accent hover:bg-accent-hover">
             비교하기
           </button>
           {canSwap ? (
@@ -121,7 +121,7 @@ function SideCard({ side }: { side: CompareSideView }) {
       <div className="flex items-center gap-3">
         <Avatar side={side} />
         <div className="flex min-w-0 flex-col">
-          <Link href={`/players/${side.slug}`} className="inline-flex min-h-11 items-center gap-2 text-[18px] font-black text-ink hover:text-accent hover:underline">
+          <Link href={`/players/${side.slug}`} className="inline-flex min-h-11 items-center gap-2 text-[18px] font-bold text-ink hover:text-accent hover:underline">
             <SlotMark slot={side.slot} />
             <span className="truncate">{side.name}</span>
           </Link>
@@ -146,7 +146,7 @@ function SideCard({ side }: { side: CompareSideView }) {
 function Notice({ view }: { view: CompareNoticeView }) {
   return (
     <section aria-labelledby="compare-notice-title" className="card flex flex-col gap-4" role="status">
-      <h2 id="compare-notice-title" className="text-[22px] font-black">
+      <h2 id="compare-notice-title" className="text-[16px] font-bold">
         {view.title}
       </h2>
       <p className="m-0 max-w-[720px] text-[15px] leading-relaxed">{view.message}</p>
@@ -196,7 +196,7 @@ function MetricCell({ row, slot, side }: { row: CompareMetricRow; slot: CompareS
       </span>
       <span className="flex flex-wrap items-baseline gap-x-2">
         <span className="font-num text-[24px] font-bold leading-none">{c.valueText === "정보 없음" ? <NoData className="text-[15px]" /> : c.valueText}</span>
-        {better ? <span className="text-[12px] font-bold text-[#166534]">▲ 우세</span> : null}
+        {better ? <span className="text-[12px] font-bold text-up-ink">▲ 우세</span> : null}
       </span>
       {c.percentile !== null ? <PercentileBar value={c.percentile} slot={slot} label={`${side.name} ${row.label} 백분위`} /> : null}
       <span className="text-[12px] text-ink-muted">{c.percentileText}</span>
@@ -264,7 +264,7 @@ function RadarSection({ view }: { view: CompareReadyView }) {
 function Ready({ view }: { view: CompareReadyView }) {
   return (
     <>
-      <section aria-label="비교하는 두 선수" className="flex flex-wrap gap-3">
+      <section aria-label="비교하는 두 선수" className="flex flex-wrap gap-2">
         <SideCard side={view.a} />
         <SideCard side={view.b} />
       </section>
@@ -273,8 +273,8 @@ function Ready({ view }: { view: CompareReadyView }) {
           <b>표본 주의</b> · {view.caution}
         </p>
       ) : null}
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div className="lg:w-[420px] lg:shrink-0">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-stretch">
+        <div className="flex lg:w-[420px] lg:shrink-0 [&>*]:flex-1">
           <RadarSection view={view} />
         </div>
         <div className="min-w-0 flex-1">
@@ -311,7 +311,7 @@ async function CompareContent({ searchParams }: { searchParams: PageProps<"/comp
         <Notice view={r} />
       ) : (
         <section aria-labelledby="compare-empty-title" className="card flex flex-col gap-2">
-          <h2 id="compare-empty-title" className="text-[22px] font-black">
+          <h2 id="compare-empty-title" className="text-[16px] font-bold">
             두 선수를 골라 주세요
           </h2>
           <p className="m-0 text-[15px] leading-relaxed">
@@ -326,8 +326,8 @@ async function CompareContent({ searchParams }: { searchParams: PageProps<"/comp
 export default function ComparePage(props: PageProps<"/compare">) {
   return (
     <>
-      <div>
-        <h1 className="text-[32px] font-black">선수 비교</h1>
+      <div className="card">
+        <h1 className="text-[32px] font-bold tracking-[-0.03em]">선수 비교</h1>
         <p className="mt-1 text-[15px] text-ink-muted">같은 포지션 선수 두 명을 같은 기준(최소 출전시간, 90분당 환산)으로 나란히 봅니다.</p>
       </div>
       <Suspense fallback={<p className="text-ink-muted">비교 화면을 불러오는 중…</p>}>

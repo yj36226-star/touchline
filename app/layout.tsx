@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_KR, Space_Grotesk } from "next/font/google";
+import { Big_Shoulders, Noto_Sans_KR, Space_Grotesk } from "next/font/google";
 import { SiteFooter, SiteHeader } from "@/components/layout/SiteChrome";
 import "./globals.css";
 
@@ -10,6 +10,16 @@ const notoSansKr = Noto_Sans_KR({
   preload: false,
 });
 
+// 로고 글자 전용 (머리 로고·홈 제호 "TOUCHLINE"). 경기장 전광판·안내판 느낌의 좁고 굵은 글꼴.
+// Google Fonts 의 "Big Shoulders Display" 는 지금 "Big Shoulders" 한 가족(표시용 크기 축 포함)으로 합쳐져 있다.
+// 라틴 글자 한 벌·굵기 900 하나만 받는다 (2026-12-05 사용자 요청).
+const logoFont = Big_Shoulders({
+  variable: "--font-logo-face",
+  subsets: ["latin"],
+  weight: ["900"],
+  display: "swap",
+});
+
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
@@ -17,32 +27,32 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "터치라인 — 프리미어리그 선수 스카우팅 리포트",
-    template: "%s · 터치라인",
+    default: "Touchline — 프리미어리그 선수 스카우팅 리포트",
+    template: "%s · Touchline",
   },
   description: "프리미어리그 선수 한 명을 깊게 이해하는 한국어 분석 사이트. 광고 없음.",
-  applicationName: "터치라인",
-  appleWebApp: { capable: true, title: "터치라인", statusBarStyle: "default" },
+  applicationName: "Touchline",
+  appleWebApp: { capable: true, title: "Touchline", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0E1726",
+  themeColor: "#0A101D",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={`${notoSansKr.variable} ${spaceGrotesk.variable} h-full antialiased`}>
+    <html lang="ko" className={`${notoSansKr.variable} ${spaceGrotesk.variable} ${logoFont.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-ink"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink focus:text-bg focus:px-4 focus:py-3 "
         >
           본문으로 건너뛰기
         </a>
         <SiteHeader />
-        <main id="main" className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
+        <main id="main" className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col gap-2 px-2 pb-2 lg:pt-1">
           {children}
         </main>
         <SiteFooter />

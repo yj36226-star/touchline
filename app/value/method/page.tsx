@@ -8,7 +8,7 @@ import { DraftBadge, EstimateBadge, NoData } from "@/components/ui/primitives";
 
 export const metadata: Metadata = {
   title: "추정가치 계산 방법",
-  description: "터치라인 추정가치(추정치)의 입력, 공식, 계수, 한계를 공개합니다.",
+  description: "Touchline 추정가치(추정치)의 입력, 공식, 계수, 한계를 공개합니다.",
 };
 
 export default async function ValuationMethodPage() {
@@ -17,13 +17,13 @@ export default async function ValuationMethodPage() {
   const body = blocks ? blocks.filter((b, i) => !(i === 0 && b.type === "heading" && b.level === 1)) : null;
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <h1 className="flex flex-wrap items-center gap-2 text-[32px] font-black">
+      <div className="card flex flex-col gap-2">
+        <h1 className="flex flex-wrap items-center gap-2 text-[32px] font-bold tracking-[-0.03em]">
           추정가치 계산 방법 <EstimateBadge />
           {VALUATION_STATUS === "draft" ? <DraftBadge /> : null}
         </h1>
         <p className="m-0 text-[15px] text-ink-muted">
-          터치라인 추정가치는 실제 이적료나 시장 시세가 아닙니다. 아래 공식에 공개 데이터를 넣어 계산한 범위입니다.
+          Touchline 추정가치는 실제 이적료나 시장 시세가 아닙니다. 아래 공식에 공개 데이터를 넣어 계산한 범위입니다.
         </p>
       </div>
       <article className="card">
