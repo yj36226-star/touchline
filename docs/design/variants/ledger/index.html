@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>터치라인 · 홈 (시안 B 원장형)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html" aria-current="page"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="4" width="24" height="18" fill="none" stroke="currentColor" stroke-width="2"/><rect x="1" y="4" width="5" height="18" fill="#7AA7FF"/></svg>터치라인</a>
+  <nav aria-label="주 메뉴"><a href="#clubs">구단</a><a href="player.html">선수</a><a href="#">이슈 모음</a><a href="#">지표 사전</a><a href="#">선수 비교</a></nav>
+</header>
+
+<main class="board">
+  <section class="t s8 hero">
+    <h1>터치라인</h1>
+    <p class="lede">프리미어리그 선수 한 명을 깊게 읽는 스카우팅 리포트. 숫자마다 출처와 근거를 붙입니다.</p>
+    <form class="hsearch" role="search" action="player.html">
+      <label class="sr" for="q">선수 이름 검색</label>
+      <input id="q" type="search" placeholder="선수 이름 (한글·영문)">
+      <button type="submit">검색</button>
+    </form>
+    <p class="meta" style="margin-top:16px">2026/27 시즌 13라운드까지 · FPL 공개 데이터 2026.12.05 기준 · 광고 없음</p>
+  </section>
+
+  <section class="t s4" aria-labelledby="h-today">
+    <h2 id="h-today">오늘 경기 <span class="sub">2026.12.05 한국 시간</span></h2>
+    <div class="match">
+      <div><img src="../assets/crests/CHE.svg" alt=""><strong>첼시</strong></div>
+      <div><span class="kick">21:30</span><p class="meta">예정</p></div>
+      <div><img src="../assets/crests/LIV.svg" alt=""><strong>리버풀</strong></div>
+    </div>
+    <a class="ext" href="https://sports.news.naver.com/">네이버 스포츠에서 중계 보기</a>
+    <p class="meta" style="margin-top:12px">점수는 늦게 반영될 수 있습니다. 선수별 기록은 경기 종료 2~4시간 뒤 갱신.</p>
+  </section>
+
+  <section class="t s7" id="clubs" aria-labelledby="h-clubs">
+    <h2 id="h-clubs">구단별 선수 둘러보기 <span class="sub">13경기 기준 · 순위는 우리 계산</span></h2>
+    <div class="scroll">
+      <table class="led">
+        <thead><tr><th scope="col" class="r">순위</th><th scope="col">구단</th><th scope="col" class="r">승</th><th scope="col" class="r">무</th><th scope="col" class="r">패</th><th scope="col" class="r">득실</th><th scope="col" class="r">승점</th></tr></thead>
+        <tbody>
+          <tr><td class="r">1</td><td><a class="crest-cell" href="#"><img src="../assets/crests/ARS.svg" alt="">아스널</a></td><td class="r">9</td><td class="r">3</td><td class="r">1</td><td class="r up">+10</td><td class="r pts">30</td></tr>
+          <tr><td class="r">2</td><td><a class="crest-cell" href="#"><img src="../assets/crests/MCI.svg" alt="">맨체스터 시티</a></td><td class="r">8</td><td class="r">2</td><td class="r">3</td><td class="r up">+10</td><td class="r pts">26</td></tr>
+          <tr><td class="r">3</td><td><a class="crest-cell" href="#"><img src="../assets/crests/LIV.svg" alt="">리버풀</a></td><td class="r">7</td><td class="r">4</td><td class="r">2</td><td class="r up">+9</td><td class="r pts">25</td></tr>
+          <tr><td class="r">8</td><td><a class="crest-cell" href="#"><img src="../assets/crests/TOT.svg" alt="">토트넘 홋스퍼</a></td><td class="r">5</td><td class="r">4</td><td class="r">4</td><td class="r up">+3</td><td class="r pts">19</td></tr>
+          <tr><td class="r">9</td><td><a class="crest-cell" href="#"><img src="../assets/crests/CHE.svg" alt="">첼시</a></td><td class="r">6</td><td class="r">1</td><td class="r">6</td><td class="r">0</td><td class="r pts">19</td></tr>
+          <tr><td class="r">19</td><td><a class="crest-cell" href="#"><img src="../assets/crests/MUN.svg" alt="">맨체스터 유나이티드</a></td><td class="r">1</td><td class="r">5</td><td class="r">7</td><td class="r down">−14</td><td class="r pts">8</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="t s5" aria-labelledby="h-week">
+    <h2 id="h-week">이번 주 주목할 선수 <span class="sub">최근 5경기 vs 시즌, 90분당</span></h2>
+    <div class="feat">
+      <img src="../assets/photos/florian-wirtz.jpg" alt="" width="500" height="763">
+      <div><h3><a href="#">플로리안 비르츠</a></h3><p class="who">리버풀 · 미드필더 · 득점</p></div>
+      <div class="pair" role="img" aria-label="최근 0.62, 시즌 0.25"><div><b style="width:100%"></b><span>0.62</span></div><div><b class="s" style="width:40%"></b><span>0.25</span></div></div>
+    </div>
+    <div class="feat">
+      <img src="../assets/photos/ronald-araujo.jpg" alt="" width="500" height="754">
+      <div><h3><a href="#">로날드 아라우호</a></h3><p class="who">리버풀 · 센터백 · xGI</p></div>
+      <div class="pair" role="img" aria-label="최근 0.35, 시즌 0.16"><div><b style="width:56%"></b><span>0.35</span></div><div><b class="s" style="width:26%"></b><span>0.16</span></div></div>
+    </div>
+    <div class="feat">
+      <img src="../assets/photos/kai-havertz.jpg" alt="" width="500" height="750">
+      <div><h3><a href="#">카이 하베르츠</a></h3><p class="who">아스널 · 공격형 미드필더 · 도움</p></div>
+      <div class="pair" role="img" aria-label="최근 0.27, 시즌 0.10"><div><b style="width:44%"></b><span>0.27</span></div><div><b class="s" style="width:16%"></b><span>0.10</span></div></div>
+    </div>
+    <div class="feat">
+      <img src="../assets/photos/youri-tielemans.jpg" alt="" width="500" height="666">
+      <div><h3><a href="#">유리 틸레만스</a></h3><p class="who">맨체스터 유나이티드 · 미드필더 · 득점</p></div>
+      <div class="pair" role="img" aria-label="최근 0.27, 시즌 0.10"><div><b style="width:44%"></b><span>0.27</span></div><div><b class="s" style="width:16%"></b><span>0.10</span></div></div>
+    </div>
+    <p class="meta" style="margin-top:12px"><span class="key" style="background:var(--hue);margin-left:0"></span>최근 5경기 <span class="key" style="background:#4A5A7A"></span>시즌 평균 · 확신도 보통 · 출전이 적은 선수는 뺌</p>
+  </section>
+
+  <section class="t s12 mins" aria-labelledby="h-sq">
+    <h2 id="h-sq">아스널 미드필더 출전시간 <span class="sub">주황 선 = 표본 기준 410분. 그보다 적으면 수치를 조심해서 읽으세요</span></h2>
+    <div class="mrow"><a href="player.html">마르틴 외데가르드</a><div class="mbar"><span style="width:90.6%"></span><i></i></div><span class="r">1,060분</span><span></span></div>
+    <div class="mrow"><a href="#">데클런 라이스</a><div class="mbar"><span style="width:80.4%"></span><i></i></div><span class="r">941분</span><span></span></div>
+    <div class="mrow"><a href="#">노니 마두에케</a><div class="mbar"><span style="width:57.7%"></span><i></i></div><span class="r">675분</span><span></span></div>
+    <div class="mrow"><a href="#">브루누 기마랑이스</a><div class="mbar"><span style="width:51.7%"></span><i></i></div><span class="r">605분</span><span></span></div>
+    <div class="mrow"><a href="#">에베레치 에제</a><div class="mbar"><span style="width:36%"></span><i></i></div><span class="r">421분</span><span></span></div>
+    <div class="mrow"><a href="#">미켈 메리노</a><div class="mbar"><span class="lowb" style="width:28.9%"></span><i></i></div><span class="r">338분</span><span><span class="tag tag-low">표본 부족</span></span></div>
+    <div class="mrow"><a href="#">마르틴 수비멘디</a><div class="mbar"><span class="lowb" style="width:8.5%"></span><i></i></div><span class="r">100분</span><span><span class="tag tag-low">표본 부족</span></span></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>경기·시즌 기록: <a href="https://fantasy.premierleague.com/">FPL 공개 데이터</a> · 생년월일·국적·소속: <a href="https://www.wikidata.org/">위키데이터</a> (CC0) · 사진: Wikimedia Commons — 비르츠·하베르츠·틸레만스 Bryan Berlin (CC BY-SA 4.0), 아라우호 Werner100359 (CC0)</p>
+  <p>추정가치: 터치라인 자체 계산, 항상 '추정치' · 일정 보조: football-data.org · 구단 엠블럼: 프리미어리그 공개 배지 (확인 2026-12-05) · 광고 없음, 실시간 중계 없음</p>
+</footer>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>

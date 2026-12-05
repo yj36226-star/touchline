@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마르틴 외데가르드 · 터치라인 (시안 C 스카우팅 카드형)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html"><i aria-hidden="true"></i>터치라인</a>
+  <nav aria-label="주 메뉴"><a href="index.html#clubs">구단</a><a href="player.html" aria-current="page">선수</a><a href="#">이슈 모음</a><a href="#">지표 사전</a><a href="#">선수 비교</a></nav>
+  <form class="search" role="search" action="#"><label class="sr" for="q">선수 검색</label><input id="q" type="search" placeholder="선수 이름 (한글·영문)"><button>검색</button></form>
+</header>
+
+<div class="wrap layout">
+  <!-- 1·2. 선수 카드 (프로필 + 가치) -->
+  <aside class="card" aria-label="선수 카드">
+    <div class="card-photo">
+      <img src="../assets/photos/martin-odegaard.jpg" alt="마르틴 외데가르드" width="500" height="750">
+      <img class="crest" src="../assets/crests/ARS.svg" alt="아스널">
+      <span class="pos">미드필더</span>
+    </div>
+    <p class="photo-cred">사진: Bryan Berlin / <a href="https://commons.wikimedia.org/wiki/File:Martin_Odegaard_Morocco_v_Norway_7_June_2026-56_(cropped).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+    <div class="card-body">
+      <h1>마르틴 외데가르드</h1>
+      <p class="en">Martin Ødegaard</p>
+      <ul class="chips">
+        <li class="club">아스널</li><li>27세 · 1998.12.17</li><li>노르웨이</li><li class="n">1,060분</li>
+      </ul>
+      <p class="oneline">xA·xGI 부문에서 같은 포지션 최상위권인 미드필더.</p>
+      <p class="meta">확신도 높음</p>
+      <div class="val">
+        <h2>터치라인 추정가치 <span class="tag tag-est">추정치</span> <span class="tag" style="background:#fff;color:var(--ink)">시안</span></h2>
+        <p class="amt">500–920<span>억 원</span></p>
+        <p class="meta">2026.12.05 기준 · v0.1-draft · 계약기간·최근 이적료가 빠져 범위를 넓힘 · <a href="#">계산 방법</a></p>
+        <dl>
+          <dt>최근 이적료</dt><dd>정보 없음</dd>
+          <dt>언론 보도 시장가치</dt><dd>정보 없음</dd>
+        </dl>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sheet">
+    <!-- 3. 핵심 지표: 평가 척도 -->
+    <section class="panel" aria-labelledby="h-scale">
+      <h2 id="h-scale">핵심 지표</h2>
+      <p class="meta">2026/27 시즌 · 90분당 · 같은 포지션 안의 백분위 · 비교군 미드필더 410분 이상 117명 · 410분 미만이면 <span class="tag tag-low">표본 부족</span></p>
+      <div class="scale">
+        <div class="srow">
+          <h3>90분당 <abbr title="기대도움: 패스한 슈팅이 골이 될 확률의 합">xA</abbr><small>이 부문 리그 최상위권</small></h3>
+          <div class="ruler" role="img" aria-label="백분위 95, 비교군 평균 0.13"><span class="zone z-weak"></span><span class="zone z-strong"></span><span class="me s" style="left:95%">95</span></div>
+          <div class="sval"><b>0.29</b><span>상위 5% · 평균 0.13</span></div>
+        </div>
+        <div class="srow">
+          <h3>90분당 <abbr title="기대 공격포인트: xG와 xA의 합">xGI</abbr><small>이 부문 리그 최상위권</small></h3>
+          <div class="ruler" role="img" aria-label="백분위 91, 비교군 평균 0.29"><span class="zone z-weak"></span><span class="zone z-strong"></span><span class="me s" style="left:91%">91</span></div>
+          <div class="sval"><b>0.50</b><span>상위 9% · 평균 0.29</span></div>
+        </div>
+        <div class="srow">
+          <h3>90분당 득점<small>같은 포지션 평균보다 높다</small></h3>
+          <div class="ruler" role="img" aria-label="백분위 71, 비교군 평균 0.16"><span class="zone z-weak"></span><span class="zone z-strong"></span><span class="me s" style="left:71%">71</span></div>
+          <div class="sval"><b>0.25</b><span>상위 29% · 평균 0.16</span></div>
+        </div>
+        <div class="srow">
+          <h3>90분당 수비 기여<small>이 부문은 뚜렷한 약점</small></h3>
+          <div class="ruler" role="img" aria-label="백분위 4, 비교군 평균 8.5"><span class="zone z-weak"></span><span class="zone z-strong"></span><span class="me w" style="left:4%">4</span></div>
+          <div class="sval"><b>4.9</b><span>하위 4% · 평균 8.5</span></div>
+        </div>
+      </div>
+      <div class="legend"><span><i style="background:#DCF2E3"></i>강점 구간 (백분위 65 이상)</span><span><i style="background:#FBE3D5"></i>약점 구간 (35 이하)</span><span>동그라미 안 숫자 = 백분위</span></div>
+    </section>
+
+    <!-- 6. 스카우팅 리포트 -->
+    <section class="panel" aria-labelledby="h-rep">
+      <h2 id="h-rep">스카우팅 리포트</h2>
+      <p class="meta">모든 판단은 아래 근거 수치에서 나왔습니다</p>
+      <div class="verdicts">
+        <div class="vd s">
+          <h3>강점 3</h3>
+          <ul>
+            <li><strong>기회를 만든다</strong>90분당 xA 0.29, 상위 5%.
+              <details class="why"><summary>근거 보기</summary><div class="box">비교군 평균 0.13 · 미드필더 410분 이상 117명 · 출전 1,060분</div></details></li>
+            <li><strong>공격 관여가 넓다</strong>90분당 xGI 0.50, 상위 9%.
+              <details class="why"><summary>근거 보기</summary><div class="box">비교군 평균 0.29 · 출전 1,060분</div></details></li>
+            <li><strong>직접 득점도 한다</strong>90분당 득점 0.25, 상위 29%.
+              <details class="why"><summary>근거 보기</summary><div class="box">비교군 평균 0.16 · 출전 1,060분</div></details></li>
+          </ul>
+        </div>
+        <div class="vd w">
+          <h3>약점 2</h3>
+          <ul>
+            <li><strong>수비 기여가 적다</strong>90분당 4.9, 하위 4%.
+              <details class="why"><summary>근거 보기</summary><div class="box">비교군 평균 8.5 · 출전 1,060분</div></details></li>
+            <li><strong>공을 덜 따낸다</strong>90분당 3.1, 하위 13%.
+              <details class="why"><summary>근거 보기</summary><div class="box">비교군 평균 4.5 · 출전 1,060분</div></details></li>
+          </ul>
+        </div>
+      </div>
+      <p class="total">총평 · 같은 포지션 미드필더와 비교하면 xA·xGI·득점이 강점이고 수비 기여·공 따내기가 약점이다. <span class="meta">확신도 높음</span></p>
+      <details class="why"><summary class="plain">이 판단의 근거</summary>
+        <div class="box">비교군 미드필더 410분 이상 117명(본인 제외) · 2026/27 시즌 13라운드까지 · 강점은 백분위 65 이상, 약점은 35 이하 · 출전 205분 미만이면 평가하지 않음 · 데이터: FPL 공개 데이터</div>
+      </details>
+    </section>
+
+    <!-- 5. 레이더 -->
+    <section class="panel" aria-labelledby="h-radar">
+      <h2 id="h-radar">미드필더 맞춤 지표</h2>
+      <p class="meta">축 값은 같은 포지션 안의 백분위(0~100) · 점선은 비교군 평균</p>
+      <div class="two">
+        <figure class="radar" style="margin:0">
+          <svg viewBox="-175 -140 350 280" role="img" aria-label="백분위: 득점 71, xG 68, 도움 31, xA 95, 수비 기여 4, 공 따내기 13">
+            <g class="rings">
+              <polygon points="0.0,-100.0 86.6,-50.0 86.6,50.0 0.0,100.0 -86.6,50.0 -86.6,-50.0"/>
+              <polygon points="0.0,-50.0 43.3,-25.0 43.3,25.0 0.0,50.0 -43.3,25.0 -43.3,-25.0"/>
+            </g>
+            <polygon class="avg" points="0.0,-54.0 46.8,-27.0 51.1,29.5 0.0,56.0 -48.5,28.0 -50.2,-29.0"/>
+            <polygon class="me" points="0.0,-71.0 58.9,-34.0 26.8,15.5 0.0,95.0 -3.5,2.0 -11.3,-6.5"/>
+            <g class="lab">
+              <text x="0" y="-116" text-anchor="middle">득점 71</text><text x="96" y="-58">xG 68</text><text x="96" y="66">도움 31</text>
+              <text x="0" y="128" text-anchor="middle">xA 95</text><text x="-96" y="66" text-anchor="end">수비 기여 4</text><text x="-96" y="-58" text-anchor="end">공 따내기 13</text>
+            </g>
+          </svg>
+        </figure>
+        <div>
+          <div class="stat-list">
+            <span class="h">지표 (90분당)</span><span class="h r">외데가르드</span><span class="h r">평균</span>
+            <span>득점</span><span class="r">0.25</span><span class="r">0.16</span>
+            <span>xG</span><span class="r">0.22</span><span class="r">0.16</span>
+            <span>도움</span><span class="r">0.08</span><span class="r">0.17</span>
+            <span>xA</span><span class="r up">0.29</span><span class="r">0.13</span>
+            <span>수비 기여</span><span class="r down">4.9</span><span class="r">8.5</span>
+            <span>공 따내기</span><span class="r down">3.1</span><span class="r">4.5</span>
+          </div>
+          <p style="margin:16px 0 0">강점은 xA·득점, 약점은 수비 기여·공 따내기. <a href="#">성장곡선 비교 보기</a></p>
+          <p class="meta" style="margin-top:8px">도움(1)이 xA(3.36)보다 적다. 만든 기회에 비해 동료 마무리가 따라 주지 않았다. 확신도 보통</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 커리어 -->
+    <section class="panel" aria-labelledby="h-car">
+      <h2 id="h-car">커리어 흐름</h2>
+      <p class="meta">소속 이력: 위키데이터(커뮤니티 편집, 오류 가능) · 추정가치 선은 기록이 2개 이상 쌓이면 표시</p>
+      <ol class="journey">
+        <li><time>2014</time><b>스트룀스고세</b><span>입단 ~ 2015</span></li>
+        <li><time>2015.01</time><b>레알 마드리드</b><span>입단 ~ 2021.08</span></li>
+        <li class="loan"><time>2017</time><b>헤이렌베인</b><span>임대 ~ 2018</span></li>
+        <li class="loan"><time>2018</time><b>피테서</b><span>임대 ~ 2019</span></li>
+        <li class="loan"><time>2019</time><b>레알 소시에다드</b><span>임대 ~ 2020</span></li>
+        <li class="loan"><time>2021</time><b>아스널</b><span>임대 ~ 2021</span></li>
+        <li class="now"><time>2021.08.20</time><b>아스널</b><span>입단 · 현재 소속</span></li>
+      </ol>
+    </section>
+
+    <!-- 9. 최근 5경기 -->
+    <section class="panel" aria-labelledby="h-rec">
+      <h2 id="h-rec">최근 5경기</h2>
+      <p class="meta">최근 90분당 xGI 0.38(414분), 시즌 0.50과 비슷하다 · 확신도 보통 · 슈팅 기록은 아직 없음</p>
+      <div class="matches">
+        <div class="mt"><span class="d">12.03 원정</span><span class="o">브렌트퍼드</span><span class="res">무 1–1</span><div class="mins" aria-label="90분 출전"><span style="width:100%"></span></div><span class="ln">90′ · xG 0.16<br>공격포인트 없음</span></div>
+        <div class="mt"><span class="d">11.30 홈</span><span class="o">맨체스터 시티</span><span class="res">무 2–2</span><div class="mins" aria-label="57분 출전"><span style="width:63%"></span></div><span class="ln">57′ · xG 0.00<br>공격포인트 없음</span></div>
+        <div class="mt hl"><span class="d">11.22 원정</span><span class="o">뉴캐슬 유나이티드</span><span class="res">무 2–2</span><div class="mins" aria-label="90분 출전"><span style="width:100%"></span></div><span class="ln">90′ · xG 0.00<br><b style="color:var(--ink)">1도움</b></span></div>
+        <div class="mt hl"><span class="d">11.08 홈</span><span class="o">헐 시티</span><span class="res w">승 1–0</span><div class="mins" aria-label="90분 출전"><span style="width:100%"></span></div><span class="ln">90′ · xG 0.24<br><b style="color:var(--ink)">1골</b></span></div>
+        <div class="mt"><span class="d">11.02 원정</span><span class="o">리버풀</span><span class="res w">승 1–0</span><div class="mins" aria-label="87분 출전"><span style="width:97%"></span></div><span class="ln">87′ · xG 0.00<br>공격포인트 없음</span></div>
+      </div>
+    </section>
+
+    <!-- 7·8 -->
+    <div class="minor">
+      <section class="panel" aria-labelledby="h-vfm">
+        <h2 id="h-vfm">가성비 지표</h2>
+        <p class="empty">정보 없음</p>
+        <p class="meta">100억 원당 공격포인트, 이적료 대비 추정가치 <span class="tag tag-est">추정치</span> 모두 등록된 이적 기록이 있어야 계산합니다.</p>
+      </section>
+      <section class="panel" aria-labelledby="h-iss">
+        <h2 id="h-iss">이슈 · 논란</h2>
+        <p class="empty">등록된 이슈 없음</p>
+        <p class="meta">공식 발표·확인된 사실만, 원문 출처 링크와 함께</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <strong>터치라인</strong>
+  <p>경기·시즌 기록: <a href="https://fantasy.premierleague.com/">FPL 공개 데이터</a> (2026.12.05)<br>생년월일·국적·소속: <a href="https://www.wikidata.org/">위키데이터</a> (CC0)<br>사진: Wikimedia Commons, 촬영자·라이선스 각 사진에 표기</p>
+  <p>추정가치: 터치라인 자체 계산, 항상 '추정치'<br>환산: ECB 기준환율 2026-12-04<br>구단 엠블럼: 프리미어리그 공개 배지 (확인 2026-12-05) · 광고 없음</p>
+</footer>
+<script src="../assets/motion.js" defer></script>
+</body>
+</html>
