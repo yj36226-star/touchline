@@ -109,7 +109,7 @@ describe("matchComment", () => {
     const c2 = matchComment(matchLine({ matchId: 1, date: "2026-09-01", cleanSheet: false, goalsConceded: 2 }), "DEF");
     expect(c2.text).toBe("90분 출전, 출전 중 2실점.");
   });
-  it("수비 기여 보너스 기준 (DEF 10, MID 12)", () => {
+  it("수비 기여 가산점 기준 (DEF 10, MID 12)", () => {
     expect(matchComment(matchLine({ matchId: 1, date: "2026-09-01", defensiveContribution: 10 }), "DEF").text).toContain(
       "수비 기여 10회",
     );
@@ -121,7 +121,7 @@ describe("matchComment", () => {
     expect(matchComment(matchLine({ matchId: 1, date: "2026-09-01", redCards: 1 }), "MID").tone).toBe("negative");
     expect(matchComment(matchLine({ matchId: 1, date: "2026-09-01" }), "MID").text).toBe("90분 출전, 공격포인트 없음.");
   });
-  it("모든 코멘트에 근거(출전시간)가 있다", () => {
+  it("모든 한 줄 평에 근거(출전시간)가 있다", () => {
     expect(matchComment(matchLine({ matchId: 1, date: "2026-09-01" }), "GK").evidence[0].key).toBe("minutes");
   });
 });

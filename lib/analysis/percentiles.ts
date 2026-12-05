@@ -37,7 +37,7 @@ export interface MetricPercentile {
   poolSize: number;
   poolMean: number | null;
   poolMeanDisplay: string;
-  /** 비교군 평균값이 비교군 안에서 갖는 백분위 (레이더의 "비교군 평균" 선) */
+  /** 비교군 평균값이 비교군 안에서 갖는 백분위 (방사형 그래프의 "비교군 평균" 선) */
   poolMeanPercentile: number | null;
 }
 
@@ -94,7 +94,7 @@ export function describePool(position: Position, minMinutes: number, size: numbe
   return `${POSITION_LABEL[position]} · ${formatMinutes(minMinutes)} 이상 · ${size}명`;
 }
 
-/** 포지션별 분석 지표 전체 (카드·레이더·리포트 합집합) */
+/** 포지션별 분석 지표 전체 (카드·방사형 그래프·리포트 합집합) */
 export function positionMetrics(position: Position): MetricKey[] {
   return reportMetrics(position);
 }

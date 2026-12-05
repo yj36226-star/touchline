@@ -97,7 +97,7 @@ describe("computePercentiles", () => {
     expect(pp.sample.lowSample).toBe(true);
   });
 
-  it("비교군 평균과 평균의 백분위를 준다 (레이더 비교선)", () => {
+  it("비교군 평균과 평균의 백분위를 준다 (방사형 그래프 비교선)", () => {
     const pp = computePercentiles(league[10], league, CTX);
     const g = pp.metrics.find((m) => m.key === "goals_p90")!;
     expect(g.poolMean).toBeGreaterThan(0);

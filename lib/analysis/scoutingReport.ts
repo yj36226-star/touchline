@@ -136,7 +136,7 @@ export function buildScoutingReport(pp: PlayerPercentiles, ctx: SeasonContext): 
         "모든 수치는 90분당 환산값",
         `평가 기준: 출전 ${formatMinutes(pp.ratingMinMinutes)} 미만이면 백분위·강점·약점을 내지 않음`,
         `강점: 같은 포지션 백분위 ${STRENGTH_MIN_PERCENTILE} 이상 / 약점: ${WEAKNESS_MAX_PERCENTILE} 이하`,
-        `같은 묶음(득점·창출·수비·골키핑) 지표는 최대 ${REPORT_MAX_PER_GROUP}개까지`,
+        `같은 묶음(득점·창출·수비·골키퍼) 지표는 최대 ${REPORT_MAX_PER_GROUP}개까지`,
         "데이터 출처: FPL 공개 데이터",
       ],
     },

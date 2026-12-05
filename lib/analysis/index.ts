@@ -34,7 +34,7 @@ export interface AnalyzePlayerInput {
   transfers?: TransferRecord[];
   birthDate: string | null;
   contractEnd?: string | null;
-  /** 감독 교체·부상 등 폼 비교 기준 사건 */
+  /** 감독 교체·부상 등 경기력 비교 기준 사건 */
   events?: SplitEvent[];
   /** 선수의 지난 시즌 프리미어리그 합계 (PlayerSeasonHistory). 추정가치 성과 계수에 섞는다 */
   pastSeasons?: PastSeasonLine[];

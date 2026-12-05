@@ -53,7 +53,7 @@ export const STRENGTH_MIN_PERCENTILE = 65;
 export const WEAKNESS_MAX_PERCENTILE = 35;
 export const REPORT_STRENGTH_COUNT = 3;
 export const REPORT_WEAKNESS_COUNT = 2;
-/** 같은 묶음(득점·창출·수비·골키핑) 지표가 강점·약점을 독차지하지 않게 묶음당 최대 개수 */
+/** 같은 묶음(득점·창출·수비·골키퍼) 지표가 강점·약점을 독차지하지 않게 묶음당 최대 개수 */
 export const REPORT_MAX_PER_GROUP = 2;
 
 /** 결정력: 득점 − xG 가 이 값 이상 벌어지면 해석한다 (CLAUDE.md 9장 예시: −1 미만이면 약점) */
@@ -64,9 +64,9 @@ export const FINISHING_MIN_XG = 1.5;
 export const CREATION_GAP = 1.0;
 export const CREATION_MIN_XA = 1.5;
 
-/** 최근 폼 창 크기 (출전한 경기 기준) */
+/** 최근 경기력 창 크기 (출전한 경기 기준) */
 export const FORM_WINDOW = 5;
-/** 최근 폼·사건 전후 비교에서 구간별 최소 출전시간. 미만이면 "표본 부족" */
+/** 최근 경기력·사건 전후 비교에서 구간별 최소 출전시간. 미만이면 "표본 부족" */
 export const SPLIT_MIN_MINUTES = 270;
 /** 최근 vs 시즌 90분당 차이가 이 비율(시즌 값 대비) 이상이면 "상승/하락"으로 본다 */
 export const FORM_CHANGE_RATIO = 0.3;
@@ -81,7 +81,7 @@ export const KEY_METRICS: Record<Position, MetricKey[]> = {
   GK: ["save_pct", "clean_sheets_p90", "goals_conceded_p90", "recoveries_p90"],
 };
 
-/** 포지션 맞춤 레이더 축 (CLAUDE.md 8장 5번) */
+/** 포지션 맞춤 방사형 그래프 축 (CLAUDE.md 8장 5번) */
 export const RADAR_METRICS: Record<Position, MetricKey[]> = {
   FWD: ["goals_p90", "xg_p90", "assists_p90", "xa_p90", "finishing_p90", "recoveries_p90"],
   MID: ["goals_p90", "xg_p90", "assists_p90", "xa_p90", "defcon_p90", "recoveries_p90"],
@@ -89,7 +89,7 @@ export const RADAR_METRICS: Record<Position, MetricKey[]> = {
   GK: ["save_pct", "clean_sheets_p90", "goals_conceded_p90", "recoveries_p90"],
 };
 
-/** 스카우팅 리포트 후보 지표 (레이더 축 + 카드 지표 합집합) */
+/** 스카우팅 리포트 후보 지표 (방사형 그래프 축 + 카드 지표 합집합) */
 export function reportMetrics(position: Position): MetricKey[] {
   return [...new Set([...KEY_METRICS[position], ...RADAR_METRICS[position]])];
 }
@@ -215,7 +215,7 @@ export const VALUE_KRW_UNIT = 10_000_000_000;
 export const VALUE_KRW_UNIT_LABEL = "100억 원";
 export const VALUE_METRIC_LABEL = `${VALUE_KRW_UNIT_LABEL}당 공격포인트`;
 
-/** 최근 폼·사건 전후 비교에 쓰는 포지션별 지표 (첫 지표가 대표) */
+/** 최근 경기력·사건 전후 비교에 쓰는 포지션별 지표 (첫 지표가 대표) */
 export const FORM_METRICS: Record<Position, MetricKey[]> = {
   FWD: ["xgi_p90", "goals_p90", "assists_p90", "xg_p90", "xa_p90"],
   MID: ["xgi_p90", "goals_p90", "assists_p90", "xg_p90", "xa_p90", "defcon_p90"],
@@ -223,16 +223,16 @@ export const FORM_METRICS: Record<Position, MetricKey[]> = {
   GK: ["save_pct", "goals_conceded_p90", "clean_sheets_p90"],
 };
 
-/** 경기별 코멘트: FPL 수비 기여 보너스 기준 (DEF 10회, MID·FWD 12회) */
+/** 경기별 한 줄 평: FPL 수비 기여 가산점 기준 (DEF 10회, MID·FWD 12회) */
 export const DEFCON_MATCH_THRESHOLD: Record<Position, number | null> = {
   GK: null,
   DEF: 10,
   MID: 12,
   FWD: 12,
 };
-/** 경기별 코멘트: 득점 없이 이 xG 이상이면 "기회를 놓쳤다"고 적는다 */
+/** 경기별 한 줄 평: 득점 없이 이 xG 이상이면 "기회를 놓쳤다"고 적는다 */
 export const MATCH_MISSED_XG = 0.5;
-/** 경기별 코멘트: 골키퍼 선방 언급 기준 */
+/** 경기별 한 줄 평: 골키퍼 선방 언급 기준 */
 export const MATCH_GK_SAVES = 3;
 /** 무실점은 60분 이상 뛰었을 때만 선수 기록으로 본다 (FPL 기준) */
 export const CLEAN_SHEET_MIN_MINUTES = 60;

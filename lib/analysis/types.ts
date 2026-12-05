@@ -23,7 +23,7 @@ export interface SeasonStatLine {
   tackles: number | null;
   recoveries: number | null;
   clearancesBlocksInterceptions: number | null;
-  /** FPL 수비 기여: DEF = 태클+CBI, MID·FWD = 태클+CBI+리커버리 */
+  /** FPL 수비 기여: DEF = 태클+CBI, MID·FWD = 태클+CBI+공 따내기 */
   defensiveContribution: number | null;
 }
 
@@ -133,7 +133,7 @@ export interface TransferRecord {
   sourceName: string;
 }
 
-/** 폼 비교 기준이 되는 사건 (감독 교체·부상 등). DB 에 아직 테이블이 없어 호출자가 넘긴다 */
+/** 경기력 비교 기준이 되는 사건 (감독 교체·부상 등). DB 에 아직 테이블이 없어 호출자가 넘긴다 */
 export interface SplitEvent {
   date: string; // YYYY-MM-DD
   type: "manager_change" | "injury" | "transfer" | "other";
@@ -145,7 +145,7 @@ export interface SplitEvent {
  * 지난 시즌 프리미어리그 합계 한 줄 (FPL element-summary 의 history_past → data 의 PlayerSeasonHistory 모양).
  * - 프리미어리그 시즌만 있다. 그 시즌 포지션·구단 정보는 없다 (현재 포지션으로 비교한다).
  * - FPL 이 그 시즌에 집계하지 않은 지표는 0 이 아니라 null:
- *   xG·xA·xGI·선발은 2022/23 부터, 수비 기여는 2024/25 부터, 태클·볼 회수·CBI 는 2025/26 부터.
+ *   xG·xA·xGI·선발은 2022/23 부터, 수비 기여는 2024/25 부터, 태클·공 따내기·CBI 는 2025/26 부터.
  */
 export interface PastSeasonLine {
   season: string; // 예: "2025/26"

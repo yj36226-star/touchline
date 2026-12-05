@@ -69,7 +69,7 @@ describe.each(POSITIONS)("%s 백업 선수", (position) => {
       expect(a.radar.axes.every((x) => x.playerPercentile === null)).toBe(true);
     });
 
-    it("한 줄 요약·카드·레이더·리포트에 평가 문장이 없다", () => {
+    it("한 줄 요약·카드·방사형 그래프·리포트에 평가 문장이 없다", () => {
       expect(a.insights.headline.id).toBe(minutes === 0 ? "headline.no-minutes" : "headline.withheld");
       for (const k of a.insights.keyMetrics) expect(k.insight.id).toMatch(/\.withheld$/);
       expect(a.insights.extra).toEqual([]);
@@ -141,7 +141,7 @@ describe.each(POSITIONS)("%s 백업 선수", (position) => {
 
 describe("0분 선수 경기 기록", () => {
   const a = backup("MID", 0);
-  it("최근 폼은 출전 기록 없음, 경기 코멘트는 '출전하지 않았다' 뿐", () => {
+  it("최근 경기력은 출전 기록 없음, 경기별 한 줄 평는 '출전하지 않았다' 뿐", () => {
     expect(a.form.insight.id).toBe("form.no-matches");
     expect(a.recentMatches.every((r) => r.comment.text === "출전하지 않았다.")).toBe(true);
   });
