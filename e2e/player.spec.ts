@@ -55,11 +55,12 @@ test("시드된 선수 전원의 상세 페이지가 렌더링된다", async ({ 
   expect(errors).toEqual([]);
 });
 
-test("사진이 있으면 촬영자·라이선스·원본 링크 캡션이 붙고 next/image 로 나온다", async ({ page }) => {
+test("사진이 있으면 촬영자·라이선스·원본 링크 캡션이 붙고 커먼즈 썸네일을 직접 받는다", async ({ page }) => {
   test.setTimeout(300_000);
   const href = await findPlayer(page, await playerHrefs(page), async (p) => (await photoLocator(p).count()) > 0);
   test.skip(href === null, "사진이 있는 선수가 없음");
-  await expect(photoLocator(page)).toHaveAttribute("src", /\/_next\/image\?url=/);
+  // 이미지 최적화 서버를 거치지 않는다 (여러 페이지가 한꺼번에 커먼즈에 몰려 429 를 받던 문제)
+  await expect(photoLocator(page)).toHaveAttribute("src", /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//);
   const caption = page.locator("main figure figcaption").first();
   await expect(caption).toContainText("사진:");
   await expect(caption.getByRole("link", { name: /Wikimedia Commons/ })).toHaveAttribute("href", /commons\.wikimedia\.org/);
@@ -116,6 +117,7 @@ test("근거 보기·용어 툴팁은 키보드로 쓸 수 있다", async ({ pag
 
 test("주요 메뉴 페이지가 열린다", async ({ page }) => {
   for (const [href, h1] of [
+    ["/clubs", "구단"],
     ["/compare", "선수 비교"],
     ["/issues", "이슈 아카이브"],
     ["/value", "가성비 랭킹"],

@@ -1,5 +1,6 @@
 // 공통 UI 조각. 서버 컴포넌트(상호작용 없음). 디자인 토큰은 app/globals.css(CLAUDE.md 11장).
 import type { ReactNode } from "react";
+import Link from "next/link";
 import type { Analysis, ClubChip as ClubChipData } from "@/lib/view-models/common";
 
 /** 섹션 카드: 제목(h2) + 오른쪽 보조 문구 */
@@ -90,11 +91,37 @@ export function SampleBadge({ title }: { title?: string }) {
   );
 }
 
-/** 구단 색상 칩 + 이름. 엠블럼 이미지 대신 (CLAUDE.md 3장) */
-export function ClubChip({ club, size = "md" }: { club: ClubChipData; size?: "sm" | "md" }) {
+/**
+ * 구단 색상 칩 + 이름. 엠블럼 이미지 대신 (CLAUDE.md 3장).
+ * href(빅4 구단 페이지)가 있으면 칩+이름 전체를 하나의 링크로, 밑줄은 이름에만 (club-page.md 1-2절).
+ * 카드 전체가 이미 링크인 곳(선수 카드 등)에서는 link={false} 로 링크를 겹치지 않는다.
+ */
+export function ClubChip({
+  club,
+  size = "md",
+  link = true,
+  chipSize,
+}: {
+  club: ClubChipData;
+  size?: "sm" | "md" | "lg";
+  link?: boolean;
+  /** 칩 사각형 크기만 바꿀 때 (머리말 16px) */
+  chipSize?: 12 | 16;
+}) {
+  const text = size === "sm" ? "text-[13px]" : size === "lg" ? "text-[15px]" : "text-[14px]";
+  const box = (chipSize ?? 12) === 16 ? "h-4 w-4" : "h-3 w-3";
+  const swatch = <span aria-hidden="true" className={`inline-block ${box} shrink-0 rounded-[3px] border border-black/10`} style={{ background: club.color }} />;
+  if (link && club.href) {
+    return (
+      <Link href={club.href} className={`group inline-flex min-h-11 items-center gap-1.5 font-bold text-ink no-underline ${text}`}>
+        {swatch}
+        <span className="underline decoration-1 underline-offset-2 group-hover:decoration-2 group-hover:text-accent">{club.nameKo}</span>
+      </Link>
+    );
+  }
   return (
-    <span className={`inline-flex items-center gap-1.5 font-bold ${size === "sm" ? "text-[13px]" : "text-[14px]"}`}>
-      <span aria-hidden="true" className="inline-block h-3 w-3 shrink-0 rounded-[3px] border border-black/10" style={{ background: club.color }} />
+    <span className={`inline-flex items-center gap-1.5 font-bold ${text}`}>
+      {swatch}
       {club.nameKo}
     </span>
   );

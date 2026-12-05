@@ -10,13 +10,12 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
     agentFeedback: false,
   },
-  // 선수 사진: 위키미디어 커먼즈 파일만 next/image 로 최적화한다 (CLAUDE.md 2장 사진 규칙).
-  // DB 의 Photo.imageUrl 은 upload.wikimedia.org(원본) 또는 thumb.wikimedia.org(썸네일) 의 /wikipedia/commons/ 경로다.
+  // 선수 사진: 위키미디어 커먼즈 썸네일을 브라우저가 바로 받는다 (최적화 서버를 거치지 않음).
+  // 최적화 서버가 여러 페이지의 사진을 한꺼번에 커먼즈에서 받아 오면 upload.wikimedia.org 가 429 를 돌려줬다.
+  // 주소는 lib/view-models/photo.ts commonsImageSrc 가 커먼즈 호스트만 통과시키고 표준 폭 썸네일로 맞춘다.
+  // remotePatterns 를 두지 않아 /_next/image 는 외부 주소를 받지 않는다.
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "upload.wikimedia.org", pathname: "/wikipedia/commons/**" },
-      { protocol: "https", hostname: "thumb.wikimedia.org", pathname: "/wikipedia/commons/**" },
-    ],
+    unoptimized: true,
   },
   turbopack: {
     rules: {

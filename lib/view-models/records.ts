@@ -1,7 +1,7 @@
 // lib/db/queries 가 돌려주는 원자료(record) 모양.
 // Prisma 결과를 구조적으로 만족하도록 필요한 필드만 적는다.
 // 순수 변환 함수(build-player.ts)가 이 타입만 알면 되므로 테스트에서 픽스처로 바로 만들 수 있다.
-import type { FplSeasonStatRow } from "@/lib/analysis";
+import type { FplSeasonStatRow, PastSeasonLine } from "@/lib/analysis";
 
 export interface ClubRecord {
   id: number;
@@ -91,6 +91,12 @@ export interface MatchStatRecord {
   redCards: number;
   /** 소스별 추가 필드 JSON (FPL: 선방·태클 등) */
   extra: string | null;
+  /** 이 경기 홈 여부 (FPL was_home). 없으면(api-football 행·옛 데이터) 현재 소속으로 판단 */
+  wasHome?: boolean | null;
+  /** 이 경기에서 뛴 팀 (시즌 중 이적한 선수는 현재 소속과 다를 수 있다) */
+  clubId?: number | null;
+  /** 상대 팀. 경기 상대와 맞지 않으면 data 가 비워 둔다 */
+  opponentClub?: { id: number; nameKo: string; shortName: string } | null;
   match: {
     date: Date;
     gameweek: number | null;
@@ -121,4 +127,6 @@ export interface PlayerDetailRecord {
   /** 시즌 출전 경기 수 (출전시간 > 0) */
   appearances: number;
   season: SeasonStatRecord | null;
+  /** 지난 시즌들 프리미어리그 합계 (PlayerSeasonHistory, source fpl). 미집계 지표는 null 그대로 */
+  pastSeasons?: PastSeasonLine[];
 }

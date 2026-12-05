@@ -64,7 +64,7 @@ describe("사진·이적·경기 기록이 있는 선수", () => {
     ],
   });
   rec.player.photo = {
-    imageUrl: "https://upload.wikimedia.org/fake.jpg",
+    imageUrl: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Fake.jpg",
     author: "가상 촬영자",
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",

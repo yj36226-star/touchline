@@ -1,34 +1,18 @@
-// 홈: 선수 검색, 이번 주 주목할 선수, 가성비 랭킹 TOP 10, 오늘 경기, 선수 둘러보기.
+// 홈: 선수 검색, 이번 주 주목할 선수, 가성비 랭킹 TOP 10, 오늘 경기, 구단별 선수 둘러보기(빅4 구단 카드, 사용자 결정 Q6).
 // 주목할 선수·가성비 랭킹은 시드 선수 전원의 분석 요약(lib/db/queries/analysis, 캐시)에서 고른다.
 import { Suspense } from "react";
 import Link from "next/link";
-import { listPlayers } from "@/lib/db/queries/players";
-import { buildPlayerSummary } from "@/lib/view-models/build-player";
-import { groupByClub } from "@/lib/view-models/search";
+import { getLeagueClubData, listBig4Managers } from "@/lib/db/queries/clubs";
+import { buildClubCards } from "@/lib/view-models/club";
 import { PlayerSearchForm } from "@/components/layout/PlayerSearchForm";
-import { PlayerCard } from "@/components/player/PlayerCard";
+import { ClubCardGrid } from "@/components/club/ClubCard";
 import { TodayMatches } from "@/components/home/TodayMatches";
 import { FeaturedPlayers, ValueTop10 } from "@/components/home/AnalysisHighlights";
-import { ClubChip, SectionCard } from "@/components/ui/primitives";
+import { SectionCard } from "@/components/ui/primitives";
 
-async function BrowsePlayers() {
-  const players = (await listPlayers()).map(buildPlayerSummary);
-  return (
-    <SectionCard id="browse" title="선수 둘러보기" aside={<Link href="/players" className="text-accent hover:underline">전체 보기</Link>}>
-      {groupByClub(players).map((g) => (
-        <div key={g.club?.shortName ?? "none"} className="flex flex-col gap-2">
-          <h3 className="text-[15px] font-bold">{g.club ? <ClubChip club={g.club} /> : "소속 정보 없음"}</h3>
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-3 p-0">
-            {g.players.map((p) => (
-              <li key={p.slug}>
-                <PlayerCard player={p} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </SectionCard>
-  );
+async function BrowseClubs() {
+  const [league, managers] = await Promise.all([getLeagueClubData(), listBig4Managers()]);
+  return <ClubCardGrid clubs={buildClubCards(league, managers)} />;
 }
 
 export default function Home() {
@@ -63,7 +47,19 @@ export default function Home() {
         </Suspense>
       </SectionCard>
 
-      <BrowsePlayers />
+      <SectionCard
+        id="browse"
+        title="구단별 선수 둘러보기"
+        aside={
+          <Link href="/players" className="inline-flex min-h-11 items-center text-accent hover:underline">
+            선수 전체 보기
+          </Link>
+        }
+      >
+        <Suspense fallback={<p className="m-0 text-ink-muted">구단 정보를 불러오는 중…</p>}>
+          <BrowseClubs />
+        </Suspense>
+      </SectionCard>
     </>
   );
 }

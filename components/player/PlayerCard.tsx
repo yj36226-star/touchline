@@ -4,7 +4,8 @@ import Link from "next/link";
 import type { PlayerSummaryView } from "@/lib/view-models/player";
 import { ClubChip } from "@/components/ui/primitives";
 
-export function PlayerCard({ player }: { player: PlayerSummaryView }) {
+/** showClub=false: 구단별로 묶인 목록에서 카드마다 구단 칩을 반복하지 않는다 */
+export function PlayerCard({ player, showClub = true }: { player: PlayerSummaryView; showClub?: boolean }) {
   const name = player.nameKo ?? player.nameEn;
   return (
     <Link
@@ -17,7 +18,7 @@ export function PlayerCard({ player }: { player: PlayerSummaryView }) {
           alt=""
           width={48}
           height={56}
-          sizes="48px"
+          unoptimized
           className="h-14 w-12 shrink-0 rounded-md bg-[#E8EBE4] object-cover object-top"
         />
       ) : (
@@ -31,9 +32,9 @@ export function PlayerCard({ player }: { player: PlayerSummaryView }) {
           {player.nameKo ? `${player.nameEn} · ` : ""}
           {player.positionLabel}
         </span>
-        {player.club ? (
+        {showClub && player.club ? (
           <span className="text-ink">
-            <ClubChip club={player.club} size="sm" />
+            <ClubChip club={player.club} size="sm" link={false} />
           </span>
         ) : null}
       </span>

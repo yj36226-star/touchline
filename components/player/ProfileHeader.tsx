@@ -28,13 +28,13 @@ export function PlayerPhoto({ profile }: { profile: ProfileView }) {
   }
   return (
     <figure className="m-0 flex w-[160px] shrink-0 flex-col gap-2 sm:w-[200px]">
-      {/* 위키미디어 커먼즈 사진. next.config 의 images.remotePatterns 에 커먼즈 호스트만 허용해 next/image 로 최적화한다. */}
+      {/* 위키미디어 커먼즈 표준 폭 썸네일을 브라우저가 바로 받는다 (최적화 서버 거치지 않음, lib/view-models/photo.ts). */}
       <Image
         src={photo.imageUrl}
         alt={`${name} 사진`}
         width={200}
         height={240}
-        sizes="(min-width: 640px) 200px, 160px"
+        unoptimized
         priority
         className="aspect-[5/6] h-auto w-full rounded-xl border border-line bg-[#E8EBE4] object-cover object-top"
       />
@@ -58,8 +58,8 @@ export function ProfileInfo({ profile }: { profile: ProfileView }) {
     <div className="flex min-w-0 flex-1 basis-[320px] flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         {profile.club ? (
-          <span className="rounded-full bg-[#F3F4F0] px-2.5 py-1">
-            <ClubChip club={profile.club} size="sm" />
+          <span className="pr-1">
+            <ClubChip club={profile.club} size="lg" />
           </span>
         ) : (
           <Badge>소속 정보 없음</Badge>

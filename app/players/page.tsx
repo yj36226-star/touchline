@@ -1,5 +1,6 @@
 // 선수 목록 + 검색 결과 (/players?q=)
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { listPlayers } from "@/lib/db/queries/players";
 import { buildPlayerSummary } from "@/lib/view-models/build-player";
@@ -30,16 +31,23 @@ async function PlayerResults({ searchParams }: { searchParams: PageProps<"/playe
       </p>
       {found.length === 0 ? (
         <p className="card m-0">
-          <NoData>찾는 선수가 없습니다. 지금은 빅4(아스널·첼시·리버풀·맨체스터 유나이티드) 주전급만 다룹니다.</NoData>
+          <NoData>찾는 선수가 없습니다. 지금은 빅4(아스널·첼시·리버풀·맨체스터 유나이티드) 1군 선수를 다룹니다.</NoData>
         </p>
       ) : (
         groupByClub(found).map((g) => (
           <section key={g.club?.shortName ?? "none"} aria-label={g.club?.nameKo ?? "소속 정보 없음"} className="flex flex-col gap-3">
-            <h2 className="text-[18px] font-black">{g.club ? <ClubChip club={g.club} /> : "소속 정보 없음"}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[18px] font-black">{g.club ? <ClubChip club={g.club} size="lg" /> : "소속 정보 없음"}</h2>
+              {g.club?.href ? (
+                <Link href={g.club.href} className="inline-flex min-h-11 items-center text-[14px] font-bold text-accent hover:underline">
+                  구단 페이지 →
+                </Link>
+              ) : null}
+            </div>
             <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3 p-0">
               {g.players.map((p) => (
                 <li key={p.slug}>
-                  <PlayerCard player={p} />
+                  <PlayerCard player={p} showClub={false} />
                 </li>
               ))}
             </ul>
@@ -55,7 +63,7 @@ export default function PlayersPage(props: PageProps<"/players">) {
     <>
       <div>
         <h1 className="text-[32px] font-black">선수</h1>
-        <p className="mt-1 text-[15px] text-ink-muted">프리미어리그 빅4 주전급부터 깊게 다룹니다. 이후 약 100명으로 넓힐 예정입니다.</p>
+        <p className="mt-1 text-[15px] text-ink-muted">지금은 빅4(아스널·첼시·리버풀·맨체스터 유나이티드) 1군 선수를 다룹니다. 다른 구단은 순서대로 넓힐 예정입니다.</p>
       </div>
       <Suspense fallback={<p className="text-ink-muted">선수 목록을 불러오는 중…</p>}>
         <PlayerResults searchParams={props.searchParams} />

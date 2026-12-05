@@ -16,6 +16,8 @@ import {
   toInsightView,
 } from "./build-analysis";
 import { empty, ready, type ClubChip, type Insight } from "./common";
+import { commonsImageSrc } from "./photo";
+import { clubHref } from "./club-slugs";
 import {
   FOOT_LABEL,
   POSITION_LABEL,
@@ -49,7 +51,7 @@ import type {
 
 export function clubChip(club: ClubRecord | null): ClubChip | null {
   if (!club) return null;
-  return { nameKo: club.nameKo, shortName: club.shortName, color: club.color };
+  return { nameKo: club.nameKo, shortName: club.shortName, color: club.color, href: clubHref(club.shortName) };
 }
 
 export function buildPlayerSummary(p: PlayerRecord): PlayerSummaryView {
@@ -60,7 +62,7 @@ export function buildPlayerSummary(p: PlayerRecord): PlayerSummaryView {
     initials: initialsOf(p.nameEn),
     club: clubChip(p.currentClub),
     positionLabel: p.positionDetail ?? POSITION_LABEL[p.position],
-    photoUrl: p.photo?.imageUrl ?? null,
+    photoUrl: commonsImageSrc(p.photo?.imageUrl, 120),
   };
 }
 
@@ -71,6 +73,8 @@ export function buildPlayerDetail(rec: PlayerDetailRecord, analysis: PlayerAnaly
   const asOf = rec.season?.snapshotAt ?? null;
   const name = player.nameKo ?? player.nameEn;
   const comments = matchComments(a);
+  // 상세 사진은 200px 칸(고해상도 화면 2배)이라 500px 썸네일. 커먼즈 주소가 아니면 사진 없음으로 본다.
+  const photoSrc = commonsImageSrc(player.photo?.imageUrl, 500);
 
   return {
     profile: {
@@ -88,9 +92,10 @@ export function buildPlayerDetail(rec: PlayerDetailRecord, analysis: PlayerAnaly
       nationality: player.nationalTeam ?? player.nationality,
       nationalityBasis: player.nationalTeam ? "national-team" : player.nationality ? "citizenship" : null,
       footLabel: player.foot ? FOOT_LABEL[player.foot] : null,
-      photo: player.photo
+      photo:
+        player.photo && photoSrc
         ? {
-            imageUrl: player.photo.imageUrl,
+            imageUrl: photoSrc,
             author: player.photo.author,
             license: player.photo.license,
             licenseUrl: player.photo.licenseUrl,
@@ -220,10 +225,14 @@ export function buildCareerEvents(stints: StintRecord[], transfers: TransferReco
 
 export function buildRecentMatch(s: MatchStatRecord, clubId: number | null): Omit<RecentMatchView, "comment"> {
   const m = s.match;
-  const isHome = clubId !== null && m.homeClubId === clubId;
-  const isAway = clubId !== null && m.awayClubId === clubId;
+  // 홈/원정: data 가 경기마다 남긴 was_home 이 있으면 그것을, 없으면 현재 소속 구단으로 판단한다.
+  // 시즌 중 이적한 선수는 이전 구단 경기도 홈/원정·결과가 맞게 나온다.
+  const wasHome = s.wasHome ?? null;
+  const isHome = wasHome !== null ? wasHome : clubId !== null && m.homeClubId === clubId;
+  const isAway = wasHome !== null ? !wasHome : clubId !== null && m.awayClubId === clubId;
   const known = isHome || isAway;
   const scored = m.homeScore !== null && m.awayScore !== null;
+  const opponentName = s.opponentClub?.nameKo ?? (isHome ? m.awayClub.nameKo : m.homeClub.nameKo);
 
   let resultText: string | null = null;
   let resultKind: RecentMatchView["resultKind"] = null;
@@ -242,7 +251,7 @@ export function buildRecentMatch(s: MatchStatRecord, clubId: number | null): Omi
 
   return {
     dateText: formatShortDate(m.date),
-    opponent: known ? (isHome ? m.awayClub.nameKo : m.homeClub.nameKo) : `${m.homeClub.nameKo} vs ${m.awayClub.nameKo}`,
+    opponent: known ? opponentName : `${m.homeClub.nameKo} vs ${m.awayClub.nameKo}`,
     venueLabel: known ? (isHome ? "홈" : "원정") : null,
     resultText,
     resultKind,

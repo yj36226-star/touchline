@@ -118,3 +118,17 @@
 - 커리어 사건: `content/events/` → `CareerEvent`(종류 manager_change·injury·suspension·other). 선수 사건은 playerSlug, 구단 사건(감독 교체)은 clubQid. 출처·대상·종료일 순서는 zod + CHECK 두 겹.
 - 경기 후 갱신: 스쿼드 인원이 늘어 경기당 element-summary 호출이 구단당 약 25~30회로 늘었다. 팀을 떠난 선수(u·n)는 빼고 부른다. FPL 간격 1.5초 유지.
 - 새 npm 의존성 없음.
+
+## 2026-12-05 Phase 4a frontend (구단 페이지·화면 정리)
+
+- 사진: `next.config.ts` `images.unoptimized: true`, `remotePatterns` 제거. 브라우저가 커먼즈 표준 폭 썸네일(120·250·330·500px)을 직접 받는다. 최적화 서버가 여러 페이지 사진을 한꺼번에 받으러 가 upload.wikimedia.org 429 를 받던 문제. 주소는 `lib/view-models/photo.ts` `commonsImageSrc` 가 커먼즈 호스트·`/wikipedia/commons/` 경로만 통과시키고(아니면 이니셜 아바타), 저장된 폭보다 크게 요청하지 않는다. `/_next/image` 는 외부 주소를 받지 않는다.
+- 구단 페이지 주소: `Club.slug` 칼럼 대신 `lib/view-models/club-slugs.ts` 의 빅4 상수(slug·약칭·위키데이터 QID). 구단은 QID 로 찾는다(DB id 는 환경마다 다름). 구단 칩 링크는 약칭으로 판단(빅4 약칭은 Club 테이블에 하나씩).
+- 구단 칩(`ClubChip`)에 `href` 를 두어 빅4면 구단 페이지 링크. 카드 전체가 링크인 곳(선수 카드)은 `link={false}` 로 링크를 겹치지 않는다.
+- 순위표는 `lib/league/standings.ts` `computeStandings` 를 PL 20개 구단·DB 경기 결과로 매 페이지 계산(캐시). "우리 계산 · 공식 순위와 다를 수 있음" 표기(사용자 결정 Q2).
+- 스쿼드 "이적생" 배지 기준: 명세(CareerStint·Transfer 날짜) 대신 이번 시즌 `PlayerMatchStat.clubId` 가 이 구단이 아닌 출전 경기가 있는 선수. FPL 시즌 합계에 이전 구단 기록이 실제로 들어 있는 경우와 정확히 같다(유스→1군 계약 분리 같은 오탐이 없음).
+- 감독: `content/events` manager_change(구단 공식 발표)가 있으면 그 제목·날짜·출처를, 없으면 위키데이터 현재 감독 + 확인일(사용자 결정). CareerEvent 에 감독 이름 칸이 없어 제목을 그대로 보인다.
+- 구단 지표의 리그 순위는 방향을 글자로 적는다("많은 순"·"적은 순"·"어린 순"). 좋고 나쁨 색칠·해석 문장 없음(사용자 결정 Q4).
+- `/value` 선수별 추정가치 표: 구단 → 이름 순 정렬(사용자 결정).
+- 선수 분석에 지난 시즌(`PlayerSeasonHistory`, source fpl)을 `pastSeasons` 로 넘긴다. null 지표는 그대로. `pastLeague` 는 넘기지 않는다(빅4만이라 기준 왜곡, valuation-dev.md 4장).
+- 경기 기록 홈/원정·분석 입력은 경기 당시 소속(`PlayerMatchStat.wasHome`·`clubId`)을 현재 소속보다 우선한다.
+- 새 npm 의존성 없음.

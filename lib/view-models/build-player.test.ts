@@ -85,6 +85,47 @@ describe("buildPlayerDetail", () => {
     expect(v.value.estimateDraft).toBe(true);
   });
 
+  it("추정가치 근거: 지난 시즌 기록을 넘기면 비중으로 섞고, 비중은 곱하는 계수가 아니라고 적는다", () => {
+    const past = {
+      season: "2098/99",
+      minutes: 2500,
+      starts: 28,
+      goals: 8,
+      assists: 6,
+      xg: 7.1,
+      xa: 5.2,
+      xgi: 12.3,
+      yellowCards: 3,
+      redCards: 0,
+      cleanSheets: 8,
+      goalsConceded: 30,
+      saves: 0,
+      tackles: null,
+      recoveries: null,
+      clearancesBlocksInterceptions: null,
+      defensiveContribution: null,
+    };
+    const without = buildPlayerDetail(fakeRecord({ season }), analyzeRecord(fakeRecord({ season }), league));
+    const rec = fakeRecord({ season, pastSeasons: [past] });
+    const v = buildPlayerDetail(rec, analyzeRecord(rec, league));
+    if (v.value.estimate.status !== "ready" || without.value.estimate.status !== "ready") throw new Error("추정가치 없음");
+    const pastFactor = v.value.estimate.data.factors.find((f) => f.metric === "past_season");
+    expect(pastFactor?.value).not.toBe("0%");
+    expect(pastFactor?.context).toContain("곱하는 계수가 아니라");
+    expect(v.value.estimate.data.inputsSummary).toContain("지난 시즌");
+    const noPast = without.value.estimate.data.factors.find((f) => f.metric === "past_season");
+    expect(noPast?.context).toContain("비중 0%");
+  });
+
+  it("출전이 평가 기준 미만이면 백분위 자리에 '출전 부족 (평가 기준 N분)'", () => {
+    const rec = fakeRecord({ season: fakeSeason({ minutes: 12, starts: 0, goals: 1, assists: 0, xg: 0.4, xa: 0, xgi: 0.4 }) });
+    const v = buildPlayerDetail(rec, analyzeRecord(rec, league));
+    for (const m of v.keyMetrics) {
+      expect(m.percentile.status).toBe("empty");
+      if (m.percentile.status === "empty") expect(m.percentile.reason).toMatch(/^출전 부족 \(평가 기준 [\d,]+분\)$/);
+    }
+  });
+
   it("출전 0분 선수도 오류 없이 '정보 없음·표본 부족'", () => {
     const zero = fakeSeason({ minutes: 0, starts: 0, goals: 0, assists: 0, xg: 0, xa: 0, xgi: 0, cleanSheets: 0, goalsConceded: 0, tackles: 0, recoveries: 0, clearancesBlocksInterceptions: 0, defensiveContribution: 0 });
     const rec = fakeRecord({
@@ -147,6 +188,12 @@ describe("buildRecentMatch", () => {
     expect(home).toMatchObject({ opponent: "가상 유나이티드", venueLabel: "홈", resultText: "승 2–1", resultKind: "W", dateText: "11.30" });
     const away = buildRecentMatch(fakeMatchStat({ date: "2026-11-22T15:00:00Z", home: false, ours: 0, theirs: 0 }), FAKE_CLUB.id);
     expect(away).toMatchObject({ venueLabel: "원정", resultText: "무 0–0", resultKind: "D" });
+  });
+
+  it("경기별 홈 여부·상대(data)가 있으면 현재 소속보다 우선한다 (시즌 중 이적생)", () => {
+    const stat = { ...fakeMatchStat({ date: "2026-09-20T15:00:00Z", home: true, ours: 3, theirs: 0 }), wasHome: true, clubId: FAKE_CLUB.id, opponentClub: { id: 902, nameKo: "가상 유나이티드", shortName: "FKU" } };
+    // 지금은 다른 구단(12345) 소속이지만 그 경기는 테스트 FC 의 홈 경기였다
+    expect(buildRecentMatch(stat, 12345)).toMatchObject({ opponent: "가상 유나이티드", venueLabel: "홈", resultText: "승 3–0", resultKind: "W" });
   });
 
   it("소속 구단이 어느 쪽인지 모르면 양 팀 이름과 스코어만 쓴다", () => {

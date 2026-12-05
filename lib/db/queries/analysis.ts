@@ -8,7 +8,8 @@ import { toSeasonContext, toSeasonStatLine } from "@/lib/analysis";
 import { analyzeRecord, type LeagueData } from "@/lib/view-models/build-analysis";
 import { buildAnalysisRow, type PlayerAnalysisRow } from "@/lib/view-models/rankings";
 import type { MatchStatRecord, PlayerDetailRecord, TransferRecord } from "@/lib/view-models/records";
-import { latestSeason, listPlayers, matchStatSelect, seasonStatSelect } from "./players";
+import type { PastSeasonLine } from "@/lib/analysis";
+import { latestSeason, listPlayers, matchStatSelect, pastSeasonSelect, seasonStatSelect } from "./players";
 
 /** 리그 비교군 + 시즌 진행 상황. 시즌 기록이 하나도 없으면 null */
 export async function getLeagueData(): Promise<LeagueData | null> {
@@ -46,7 +47,7 @@ export async function listPlayerAnalysisRows(): Promise<PlayerAnalysisRow[]> {
   const ids = players.map((p) => p.id);
   const fplIds = players.map((p) => p.fplId).filter((id): id is number => id !== null);
 
-  const [seasonRows, statRows, transferRows] = await Promise.all([
+  const [seasonRows, statRows, transferRows, pastRows] = await Promise.all([
     league ? prisma.fplSeasonStat.findMany({ where: { season: league.season, fplId: { in: fplIds } }, select: seasonStatSelect }) : [],
     prisma.playerMatchStat.findMany({
       where: { playerId: { in: ids }, source: "fpl", match: { finished: true } },
@@ -67,6 +68,11 @@ export async function listPlayerAnalysisRows(): Promise<PlayerAnalysisRow[]> {
         toClub: { select: { nameKo: true } },
       },
     }),
+    prisma.playerSeasonHistory.findMany({
+      where: { playerId: { in: ids }, source: "fpl" },
+      orderBy: { season: "desc" },
+      select: { ...pastSeasonSelect, playerId: true },
+    }),
   ]);
 
   const seasonByFpl = new Map(seasonRows.map((r) => [r.fplId, r]));
@@ -83,6 +89,13 @@ export async function listPlayerAnalysisRows(): Promise<PlayerAnalysisRow[]> {
     transfersByPlayer.set(playerId, list);
   }
 
+  const pastByPlayer = new Map<number, PastSeasonLine[]>();
+  for (const { playerId, ...p } of pastRows) {
+    const list = pastByPlayer.get(playerId) ?? [];
+    list.push(p);
+    pastByPlayer.set(playerId, list);
+  }
+
   return players.map((player) => {
     const matchStats = statsByPlayer.get(player.id) ?? [];
     const rec: PlayerDetailRecord = {
@@ -94,6 +107,7 @@ export async function listPlayerAnalysisRows(): Promise<PlayerAnalysisRow[]> {
       matchStats,
       appearances: matchStats.filter((s) => s.minutes > 0).length,
       season: player.fplId !== null ? (seasonByFpl.get(player.fplId) ?? null) : null,
+      pastSeasons: pastByPlayer.get(player.id) ?? [],
     };
     return buildAnalysisRow(rec, analyzeRecord(rec, league));
   });

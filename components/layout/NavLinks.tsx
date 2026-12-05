@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 
 export const NAV_ITEMS = [
   { href: "/players", label: "선수" },
+  { href: "/clubs", label: "구단" },
   { href: "/compare", label: "선수 비교" },
   { href: "/issues", label: "이슈 아카이브" },
   { href: "/value", label: "가성비 랭킹" },
@@ -15,7 +16,8 @@ export const NAV_ITEMS = [
 
 export function NavList({ pathname }: { pathname: string | null }) {
   return (
-    <ul className="m-0 flex list-none flex-wrap gap-x-1 p-0 text-[15px] font-medium">
+    // 모바일: 한 줄 가로 스크롤(줄바꿈 없음, 사용자 결정 Q5). 640px 이상은 줄바꿈 허용
+    <ul className="m-0 flex w-max list-none flex-nowrap gap-x-1 p-0 pr-4 text-[15px] font-medium sm:w-auto sm:flex-wrap sm:pr-0">
       {NAV_ITEMS.map((item) => {
         const active = pathname !== null && (pathname === item.href || pathname.startsWith(`${item.href}/`));
         return (
@@ -23,7 +25,7 @@ export function NavList({ pathname }: { pathname: string | null }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center rounded-md px-2.5 no-underline hover:text-white ${active ? "text-white underline decoration-2 underline-offset-8" : "text-[#B8C0CC]"}`}
+              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2.5 no-underline hover:text-white ${active ? "text-white underline decoration-2 underline-offset-8" : "text-[#B8C0CC]"}`}
             >
               {item.label}
             </Link>

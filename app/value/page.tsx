@@ -67,7 +67,7 @@ async function ValueRanking() {
       >
         <p className="m-0 text-[14px] text-ink-muted">
           실제 이적료나 시장 시세가 아니라, 공개한 공식에 이번 시즌 공개 기록을 넣어 계산한 <b className="text-ink">범위</b>입니다.
-          {draft ? " 공식이 승인되기 전이라 '시안'입니다." : ""} 범위 가운데 값이 높은 순서로 정렬했고, 정보가 빠질수록 범위를 넓힙니다.
+          {draft ? " 공식이 승인되기 전이라 '시안'입니다." : ""} 순위처럼 읽히지 않도록 구단 → 이름 순으로 정렬했고, 정보가 빠질수록 범위를 넓힙니다.
         </p>
         <div className="overflow-x-auto" role="region" aria-label="선수별 추정가치 표 (가로로 스크롤)" tabIndex={0}>
           <table className="data-table w-full border-collapse">

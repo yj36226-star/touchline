@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyzeRecord } from "./build-analysis";
-import { buildAnalysisRow, excludedFromValueRank, pickFeatured, rankValue } from "./rankings";
+import { buildAnalysisRow, estimateRows, excludedFromValueRank, pickFeatured, rankValue } from "./rankings";
 import { fakeLeague, fakeMatchStat, fakeRecord, fakeSeason } from "./__fixtures__/player";
 
 const league = fakeLeague();
@@ -52,5 +52,17 @@ describe("주목할 선수", () => {
     const featured = pickFeatured(rows);
     expect(featured.map((r) => r.player.slug)).toEqual(["rising"]);
     expect(featured[0].form.insight.evidence.length).toBeGreaterThan(0);
+  });
+});
+
+describe("선수별 추정가치 표", () => {
+  it("추정값 순이 아니라 구단 → 이름 순 (순위처럼 읽히지 않게)", () => {
+    const mk = (slug: string, nameKo: string, club: string, minutes: number) => {
+      const base = fakeRecord({ season: fakeSeason({ minutes }) });
+      const currentClub = { ...base.player.currentClub!, nameKo: club };
+      return row(slug, { ...base, player: { ...base.player, nameKo, currentClub } });
+    };
+    const rows = [mk("c", "다", "나 구단", 1200), mk("a", "가", "나 구단", 500), mk("b", "나", "가 구단", 900)];
+    expect(estimateRows(rows).map((r) => r.player.slug)).toEqual(["b", "a", "c"]);
   });
 });
