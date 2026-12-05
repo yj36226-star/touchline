@@ -1,4 +1,4 @@
-// 시드: `npm run seed` 한 번으로 빅4 1군 스쿼드 전원 데이터를 DB 에 넣는다 (2026-12-05 사용자 결정, Phase 1c).
+// 시드: `npm run seed` 한 번으로 빅6 1군 스쿼드 전원 데이터를 DB 에 넣는다 (2026-12-05 사용자 결정: 빅4 → 같은 날 빅6로 확대).
 // 실패·누락은 콘솔 + logs/seed-*.json + docs/unmatched.md 로 남는다.
 // 캐시(.cache/http)가 유효하면 외부 API 를 다시 부르지 않는다 (메인 추가 지시 F).
 import path from "node:path";

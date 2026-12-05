@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { fixture } from "../../lib/sources/__fixtures__/load";
 import { bootstrapSchema } from "../../lib/sources/fpl";
+import { SEED_TARGET_CLUBS } from "../config";
 import { deriveShortName, parseIsoDate, selectSeedTargets, slugify } from "./select";
 
 const boot = bootstrapSchema.parse(fixture("fpl-bootstrap.json"));
 
 const opts = (over: Partial<Parameters<typeof selectSeedTargets>[1]> = {}) => ({
   mode: "top" as "all" | "top",
-  clubs: ["ARS", "CHE", "LIV", "MUN"],
+  clubs: [...SEED_TARGET_CLUBS] as string[],
   goalkeepers: 1,
   outfield: 4,
   excludedStatus: ["u", "n"],
@@ -15,18 +16,25 @@ const opts = (over: Partial<Parameters<typeof selectSeedTargets>[1]> = {}) => ({
 });
 const teamId = (s: string) => boot.teams.find((x) => x.short_name === s)!.id;
 
-describe("시드 대상 선정: all 모드 (빅4 1군 스쿼드 전원)", () => {
+describe("시드 대상 선정: all 모드 (빅6 1군 스쿼드 전원)", () => {
   it("팀을 떠난 선수(u·n)를 뺀 구단 선수 전원, 출전 0분 포함", () => {
     const { targets, excluded, shortages } = selectSeedTargets(boot, opts({ mode: "all" }));
     expect(shortages).toEqual([]);
-    for (const c of ["ARS", "CHE", "LIV", "MUN"]) {
+    for (const c of SEED_TARGET_CLUBS) {
       const all = boot.elements.filter((e) => e.team === teamId(c));
       const squad = all.filter((e) => !["u", "n"].includes(e.status));
       expect(targets.filter((t) => t.team === teamId(c)).map((t) => t.id).sort()).toEqual(squad.map((e) => e.id).sort());
     }
     expect(targets.every((t) => !["u", "n"].includes(t.status))).toBe(true);
     expect(excluded.every((t) => ["u", "n"].includes(t.status))).toBe(true);
-    expect(targets.length + excluded.length).toBe(boot.elements.filter((e) => ["ARS", "CHE", "LIV", "MUN"].map(teamId).includes(e.team)).length);
+    expect(targets.length + excluded.length).toBe(boot.elements.filter((e) => SEED_TARGET_CLUBS.map(teamId).includes(e.team)).length);
+  });
+
+  it("시드 대상은 빅6 (토트넘·맨시티 포함), 떠난 선수(u)는 빠진다", () => {
+    expect([...SEED_TARGET_CLUBS]).toEqual(["ARS", "CHE", "LIV", "MCI", "MUN", "TOT"]);
+    const { targets, excluded } = selectSeedTargets(boot, opts({ mode: "all" }));
+    for (const c of ["TOT", "MCI"]) expect(targets.some((t) => t.team === teamId(c))).toBe(true);
+    expect(excluded.map((e) => e.web_name)).toEqual(expect.arrayContaining(["Vicario", "Rodrigo"]));
   });
 
   it("출전 0분 선수도 고른다 (합성 데이터)", () => {
@@ -41,12 +49,12 @@ describe("시드 대상 선정: all 모드 (빅4 1군 스쿼드 전원)", () => 
 });
 
 describe("시드 대상 선정: top 모드 (골키퍼 1 + 필드 상위 4)", () => {
-  it("빅4 × 5 = 20명, 구단별 골키퍼 정확히 1명", () => {
+  it("빅6 × 5 = 30명, 구단별 골키퍼 정확히 1명", () => {
     const { targets, missingClubs, shortages } = selectSeedTargets(boot, opts());
     expect(missingClubs).toEqual([]);
     expect(shortages).toEqual([]);
-    expect(targets).toHaveLength(20);
-    for (const c of ["ARS", "CHE", "LIV", "MUN"]) {
+    expect(targets).toHaveLength(30);
+    for (const c of SEED_TARGET_CLUBS) {
       const mine = targets.filter((t) => t.team === teamId(c));
       expect(mine.filter((t) => t.element_type === 1)).toHaveLength(1);
       expect(mine.filter((t) => t.element_type !== 1)).toHaveLength(4);

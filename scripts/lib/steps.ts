@@ -108,7 +108,7 @@ export async function syncSeasonStats(ctx: Ctx, boot: FplBootstrap, snapshotAt: 
 // ---------------------------------------------------------------- 구단 페이지 정보 (위키데이터)
 
 /**
- * 대상 구단(빅4)의 경기장·창단·현재 감독·공식 사이트를 위키데이터에서 받아 ClubProfile 에 저장한다.
+ * 대상 구단(빅6)의 경기장·창단·현재 감독·공식 사이트를 위키데이터에서 받아 ClubProfile 에 저장한다.
  * 값마다 출처 QID 를 남긴다. 위키데이터 질의 1회 (캐시 7일).
  */
 export async function syncClubProfiles(ctx: Ctx, shortNames: readonly string[], opts: { force?: boolean } = {}) {

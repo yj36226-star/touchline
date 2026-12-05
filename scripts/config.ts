@@ -1,12 +1,16 @@
 // 수집·시드 기준 상수.
 // 나중에 다른 구단으로 넓힐 때는 SEED_TARGET_CLUBS 에 FPL short_name 을 더하면 된다.
 import { SQUAD_EXCLUDED_FPL_STATUS } from "../lib/league/squad";
-
-/** 시드 대상 구단 (FPL short_name). 빅4: 아스널·첼시·리버풀·맨유 (2026-12-05 사용자 결정) */
-export const SEED_TARGET_CLUBS = ["ARS", "CHE", "LIV", "MUN"] as const;
+import { BIG6_SHORT_NAMES } from "../lib/sources/clubs";
 
 /**
- * 시드 모드 (2026-12-05 사용자 결정: 빅4 1군 스쿼드 전원).
+ * 시드 대상 구단 (FPL short_name). 빅6: 아스널·첼시·리버풀·맨시티·맨유·토트넘
+ * (2026-12-05 사용자 결정: 빅4로 시작, 같은 날 토트넘·맨시티 추가). 목록은 lib/sources/clubs.ts 한 곳에 둔다.
+ */
+export const SEED_TARGET_CLUBS = BIG6_SHORT_NAMES;
+
+/**
+ * 시드 모드 (2026-12-05 사용자 결정: 빅6 1군 스쿼드 전원).
  * - all: 대상 구단 1군 스쿼드 전원. 출전 0분 선수도 포함 (화면에서 표본 부족·정보 없음 처리)
  * - top: 구단별 골키퍼 GOALKEEPERS_PER_CLUB 명 + 필드 출전시간 상위 OUTFIELD_PER_CLUB 명 (이전 기준, 출전 0분 제외)
  */

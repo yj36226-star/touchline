@@ -16,7 +16,7 @@ describe("FPL 응답 파싱 (픽스처)", () => {
   const boot = bootstrapSchema.parse(fixture("fpl-bootstrap.json"));
 
   it("bootstrap-static: 선수·구단·라운드", () => {
-    expect(boot.teams.map((t) => t.short_name).sort()).toEqual(["ARS", "CHE", "LIV", "MUN"]);
+    expect(boot.teams.map((t) => t.short_name).sort()).toEqual(["ARS", "CHE", "LIV", "MCI", "MUN", "TOT"]);
     const raya = boot.elements.find((e) => e.web_name === "Raya")!;
     expect(raya.code).toBe(154561);
     expect(raya.birth_date).toBe("1995-09-15");

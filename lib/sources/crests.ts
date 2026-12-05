@@ -3,6 +3,7 @@
 //               ② 프리미어리그가 FPL 용으로 공개하는 구단 배지 이미지(bootstrap-static teams 의 code 로 만드는 고정 주소)
 // 웹페이지 HTML 을 받아 파싱하지 않는다. 정해진 이미지 주소만 받는다 (CLAUDE.md 3장).
 // 받은 이미지는 public/crests/ 에 저장하고 화면은 그 파일만 쓴다 (방문자 접속이 외부로 나가지 않게).
+import { BIG6_SHORT_NAMES } from "./clubs";
 
 /** 프리미어리그 공개 배지 이미지 주소. code 는 FPL bootstrap-static teams[].code (id 가 아님) */
 export const PL_BADGE_BASE = "https://resources.premierleague.com/premierleague/badges";
@@ -64,12 +65,10 @@ export function isCrestShape(width: number, height: number): boolean {
   return Math.max(width, height) / Math.min(width, height) <= CREST_MAX_ASPECT;
 }
 
-/** 빅4 먼저, 나머지는 약칭 순 (작업 순서·보고 순서) */
-export const BIG4_SHORT_NAMES = ["ARS", "CHE", "LIV", "MUN"] as const;
-
+/** 빅6 먼저, 나머지는 약칭 순 (작업 순서·보고 순서) */
 export function crestOrder(a: string, b: string): number {
-  const ia = (BIG4_SHORT_NAMES as readonly string[]).indexOf(a);
-  const ib = (BIG4_SHORT_NAMES as readonly string[]).indexOf(b);
+  const ia = (BIG6_SHORT_NAMES as readonly string[]).indexOf(a);
+  const ib = (BIG6_SHORT_NAMES as readonly string[]).indexOf(b);
   if (ia !== ib) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
   return a.localeCompare(b);
 }

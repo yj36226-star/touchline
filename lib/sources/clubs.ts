@@ -35,5 +35,11 @@ export const CLUB_META: Record<string, ClubMeta> = {
   TOT: { nameKo: "토트넘 홋스퍼", wikidataQid: "Q18741", color: "#132257" },
 };
 
+/**
+ * 깊게 다루는 구단 = 빅6 (FPL short_name, 약칭 순). 시드 대상·엠블럼 작업 순서의 기준.
+ * 2026-12-05 사용자 결정: 빅4(아스널·첼시·리버풀·맨유)로 시작, 같은 날 토트넘·맨시티 추가 (docs/decisions.md).
+ */
+export const BIG6_SHORT_NAMES = ["ARS", "CHE", "LIV", "MCI", "MUN", "TOT"] as const;
+
 /** FPL 에 없는 구단(커리어 이력의 해외 구단 등)에 쓰는 중립 색상 칩. */
 export const NEUTRAL_CLUB_COLOR = "#6B7280";
