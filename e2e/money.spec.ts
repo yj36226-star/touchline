@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 // 전 페이지(고정 페이지 + 구단 전체 + 선수 전체)의 글자·접근성 라벨에 유로·파운드 기호와
 // "12M"·"850K" 같은 영어 금액 단위가 없는지 본다. 화면 폭과 무관한 검사라 데스크톱에서만 돈다.
 
-const STATIC_PAGES = ["/", "/players", "/clubs", "/compare", "/issues", "/value", "/value/method", "/glossary"];
+const STATIC_PAGES = ["/", "/players", "/clubs", "/compare", "/issues", "/value/method", "/glossary"];
 
 /** 금지 표기: 통화 기호, 숫자 바로 뒤 M·K 단위 (예: "€12M", "12 M", "850K") */
 const FORBIDDEN = [/[€£]/, /\d\s?[MK]\b/];
@@ -65,7 +65,8 @@ test.describe("금액은 원으로만 표시", () => {
   });
 
   test("금액 옆 환산 표기와 푸터 ECB 출처 링크", async ({ page }) => {
-    await page.goto("/value");
+    // 가성비 순위 페이지(/value)는 2026-12-05 사용자 결정으로 삭제. 환산 표기는 계산 방법 페이지에서 확인한다.
+    await page.goto("/value/method");
     await expect(page.getByText("환산 · ECB 기준환율 2026-12-04").first()).toBeVisible();
     const ecb = page.locator("footer").getByRole("link", { name: /유럽중앙은행\(ECB\) 기준환율/ });
     await expect(ecb).toHaveAttribute("href", /ecb\.europa\.eu/);

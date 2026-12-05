@@ -34,7 +34,7 @@ export async function getLeagueData(): Promise<LeagueData | null> {
 }
 
 /**
- * 시드 선수 전원의 분석 요약 (홈 "이번 주 주목할 선수"·"가성비 상위 10명", /value 순위).
+ * 시드 선수 전원의 분석 요약 (홈 "이번 주 주목할 선수").
  * 선수마다 쿼리하지 않고 테이블별로 한 번에 읽어 묶는다.
  */
 export async function listPlayerAnalysisRows(): Promise<PlayerAnalysisRow[]> {
