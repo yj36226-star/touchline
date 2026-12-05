@@ -1,0 +1,53 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ledger/style.css"><link rel="stylesheet" href="../board/style.css"><link rel="stylesheet" href="style.css"><title>운영자 시안 A · 관제 보드 — 대시보드</title></head><body class=""><div class="page">
+<span class="mock">시안 · 문의·신고·글·기록은 모두 예시</span>
+<h1 class="sr">운영자 시안 A · 관제 보드 — 대시보드</h1><header class="atop"><a class="brand" href="../board-admin.html">TOUCHLINE</a><span class="opsbadge">운영</span>
+<span class="who">운영자1 (예시) · 2단계 인증 켜짐 · 마지막 로그인 2026.12.05 08:02 <a class="btn sm line" href="login.html">로그아웃</a></span></header><nav class="atabs" aria-label="운영 메뉴"><a href="a-dashboard.html" aria-current="page">대시보드</a><a href="a-inbox.html">문의 함 <span class="cnt n">3</span></a><a href="a-reports.html">신고·게시글 <span class="cnt n">5</span></a><a href="a-dashboard.html#data">데이터 갱신 <span class="cnt n">1</span></a></nav><main class="board">
+<section class="t s3 kpi hot"><h2>새 문의</h2><p class="big n">3</p><p class="meta">확인 안 한 것 · 가장 오래된 것 19시간 전</p></section>
+<section class="t s3 kpi hot"><h2>처리할 신고</h2><p class="big n">5</p><p class="meta">자동으로 가려 둔 것 2개 포함</p></section>
+<section class="t s3 kpi "><h2>오늘 새 글·댓글</h2><p class="big n">41 <small class="meta">/ 318</small></p><p class="meta">어제보다 글 +6, 댓글 −22</p></section>
+<section class="t s3 kpi warn"><h2>데이터 갱신</h2><p class="big n">1 실패</p><p class="meta">경기 후 갱신 1건 · 다음 재시도 11:30</p></section>
+
+<section class="t s6" aria-labelledby="ad-q"><h2 id="ad-q">처리할 신고 <span class="sub">오래된 순</span> <a href="a-reports.html" style="float:right;font-size:14px">전체 보기</a></h2>
+<table class="led"><thead><tr><th scope="col">대상</th><th scope="col">사유</th><th scope="col" class="r">신고</th><th scope="col">상태</th></tr></thead><tbody>
+<tr><td>글 · (예시) "○○ 이적 합의 끝났다고…"</td><td>루머·이적설</td><td class="r">3</td><td><span class="st warn">자동 가림</span></td></tr>
+<tr><td>댓글 · 태그 토론판</td><td>개인정보 노출</td><td class="r">1</td><td><span class="st warn">자동 가림</span></td></tr>
+<tr><td>댓글 · 분석 노트</td><td>선수 비하</td><td class="r">2</td><td><span class="st">공개 중</span></td></tr>
+<tr><td>한 줄 평 · 경기 후 평점</td><td>사생활</td><td class="r">1</td><td><span class="st">공개 중</span></td></tr>
+</tbody></table></section>
+
+<section class="t s6" aria-labelledby="ad-i"><h2 id="ad-i">새 문의 <a href="a-inbox.html" style="float:right;font-size:14px">문의 함</a></h2>
+<table class="led"><thead><tr><th scope="col">종류</th><th scope="col">제목</th><th scope="col">받은 때</th></tr></thead><tbody>
+<tr><td><span class="lab w">삭제 요청</span></td><td>(예시) 선수 사진 권리 관련 삭제 요청</td><td class="n">19시간 전</td></tr>
+<tr><td><span class="lab q">데이터 정정</span></td><td>(예시) 생년월일이 위키데이터와 달라요</td><td class="n">5시간 전</td></tr>
+<tr><td><span class="lab">오류 제보</span></td><td>(예시) 모바일에서 표가 잘려요</td><td class="n">1시간 전</td></tr>
+</tbody></table>
+<p class="warnbox" style="margin-top:12px">엠블럼·사진 삭제 요청은 확인 즉시 내리고 색상 칩·이니셜 아바타로 바꿉니다 (운영 원칙).</p></section>
+
+<section class="t s8" id="data" aria-labelledby="ad-d"><h2 id="ad-d">데이터 갱신 상태 <span class="sub">한국 시간</span></h2>
+<div class="scroll"><table class="led"><thead><tr><th scope="col">작업</th><th scope="col">마지막 실행</th><th scope="col" class="r">걸린 시간</th><th scope="col">결과</th></tr></thead><tbody>
+<tr><td><b>FPL 전체 목록 (bootstrap-static)</b><br><small class="meta">매일 새벽 1회</small></td><td class="n">12.05 04:10</td><td class="r n">38초</td><td><span class="st ok">성공</span></td></tr>
+<tr><td><b>경기 후 선수 기록 갱신</b><br><small class="meta">경기 종료 2~4시간 뒤</small></td><td class="n">12.05 09:40</td><td class="r n">2분 12초</td><td><span class="st bad">실패 · 재시도 1/3</span></td></tr>
+<tr><td><b>분석 재계산 (백분위·해석)</b><br><small class="meta">갱신 직후</small></td><td class="n">12.05 04:14</td><td class="r n">51초</td><td><span class="st ok">성공</span></td></tr>
+<tr><td><b>위키데이터·커먼즈</b><br><small class="meta">주 1회</small></td><td class="n">12.01 05:00</td><td class="r n">6분 3초</td><td><span class="st ok">성공</span></td></tr>
+<tr><td><b>API-Football 보충</b><br><small class="meta">예산 안에서</small></td><td class="n">12.05 10:20</td><td class="r n">—</td><td><span class="st run">진행 중 62/100</span></td></tr>
+</tbody></table></div>
+<details class="why" open><summary>실패 기록 보기</summary>
+<pre class="log">12.05 09:40:12  update-after-match  element-summary/123  시간 초과 (10초) → 재시도 1/3
+12.05 09:40:44  update-after-match  element-summary/123  시간 초과 (10초) → 다음 재시도 11:30
+(예시 기록)</pre></details>
+<div class="acts"><button class="btn sm ghost" type="button">지금 다시 실행</button><span class="meta" style="align-self:center">실행해도 하루 호출 예산은 지킵니다</span></div>
+</section>
+
+<section class="t s4" aria-labelledby="ad-b"><h2 id="ad-b">API-Football 하루 예산 <span class="sub">100회, 90회에서 멈춤</span></h2>
+<p class="big n" style="margin:0">62<small class="meta" style="font-size:18px"> / 100</small></p>
+<div class="bdg" role="img" aria-label="최근 7일 API-Football 호출 수. 12월 2일 90회에서 멈춤, 오늘 62회"><i class="line90"></i><div class="bd"><span style="height:78px" class=""></span><small class="n">11.29</small><b class="n">71</b></div><div class="bd"><span style="height:97px" class=""></span><small class="n">11.30</small><b class="n">88</b></div><div class="bd"><span style="height:70px" class=""></span><small class="n">12.01</small><b class="n">64</b></div><div class="bd"><span style="height:99px" class="stop"></span><small class="n">12.02</small><b class="n">90</b></div><div class="bd"><span style="height:61px" class=""></span><small class="n">12.03</small><b class="n">55</b></div><div class="bd"><span style="height:87px" class=""></span><small class="n">12.04</small><b class="n">79</b></div><div class="bd"><span style="height:68px" class=" now"></span><small class="n">오늘</small><b class="n">62</b></div></div>
+<p class="meta">주황 선 = 90회 멈춤 기준. 12.02는 90회에서 멈춰 나머지 선수는 다음 날로 넘김.</p></section>
+
+<section class="t s12" aria-labelledby="ad-c"><h2 id="ad-c">이슈(content) 등록 현황 <span class="sub">content/issues · 출처 링크 자동 검사</span></h2>
+<div class="kpis"><div><b class="n">7</b><span>등록</span></div><div><b class="n">2</b><span>진행 중</span></div><div><b class="n">5</b><span>종결</span></div><div class="warn"><b class="n">1</b><span>죽은 출처 링크</span></div><div><b class="n">0</b><span>출처 없는 항목 (저장 불가)</span></div></div>
+<p class="meta" style="margin-top:8px">숫자는 예시 · 이슈는 사람이 content 폴더에 파일로 등록하고, 이 화면은 현황만 보여 줍니다(여기서 글을 쓰지 않음).</p></section>
+</main><footer class="ft"><span>운영자 화면 시안. 모든 문의·신고·닉네임·수치는 예시이며 실제 기록이 아닙니다. 이 화면 주소는 검색에 나오지 않게(noindex) 합니다.</span><span>© 2026 Touchline</span></footer>
+</div></body></html>

@@ -1,0 +1,39 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ledger/style.css"><link rel="stylesheet" href="../board/style.css"><link rel="stylesheet" href="style.css"><title>운영자 시안 A · 관제 보드 — 신고·게시글</title></head><body class=""><div class="page">
+<span class="mock">시안 · 문의·신고·글·기록은 모두 예시</span>
+<h1 class="sr">운영자 시안 A · 관제 보드 — 신고·게시글</h1><header class="atop"><a class="brand" href="../board-admin.html">TOUCHLINE</a><span class="opsbadge">운영</span>
+<span class="who">운영자1 (예시) · 2단계 인증 켜짐 · 마지막 로그인 2026.12.05 08:02 <a class="btn sm line" href="login.html">로그아웃</a></span></header><nav class="atabs" aria-label="운영 메뉴"><a href="a-dashboard.html">대시보드</a><a href="a-inbox.html">문의 함 <span class="cnt n">3</span></a><a href="a-reports.html" aria-current="page">신고·게시글 <span class="cnt n">5</span></a><a href="a-dashboard.html#data">데이터 갱신 <span class="cnt n">1</span></a></nav><main class="board">
+<section class="t s12"><div class="seg" role="group" aria-label="보기"><a href="#" aria-current="true">신고 처리 5</a><a href="#posts">게시글 관리</a><a href="#">처리 기록</a></div></section>
+<section class="t s7" aria-labelledby="ar-l"><h2 id="ar-l">처리할 신고 <span class="sub">3건 이상 또는 개인정보는 자동으로 가려 둠</span></h2>
+<div class="scroll"><table class="led"><thead><tr><th scope="col">대상</th><th scope="col">사유</th><th scope="col" class="r">신고</th><th scope="col">상태</th><th scope="col">첫 신고</th></tr></thead><tbody>
+<tr class="selr"><td>글 · 태그 토론판<br><small class="meta">(예시) "○○ 이적 합의 끝났다고…"</small></td><td>루머·이적설</td><td class="r">3</td><td><span class="st warn">자동 가림</span></td><td class="n">2시간 전</td></tr>
+<tr><td>댓글 · 태그 토론판</td><td>개인정보 노출</td><td class="r">1</td><td><span class="st warn">자동 가림</span></td><td class="n">40분 전</td></tr>
+<tr><td>댓글 · 분석 노트</td><td>선수 비하</td><td class="r">2</td><td><span class="st">공개 중</span></td><td class="n">1시간 전</td></tr>
+<tr><td>한 줄 평 · 경기 후 평점</td><td>사생활</td><td class="r">1</td><td><span class="st">공개 중</span></td><td class="n">3시간 전</td></tr>
+<tr><td>글 · 태그 토론판</td><td>광고·배팅</td><td class="r">4</td><td><span class="st warn">자동 가림</span></td><td class="n">5시간 전</td></tr>
+</tbody></table></div></section>
+
+<section class="t s5" aria-labelledby="ar-d"><h2 id="ar-d">신고 내용</h2>
+<div class="msg">(예시 글) ○○ 이적 합의 끝났다고 들었음. 다음 주 발표 예정이래.</div>
+<dl class="kv" style="margin:12px 0"><dt>글쓴이</dt><dd>예시닉네임99</dd><dt>가입</dt><dd>2주 전</dd><dt>이전 조치</dt><dd>경고 0 · 가림 1</dd><dt>신고 사유</dt><dd>루머·이적설 3</dd></dl>
+<fieldset class="report" style="margin:0"><legend class="sr">처리</legend>
+<label><input type="radio" name="d">그대로 두기 <span>가림 풀기</span></label>
+<label><input type="radio" name="d" checked>가림 유지 <span>글쓴이에게 사유 알림</span></label>
+<label><input type="radio" name="d">지우기</label>
+<label><input type="radio" name="d">지우고 7일 글쓰기 정지</label></fieldset>
+<div class="field" style="margin-top:12px"><label for="why">처리 사유<span class="req">필수</span></label><input id="why" class="f" value="공식 발표 링크 없는 이적설 (규칙 3)"></div>
+<button class="btn" type="button">처리하기</button>
+<p class="meta" style="margin-top:8px">모든 처리는 누가·언제·왜 기록됩니다. 신고한 사람 정보는 글쓴이에게 보이지 않습니다.</p></section>
+
+<section class="t s12" id="posts" aria-labelledby="ar-p"><h2 id="ar-p">게시글 관리</h2>
+<div class="filters" style="margin-bottom:8px"><label class="sr" for="pq">글 검색</label><input id="pq" class="f" placeholder="제목·닉네임 검색"><div class="seg" role="group" aria-label="상태"><a href="#" aria-current="true">전체</a><a href="#">공개</a><a href="#">가림</a><a href="#">지움</a></div><button class="btn sm ghost" type="button">선택한 글 가리기</button><button class="btn sm ghost" type="button">공지로 고정</button></div>
+<div class="scroll"><table class="led"><thead><tr><th scope="col"><span class="sr">선택</span></th><th scope="col">제목</th><th scope="col">게시판</th><th scope="col">글쓴이</th><th scope="col" class="r">신고</th><th scope="col">상태</th><th scope="col">올린 때</th></tr></thead><tbody>
+<tr><td><input type="checkbox" aria-label="선택"></td><td>게시판 규칙 — 이적설·비하·배팅 광고는 바로 가립니다</td><td>토론판</td><td>운영자</td><td class="r">0</td><td><span class="st ok">공지 고정</span></td><td class="n">12.01</td></tr>
+<tr><td><input type="checkbox" aria-label="선택"></td><td>(예시) 외데가르드 수비 기여 하위권인데도…</td><td>토론판</td><td>예시회원_북런던</td><td class="r">0</td><td><span class="st">공개</span></td><td class="n">09:12</td></tr>
+<tr><td><input type="checkbox" aria-label="선택" checked></td><td>(예시) ○○ 이적 합의 끝났다고…</td><td>토론판</td><td>예시닉네임99</td><td class="r">3</td><td><span class="st warn">가림</span></td><td class="n">08:40</td></tr>
+<tr><td><input type="checkbox" aria-label="선택"></td><td>(예시) 도움 − xA −2.36은 본인 문제일까</td><td>분석 노트</td><td>예시_분석가K</td><td class="r">0</td><td><span class="st">공개</span></td><td class="n">12.04</td></tr>
+</tbody></table></div></section>
+</main><footer class="ft"><span>운영자 화면 시안. 모든 문의·신고·닉네임·수치는 예시이며 실제 기록이 아닙니다. 이 화면 주소는 검색에 나오지 않게(noindex) 합니다.</span><span>© 2026 Touchline</span></footer>
+</div></body></html>

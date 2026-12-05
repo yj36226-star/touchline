@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>터치라인 게시판·운영자 시안 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ledger/style.css">
+<style>
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
+  .brand { display: inline-block; font: 900 30px/1 "Big Shoulders Display", "Arial Narrow", sans-serif; letter-spacing: .06em; color: var(--ink); border-bottom: 2px solid var(--ink); padding-bottom: 3px; text-decoration: none; }
+  header.wrap { padding-top: 32px; padding-bottom: 24px; }
+  h1 { font-size: clamp(30px, 3.4vw, 46px); letter-spacing: -0.03em; margin: 20px 0 8px; line-height: 1.15; }
+  .intro { font-size: 17px; max-width: 70ch; margin: 0 0 6px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .jump a, .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--tile2); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px; }
+  .jump a:hover, .links a:hover { background: #2A3858; }
+  h2.part { font-size: 24px; margin: 40px 0 12px; }
+  .v { background: var(--tile); padding: 24px; margin-bottom: 8px; }
+  .v h3 { font-size: 22px; margin: 0 0 6px; }
+  .v .one { font-size: 16px; margin: 0 0 12px; max-width: 80ch; }
+  .v ul.pts { margin: 0 0 12px; padding-left: 1.2em; color: var(--ink2); font-size: 14px; max-width: 90ch; }
+  .rec { display: inline-block; background: var(--hue); color: #0A101D; font: 700 12px/1 var(--sans); padding: 5px 8px; vertical-align: 4px; margin-left: 8px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+  .shots { display: grid; grid-template-columns: 1fr 220px; gap: 8px; align-items: start; }
+  .shots figure { margin: 0; }
+  .shots .pair { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .shots img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 0; box-shadow: 0 0 0 1px #22304D; }
+  .shots .mob img { aspect-ratio: 390 / 560; }
+  figcaption { font-size: 13px; color: var(--ink2); margin-top: 4px; }
+  .note { background: var(--tile2); padding: 16px; color: var(--ink2); font-size: 14px; margin: 8px 0; }
+  .note b { color: var(--ink); }
+  @media (max-width: 900px) { .shots { grid-template-columns: 1fr; } .shots .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <span class="brand">TOUCHLINE</span>
+  <h1>게시판·운영자 페이지 시안</h1>
+  <p class="intro">자유게시판 형식 3가지(A·B·C)와 운영자 페이지 2가지(A·B), 운영자 로그인 1장. 모두 원장형(어두운 데이터 보드) 디자인입니다.</p>
+  <p class="meta">2026-12-05 · 정적 시안(눌러도 동작하지 않음) · 글·닉네임·평점·경기 점수·문의·신고는 모두 지어낸 예시 · 선수 수치는 터치라인 DB 그대로 · 앱 코드는 고치지 않았습니다. 자세한 설명과 정해야 할 것: <a href="board-admin.md">board-admin.md</a></p>
+  <nav class="jump" aria-label="바로 가기"><a href="#ba">게시판 A 태그 토론판</a><a href="#bb">게시판 B 경기 후 평점</a><a href="#bc">게시판 C 분석 노트</a><a href="#aa">운영자 A 관제 보드</a><a href="#ab">운영자 B 할 일 대기열</a><a href="#lg">운영자 로그인</a></nav>
+</header>
+
+<main class="wrap">
+  <h2 class="part">게시판 3가지 형식</h2>
+  <p class="note"><b>세 형식 모두 같은 규칙을 지킵니다.</b> 이적설·루머는 공식 발표 링크 없이는 못 올림 · 선수 인격 비하와 사생활 금지 · 배팅 링크 자동 차단 · 전화번호·메일은 자동으로 가림 · 신고 3건이면 운영자 확인 전까지 자동으로 가림 · 신고 사유 6가지 같음.</p>
+
+  <section class="v" id="ba">
+    <h3>A · 태그 토론판 <span class="rec">추천 (처음 열 때)</span></h3>
+    <p class="one">흔한 자유게시판에 "선수·구단 태그"를 붙인 형식. 태그한 글은 그 선수 페이지 아래 "팬 토론" 칸에도 이어지고, 글 옆에 태그된 선수의 터치라인 기록이 나옵니다.</p>
+    <ul class="pts"><li>익숙해서 가장 쉽게 씁니다. 만들기도 가장 쉬움.</li><li>글쓰기 때 "이적 임박" 같은 말을 자동으로 잡아 경고(올리면 가려짐).</li><li>약점: 형식이 자유로워 운영자 손이 가장 많이 갑니다.</li></ul>
+    <div class="links"><a href="board/a-list.html">목록</a><a href="board/a-view.html">글 보기·댓글·신고 창</a><a href="board/a-write.html">글쓰기</a></div>
+    <div class="shots"><div class="pair">
+      <figure><img src="shots/board-admin/board-a-list-d.jpg" alt="태그 토론판 목록 데스크톱"><figcaption>목록</figcaption></figure>
+      <figure><img src="shots/board-admin/board-a-view-d.jpg" alt="태그 토론판 글 보기 데스크톱"><figcaption>글 보기 (신고 창 열린 상태)</figcaption></figure>
+      <figure><img src="shots/board-admin/board-a-write-d.jpg" alt="태그 토론판 글쓰기 데스크톱"><figcaption>글쓰기 (이적설 경고)</figcaption></figure>
+    </div><figure class="mob"><img src="shots/board-admin/board-a-view-m.jpg" alt="태그 토론판 글 보기 모바일"><figcaption>모바일 390</figcaption></figure></div>
+  </section>
+
+  <section class="v" id="bb">
+    <h3>B · 경기 후 평점</h3>
+    <p class="one">경기가 끝나면 열리는 팬 평점(1~10)과 한 줄 평. 팬 평점 바로 옆에 그 경기 터치라인 기록(xGI 등)을 나란히 둬서 "느낌 vs 숫자"를 비교합니다.</p>
+    <ul class="pts"><li>"경기 후 분석" 원칙과 딱 맞음. 경기 중에는 닫혀 있고 종료 30분 뒤 열려 72시간 뒤 닫힘.</li><li>짧은 한 줄 평이라 길게 싸울 일이 적음. 10분 미만 출전 선수는 평점 없음.</li><li>약점: 1인 1표가 되려면 로그인이 꼭 필요. 경기가 없는 주엔 조용함.</li></ul>
+    <div class="links"><a href="board/b-list.html">경기 목록</a><a href="board/b-view.html">경기 평점 보기</a><a href="board/b-write.html">평점 매기기</a></div>
+    <div class="shots"><div class="pair">
+      <figure><img src="shots/board-admin/board-b-list-d.jpg" alt="경기 후 평점 목록 데스크톱"><figcaption>경기 목록</figcaption></figure>
+      <figure><img src="shots/board-admin/board-b-view-d.jpg" alt="경기 평점 보기 데스크톱"><figcaption>평점 보기</figcaption></figure>
+      <figure><img src="shots/board-admin/board-b-write-d.jpg" alt="평점 매기기 데스크톱"><figcaption>평점 매기기</figcaption></figure>
+    </div><figure class="mob"><img src="shots/board-admin/board-b-write-m.jpg" alt="평점 매기기 모바일"><figcaption>모바일 390</figcaption></figure></div>
+  </section>
+
+  <section class="v" id="bc">
+    <h3>C · 분석 노트</h3>
+    <p class="one">주장마다 터치라인 수치를 "근거 카드"로 붙이는 글. 카드는 쓴 날의 수치로 고정되고, 읽은 사람이 "근거 충분 / 부족"을 판정합니다. 근거 없는 글은 "의견" 라벨로 나뉩니다.</p>
+    <ul class="pts"><li>"숫자마다 근거" 라는 터치라인 차별점을 게시판까지 그대로 가져감. 다른 축구 커뮤니티와 가장 다름.</li><li>외부 근거는 구단·리그 공식 링크만, 기사 본문 복사 금지.</li><li>약점: 쓰기가 어려워 글 수가 적을 수 있음. 만들기도 가장 복잡(근거 카드 저장).</li></ul>
+    <div class="links"><a href="board/c-list.html">목록</a><a href="board/c-view.html">노트 보기</a><a href="board/c-write.html">노트 쓰기</a></div>
+    <div class="shots"><div class="pair">
+      <figure><img src="shots/board-admin/board-c-list-d.jpg" alt="분석 노트 목록 데스크톱"><figcaption>목록</figcaption></figure>
+      <figure><img src="shots/board-admin/board-c-view-d.jpg" alt="분석 노트 보기 데스크톱"><figcaption>노트 보기</figcaption></figure>
+      <figure><img src="shots/board-admin/board-c-write-d.jpg" alt="분석 노트 쓰기 데스크톱"><figcaption>노트 쓰기 (근거 카드 고르기)</figcaption></figure>
+    </div><figure class="mob"><img src="shots/board-admin/board-c-view-m.jpg" alt="분석 노트 보기 모바일"><figcaption>모바일 390</figcaption></figure></div>
+  </section>
+
+  <h2 class="part">운영자 페이지 2가지</h2>
+  <p class="note"><b>둘 다 같은 일을 합니다.</b> 새 문의·신고·글 수, 문의 함(문의하기 양식으로 받은 것), 신고·가림 처리, 게시글 관리, 이슈(content) 등록 현황, 데이터 갱신 상태(마지막 갱신·실패 기록·API 하루 예산). 공개 화면과 헷갈리지 않게 맨 위 주황 띠와 "운영" 배지를 둡니다.</p>
+
+  <section class="v" id="aa">
+    <h3>A · 관제 보드 <span class="rec">추천</span></h3>
+    <p class="one">첫 화면 한 장에 숫자 타일(새 문의·신고·글·갱신 실패) + 신고·문의 미리 보기 + 데이터 갱신 표 + API 예산 막대 + 이슈 현황. 자세한 처리는 위 탭(문의 함, 신고·게시글)에서.</p>
+    <ul class="pts"><li>사이트 화면(원장형 보드)과 같은 짜임이라 만들기 쉽고, 하루 한 번 훑어보기 좋음.</li><li>약점: 처리할 일이 많아지면 탭을 오가야 함.</li></ul>
+    <div class="links"><a href="admin/a-dashboard.html">대시보드</a><a href="admin/a-inbox.html">문의 함</a><a href="admin/a-reports.html">신고·게시글</a></div>
+    <div class="shots"><div class="pair">
+      <figure><img src="shots/board-admin/admin-a-dashboard-d.jpg" alt="관제 보드 대시보드 데스크톱"><figcaption>대시보드</figcaption></figure>
+      <figure><img src="shots/board-admin/admin-a-inbox-d.jpg" alt="관제 보드 문의 함 데스크톱"><figcaption>문의 함</figcaption></figure>
+      <figure><img src="shots/board-admin/admin-a-reports-d.jpg" alt="관제 보드 신고 처리 데스크톱"><figcaption>신고·게시글</figcaption></figure>
+    </div><figure class="mob"><img src="shots/board-admin/admin-a-dashboard-m.jpg" alt="관제 보드 대시보드 모바일"><figcaption>모바일 390</figcaption></figure></div>
+  </section>
+
+  <section class="v" id="ab">
+    <h3>B · 할 일 대기열</h3>
+    <p class="one">메일함처럼 왼쪽 메뉴 · 가운데 "오늘 할 일" 목록 · 오른쪽 상세. 문의·신고·갱신 실패를 한 줄로 섞어 급한 순(빨강 = 개인정보·권리자 삭제 요청)으로 세웁니다.</p>
+    <ul class="pts"><li>무엇부터 할지 고민할 필요가 없음. 게시판이 커져 일이 많아질 때 유리.</li><li>약점: 전체 숫자를 한눈에 보기는 A보다 덜 편함. 화면 짜임이 사이트와 달라 만들 것이 조금 더 많음.</li></ul>
+    <div class="links"><a href="admin/b-queue.html">오늘 할 일</a><a href="admin/b-posts.html">게시글 관리</a><a href="admin/b-data.html">데이터 갱신·이슈</a></div>
+    <div class="shots"><div class="pair">
+      <figure><img src="shots/board-admin/admin-b-queue-d.jpg" alt="할 일 대기열 데스크톱"><figcaption>오늘 할 일</figcaption></figure>
+      <figure><img src="shots/board-admin/admin-b-posts-d.jpg" alt="게시글 관리 데스크톱"><figcaption>게시글 관리</figcaption></figure>
+      <figure><img src="shots/board-admin/admin-b-data-d.jpg" alt="데이터 갱신과 이슈 현황 데스크톱"><figcaption>데이터 갱신·이슈</figcaption></figure>
+    </div><figure class="mob"><img src="shots/board-admin/admin-b-queue-m.jpg" alt="할 일 대기열 모바일"><figcaption>모바일 390</figcaption></figure></div>
+  </section>
+
+  <section class="v" id="lg">
+    <h3>운영자 로그인</h3>
+    <p class="one">회원 로그인과 따로 있는 문. 메일·비밀번호 다음에 인증 앱 6자리(또는 패스키). 5번 틀리면 15분 잠금, 30분 쉬면 자동 로그아웃, 모든 처리 기록 남김. 주소는 검색에 안 나오게.</p>
+    <div class="links"><a href="admin/login.html">로그인 화면</a></div>
+    <div class="shots"><figure><img src="shots/board-admin/admin-login-d.jpg" alt="운영자 로그인 데스크톱"><figcaption>데스크톱</figcaption></figure><figure class="mob"><img src="shots/board-admin/admin-login-m.jpg" alt="운영자 로그인 모바일"><figcaption>모바일 390</figcaption></figure></div>
+  </section>
+</main>
+<footer class="wrap" style="padding:32px 16px 48px"><p class="meta">시안 화면. 글·닉네임·평점·점수·문의·신고는 지어낸 예시이며 실제 사람의 의견이나 기록이 아닙니다. 사진·엠블럼 출처는 variants/README.md 와 같습니다.</p></footer>
+</body>
+</html>

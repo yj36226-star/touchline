@@ -1,0 +1,81 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ledger/style.css"><link rel="stylesheet" href="style.css"><title>게시판 시안 C · 분석 노트 — 노트 보기</title></head><body><div class="page">
+<span class="mock">시안 · 글·닉네임·점수는 예시</span>
+<header class="top"><a class="brand" href="../board-admin.html">TOUCHLINE</a>
+<nav aria-label="주 메뉴"><a href="#">구단</a><a href="#">선수</a><a href="#">이슈 모음</a><a href="#">지표 사전</a><a href="#">선수 비교</a><a href="c-list.html" aria-current="page">분석 노트</a></nav>
+<form class="tsearch" role="search"><label class="sr" for="q">선수 이름 검색</label><input id="q" placeholder="선수 이름 (한글·영문)"><button type="button">검색</button></form></header>
+<main class="board">
+<style>
+.ncard { display: grid; grid-template-columns: 1fr 150px; gap: 16px; padding: 18px 0; box-shadow: inset 0 1px 0 #22304D; }
+.ncard:first-child { box-shadow: none; }
+.ncard h3 { margin: 6px 0 6px; font-size: 18px; line-height: 1.4; }
+.ncard h3 a { color: var(--ink); text-decoration: none; }
+.ncard h3 a:hover { color: var(--hue); }
+.ncard .ex { font-size: 14px; color: var(--ink2); margin: 0; }
+.judge { font-size: 12px; color: var(--ink2); }
+.judge .bar { display: flex; height: 8px; background: var(--tile2); margin: 6px 0 4px; }
+.judge .bar span { background: var(--up); }
+.judge b { font: 700 20px var(--num); color: var(--ink); }
+.evc { background: var(--tile2); padding: 14px 16px; margin: 18px 0; box-shadow: inset 3px 0 0 var(--hue); font-size: 14px; }
+.evc .k { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.evc .k strong { font: 700 28px var(--num); }
+.evc .src { color: var(--ink2); font-size: 12px; margin: 6px 0 0; }
+.evc.ext { box-shadow: inset 3px 0 0 var(--up); }
+.evc .track { margin: 8px 0 4px; }
+.sup { font: 700 11px var(--num); color: var(--hue); vertical-align: super; margin-left: 2px; text-decoration: none; }
+.picker li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px 0; box-shadow: inset 0 1px 0 #22304D; font-size: 14px; }
+.picker li:first-child { box-shadow: none; }
+.picker b { font-family: var(--num); }
+.tb { display: flex; gap: 4px; flex-wrap: wrap; background: var(--ground); padding: 4px; }
+.tb button { background: transparent; border: 0; color: var(--ink2); min-height: 44px; padding: 0 12px; font: 500 14px var(--sans); cursor: pointer; }
+.tb button.on { background: var(--tile2); color: var(--ink); font-weight: 700; }
+@media (max-width: 700px) { .ncard { grid-template-columns: 1fr; } }
+</style>
+<article class="t s8" aria-labelledby="c-h">
+<p class="crumb"><a href="c-list.html">분석 노트</a> · 분석</p>
+<h1 id="c-h" class="pt" style="font-size:clamp(24px,2.3vw,32px);line-height:1.3">외데가르드의 '도움 − xA −2.36'은 본인 문제일까, 동료 마무리 문제일까</h1>
+<div class="author" style="margin:16px 0"><span class="ava" aria-hidden="true">예</span><span><b style="color:var(--ink)">예시_분석가K</b> · 노트 12 · 근거 충분 평균 74% · 2026.12.04</span></div>
+<ul class="chips" style="margin-bottom:12px"><li><a class="chip p" href="#">마르틴 외데가르드</a></li><li><a class="chip c" href="#"><img src="../assets/crests/ARS.svg" alt="">아스널</a></li><li><span class="lab ex">근거 4개 · 수치는 2026.12.04 스냅샷</span></li></ul>
+<div class="post">
+<p>(예시 글) 외데가르드는 이번 시즌 도움 1개로, 만든 기회(xA 3.36)에 비해 도움이 2.36 적습니다.<a class="sup" href="#e1">근거1</a> 이걸 "도움 능력이 떨어졌다"로 읽으면 안 된다고 생각합니다.</p>
+<div class="evc" id="e1"><div class="k"><span>90분당 xA · 마르틴 외데가르드</span><span class="tag tag-est" style="background:var(--tile);color:var(--ink2)">터치라인 수치</span></div>
+<div class="k"><strong>0.29</strong><span class="meta">상위 5% · 평균 0.13</span></div>
+<div class="track"><span style="width:95%"></span></div>
+<p class="src">미드필더 410분+ 117명 비교 · 출전 1,060분 · 2026.12.04 기준 · <a href="../ledger/player.html">지금 수치 보기</a></p></div>
+<p>기회를 만드는 쪽에서는 리그 최상위권이에요. 문제는 그 기회를 받는 쪽인데, 아직 13경기라 동료별로 나누면 표본이 너무 작습니다.<a class="sup" href="#e2">근거2</a></p>
+<div class="evc" id="e2" style="box-shadow:inset 3px 0 0 var(--warn)"><div class="k"><span>90분당 득점 · 미켈 메리노</span><span class="tag tag-low">표본 부족</span></div>
+<div class="k"><strong>—</strong><span class="meta">출전 338분 · 기준 410분 미만</span></div>
+<p class="src">표본이 적어 백분위를 내지 않습니다 · 2026.12.04 기준</p></div>
+<p>그래서 결론은 "아직 판단하기 이르다"입니다. 시즌 절반이 지나면 다시 보겠습니다.</p>
+</div>
+<div style="background:var(--tile2);padding:16px;margin-top:20px"><p style="margin:0 0 10px;font-weight:700">이 노트의 근거가 충분한가요?</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button">근거 충분</button><button class="btn sm ghost" type="button">근거 부족</button><span class="meta" style="align-self:center">독자 311명 · 82% 충분</span></div></div>
+<div class="acts" style="margin-top:12px"><button class="btn sm line" type="button">공유</button><button class="btn sm warnb" type="button">신고</button></div>
+
+<h2 style="margin:32px 0 8px">반론과 댓글 17</h2>
+<ul class="cmts">
+<li class="cmt"><div class="who"><span class="ava" aria-hidden="true">예</span><b>예시회원_데이터</b><span class="lab q">반론 · 근거 1</span><span>1시간 전</span></div>
+<p>(예시) 결론엔 동의하지만, 세트피스 xA를 빼고 봐야 오픈플레이 창출력이 보일 것 같아요.</p>
+<div class="evc" style="margin:8px 0"><div class="k"><span>90분당 xGI · 마르틴 외데가르드</span><strong style="font-size:20px">0.50</strong></div><p class="src">상위 9% · 미드필더 410분+ 117명 · 2026.12.05 기준</p></div>
+<div class="mini"><button type="button">공감 18</button><button type="button">답글</button><button type="button">신고</button></div></li>
+<li class="cmt gone"><div class="who"><b>가려진 댓글</b></div><p>배팅 사이트 링크가 들어 있어 자동으로 가려졌습니다.</p></li>
+</ul>
+<form style="margin-top:12px"><label class="sr" for="cm2">댓글 쓰기</label><textarea id="cm2" class="f" style="min-height:96px" placeholder="반론이라면 근거 카드를 붙여 주세요"></textarea>
+<div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm ghost" type="button">+ 근거 카드 붙이기</button><button class="btn sm" type="button">남기기</button></div></form>
+</article>
+
+<aside class="t s4" aria-labelledby="c-evl"><h2 id="c-evl">이 노트의 근거 4개</h2>
+<ol class="rules" style="list-style:none">
+<li><span class="o n">1</span><span><b>90분당 xA 0.29</b> · 외데가르드 · 터치라인</span></li>
+<li><span class="o n">2</span><span><b>출전 338분 (표본 부족)</b> · 메리노 · 터치라인</span></li>
+<li><span class="o n">3</span><span><b>도움 1 · xA 3.36</b> · 외데가르드 · FPL 공개 데이터</span></li>
+<li><span class="o n">4</span><span><b>구단 공식 발표</b> · arsenal.com 링크 · 확인 2026.12.04</span></li>
+</ol>
+<p class="note" style="margin-top:16px">근거 카드는 쓴 날 수치로 고정돼요. 지금 수치와 달라졌다면 카드 아래 "지금 수치 보기"로 비교할 수 있습니다.</p>
+<p class="okbox" style="margin-top:8px">근거 4개 모두 확인 가능한 출처입니다 (자동 검사).</p>
+</aside>
+</main>
+<footer class="ft"><span>시안 화면입니다. 글·닉네임·평점·경기 점수는 모두 지어낸 예시이며 실제 사람의 의견이 아닙니다. 선수 수치는 2026-12-05 터치라인 DB 기준.</span><span>© 2026 Touchline</span></footer>
+</div></body></html>
