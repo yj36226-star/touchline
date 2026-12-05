@@ -1,0 +1,48 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ledger/style.css"><link rel="stylesheet" href="style.css"><title>게시판 시안 A · 태그 토론판 — 글쓰기</title></head><body><div class="page">
+<span class="mock">시안 · 글·닉네임·점수는 예시</span>
+<header class="top"><a class="brand" href="../board-admin.html">TOUCHLINE</a>
+<nav aria-label="주 메뉴"><a href="#">구단</a><a href="#">선수</a><a href="#">이슈 모음</a><a href="#">지표 사전</a><a href="#">선수 비교</a><a href="a-list.html" aria-current="page">게시판</a></nav>
+<form class="tsearch" role="search"><label class="sr" for="q">선수 이름 검색</label><input id="q" placeholder="선수 이름 (한글·영문)"><button type="button">검색</button></form></header>
+<main class="board">
+
+<section class="t s8" aria-labelledby="a-w">
+<p class="crumb"><a href="a-list.html">태그 토론판</a> · 글쓰기</p>
+<h1 id="a-w" class="pt">글쓰기</h1>
+<form style="margin-top:20px">
+<div class="field"><span class="fl">분류<span class="req">필수</span></span>
+<div class="seg" role="radiogroup" aria-label="분류"><button type="button" aria-pressed="true">토론</button><button type="button" aria-pressed="false">질문</button><button type="button" aria-pressed="false">칼럼</button></div>
+<span class="hint">이적설·루머 분류는 없습니다. 확인된 소식은 이슈 모음에서 다룹니다.</span></div>
+<div class="field"><label for="t">제목<span class="req">필수</span></label><input id="t" class="f" value="(예시) 하베르츠 최근 5경기 도움 페이스는 진짜일까"><span class="count">24 / 80자</span></div>
+<div class="field"><label for="tg">선수·구단 태그<span class="opt">최대 5개</span></label>
+<input id="tg" class="f" placeholder="선수·구단 이름을 쳐서 고르기" value="하베">
+<ul class="chips" style="margin-top:4px"><li><a class="chip p" href="#">카이 하베르츠</a></li><li><a class="chip c" href="#"><img src="../assets/crests/ARS.svg" alt="">아스널</a></li></ul>
+<span class="hint">빅6 1군 선수와 구단만 고를 수 있어요. 태그는 선수 페이지의 "팬 토론" 칸과 이어집니다.</span></div>
+<div class="field"><label for="b">내용<span class="req">필수</span></label>
+<textarea id="b" class="f">(예시) 최근 5경기 90분당 도움이 0.27로 시즌 평균 0.10보다 높아요. 그런데 이적 임박이라는 얘기도 있던데</textarea>
+<span class="count">96 / 5,000자</span></div>
+<p class="warnbox" role="status"><b>올리기 전에 확인해 주세요.</b> "이적 임박"처럼 이적설로 보이는 말이 있어요. 공식 발표 링크를 붙이거나 이 문장을 지워 주세요. 그대로 올리면 운영자 확인 전까지 가려집니다.</p>
+<label class="check" style="margin-top:8px"><input type="checkbox" checked>게시판 규칙(이적설·비하·사생활·배팅 광고·개인정보 금지)을 읽었습니다</label>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" type="button">올리기</button><button class="btn ghost" type="button">임시 저장</button></div>
+</form></section>
+<aside class="t s4" aria-labelledby="a-chk"><h2 id="a-chk">올리기 전에 자동으로 보는 것</h2>
+<ul class="rules">
+<li><span class="x">!</span><span><b>이적설로 보이는 말</b> — "임박", "합의", "메디컬" 등. 공식 링크가 있으면 통과</span></li>
+<li><span class="x">!</span><span><b>배팅·홍보 링크</b> — 배팅 사이트 주소는 올릴 수 없음</span></li>
+<li><span class="x">!</span><span><b>개인정보</b> — 전화번호·메일 모양 글자는 ●●● 로 가림</span></li>
+<li><span class="x">!</span><span><b>같은 글 반복</b> — 10분 안에 비슷한 글 3개면 잠시 멈춤</span></li>
+</ul>
+<p class="note" style="margin-top:16px">자동 검사는 경고만 하고, 판단은 운영자가 합니다. 잘못 걸렸다면 문의하기로 알려 주세요.</p>
+<h2 style="margin-top:24px">이 게시판 규칙</h2><ul class="rules">
+<li><span class="o">○</span><span><b>플레이·기록 이야기</b> — 경기 안에서 보인 것과 숫자로 말해요</span></li>
+<li><span class="o">○</span><span><b>선수·구단 태그</b> — 태그를 달면 선수 페이지 아래 "팬 토론"에 함께 보입니다</span></li>
+<li><span class="x">×</span><span><b>이적설·루머</b> — 공식 발표 링크가 없으면 올릴 수 없어요. 확인된 소식은 <a href="#">이슈 모음</a>에서</span></li>
+<li><span class="x">×</span><span><b>인격 비하·사생활</b> — 외모·가족·연애·출신 언급 금지</span></li>
+<li><span class="x">×</span><span><b>배팅·광고·도배</b> — 배팅 사이트 링크는 자동으로 막힙니다</span></li>
+<li><span class="x">×</span><span><b>개인정보</b> — 전화번호·메일·실명은 자동으로 가려집니다</span></li>
+</ul></aside>
+</main>
+<footer class="ft"><span>시안 화면입니다. 글·닉네임·평점·경기 점수는 모두 지어낸 예시이며 실제 사람의 의견이 아닙니다. 선수 수치는 2026-12-05 터치라인 DB 기준.</span><span>© 2026 Touchline</span></footer>
+</div></body></html>

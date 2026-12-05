@@ -1,0 +1,88 @@
+/* 운영자 시안 공통 — 원장형 + 게시판 스타일 위에. 공개 화면과 헷갈리지 않게 위에 주황 띠·"운영" 배지 */
+body { border-top: 4px solid var(--warn); }
+.atop { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 60px; flex-wrap: wrap; }
+.opsbadge { background: var(--warn); color: #0A101D; font: 700 13px/1 var(--sans); padding: 6px 8px; }
+.atop .who { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink2); flex-wrap: wrap; }
+.atabs { display: flex; gap: 2px; padding: 0 8px 8px; overflow-x: auto; }
+.atabs a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; color: var(--ink2); text-decoration: none; background: var(--tile); white-space: nowrap; font-weight: 500; }
+.atabs a[aria-current] { color: var(--ink); background: var(--tile2); box-shadow: inset 0 -3px 0 var(--hue); font-weight: 700; }
+.cnt { background: var(--warn); color: #0A101D; font-size: 12px; font-weight: 700; padding: 2px 6px; min-width: 22px; text-align: center; }
+.kpi h2 { margin-bottom: 4px; }
+.kpi .big { font-size: clamp(36px, 3.4vw, 52px); margin: 4px 0 8px; }
+.kpi.hot { box-shadow: inset 0 3px 0 var(--hue); }
+.kpi.warn { box-shadow: inset 0 3px 0 var(--warn); }
+.kpi.warn .big { color: #FDBA74; }
+.st { display: inline-block; font: 700 12px/1 var(--sans); padding: 5px 7px; background: var(--tile2); color: var(--ink2); white-space: nowrap; }
+.st.ok { background: #0F2E1D; color: #86EFAC; }
+.st.warn { background: #3B2410; color: #FDBA74; }
+.st.bad { background: #3F1414; color: #FCA5A5; }
+.st.run { background: #1B2A4A; color: #A9C4FF; }
+.log { background: var(--ground); padding: 12px 14px; font: 13px/1.7 ui-monospace, Menlo, monospace; color: var(--ink2); white-space: pre-wrap; margin: 0 0 12px; }
+.bdg { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 150px; margin: 16px 0 8px; padding-top: 0; }
+.bdg .line90 { position: absolute; left: 0; right: 0; bottom: 118px; height: 2px; background: var(--warn); }
+.bd { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.bd span { display: block; width: 100%; max-height: 110px; background: #4A5A7A; }
+
+.bd b { font-size: 12px; color: var(--ink); order: -1; }
+.bd small { font-size: 11px; line-height: 16px; color: var(--ink2); }
+.bd span.now { background: var(--hue); }
+.bd span.stop { background: var(--warn); }
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.kpis div { background: var(--tile2); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.kpis b { font: 700 30px var(--num); }
+.kpis span { color: var(--ink2); font-size: 13px; }
+.kpis .warn b { color: #FDBA74; }
+.msg { background: var(--ground); padding: 16px; font-size: 15px; line-height: 1.7; }
+.inb .row { grid-template-columns: 1fr; padding: 0; }
+.inb .row a { display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; color: var(--ink); text-decoration: none; min-height: 44px; }
+.inb .row a b { font-size: 15px; }
+.inb .row.sel a, .selr { background: #16233F; box-shadow: inset 3px 0 0 var(--hue); }
+.inb .row a .lab { align-self: flex-start; }
+/* B: 왼쪽 메뉴 셸 */
+.shell { display: grid; grid-template-columns: 220px 1fr; gap: 8px; padding: 0 8px 8px; }
+.aside { background: var(--tile); padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; align-self: start; position: sticky; top: 8px; }
+.aside a { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; color: var(--ink2); text-decoration: none; font-size: 15px; }
+.aside a[aria-current] { background: var(--tile2); color: var(--ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--hue); }
+.aside a:hover { color: var(--ink); }
+.work { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 8px; align-content: start; }
+.q .qi { padding: 0; box-shadow: inset 0 1px 0 #22304D; }
+.q .qi:first-child { box-shadow: none; }
+.q .qi a { display: grid; grid-template-columns: 10px 1fr; gap: 12px; padding: 12px; color: var(--ink); text-decoration: none; min-height: 44px; }
+.q .qi a > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.q .qi.sel a { background: #16233F; }
+.sev { display: block; width: 10px; height: 100%; min-height: 40px; }
+.sev.r { background: #F87171; } .sev.o { background: var(--warn); } .sev.g { background: #4A5A7A; }
+.bulk { display: flex; gap: 8px; align-items: center; background: #16233F; padding: 6px 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.tl li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 12px 0 12px 16px; box-shadow: inset 3px 0 0 #2A3858; align-items: center; font-size: 15px; }
+.tl li.ok { box-shadow: inset 3px 0 0 var(--up); }
+.tl li.bad { box-shadow: inset 3px 0 0 #F87171; background: #2A1414; }
+.tl li.run { box-shadow: inset 3px 0 0 var(--hue); }
+.tl li.next { color: var(--ink2); }
+.tl li span { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* 로그인 */
+.loginpage .login { min-height: 80vh; display: grid; place-items: center; padding: 24px 8px; }
+.lg { width: min(440px, 100%); padding: 32px; }
+.lsteps { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 20px; }
+.lsteps li { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink2); padding: 8px 10px; background: var(--ground); }
+.lsteps li[aria-current] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--hue); font-weight: 700; }
+.lsteps .n { width: 24px; height: 24px; display: grid; place-items: center; background: var(--tile2); font-weight: 700; }
+.lg .field input { width: 100%; }
+.otp { margin-top: 20px; background: var(--tile2); padding: 16px; }
+.digits { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.digits input { width: 100%; text-align: center; font-size: 22px; padding: 8px 0; min-height: 52px; }
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: 1fr; }
+  .aside { flex-direction: row; overflow-x: auto; position: static; padding: 6px; }
+  .aside a { white-space: nowrap; gap: 6px; }
+  .work { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 700px) {
+  .s3 { grid-column: span 6; }
+  .kpi { padding: 16px 14px; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .atop .who { margin-left: 0; width: 100%; }
+  .lg { padding: 24px 18px; }
+}
+.scroll table.led { min-width: 640px; }

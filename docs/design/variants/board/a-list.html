@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ledger/style.css"><link rel="stylesheet" href="style.css"><title>게시판 시안 A · 태그 토론판 — 목록</title></head><body><div class="page">
+<span class="mock">시안 · 글·닉네임·점수는 예시</span>
+<header class="top"><a class="brand" href="../board-admin.html">TOUCHLINE</a>
+<nav aria-label="주 메뉴"><a href="#">구단</a><a href="#">선수</a><a href="#">이슈 모음</a><a href="#">지표 사전</a><a href="#">선수 비교</a><a href="a-list.html" aria-current="page">게시판</a></nav>
+<form class="tsearch" role="search"><label class="sr" for="q">선수 이름 검색</label><input id="q" placeholder="선수 이름 (한글·영문)"><button type="button">검색</button></form></header>
+<main class="board">
+
+<section class="t s12" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div><p class="crumb">게시판 · 시안 A</p><h1 class="pt">태그 토론판</h1><p class="meta" style="margin-top:6px">선수·구단을 태그로 묶어 이야기하는 자유게시판. 태그한 글은 그 선수 페이지 아래에도 이어집니다.</p></div>
+<a class="btn" href="a-write.html">글쓰기</a></section>
+
+<aside class="t s3" aria-labelledby="a-f"><h2 id="a-f">구단으로 보기</h2>
+<ul class="rows" style="display:grid;gap:2px">
+<li><a class="crest-cell" href="#" aria-current="true" style="color:var(--hue)">전체 <span class="meta" style="margin-left:auto">1,284</span></a></li>
+<li><a class="crest-cell" href="#"><img src="../assets/crests/ARS.svg" alt="">아스널 <span class="meta n" style="margin-left:auto">312</span></a></li>
+<li><a class="crest-cell" href="#"><img src="../assets/crests/LIV.svg" alt="">리버풀 <span class="meta n" style="margin-left:auto">268</span></a></li>
+<li><a class="crest-cell" href="#"><img src="../assets/crests/MCI.svg" alt="">맨체스터 시티 <span class="meta n" style="margin-left:auto">201</span></a></li>
+<li><a class="crest-cell" href="#"><img src="../assets/crests/MUN.svg" alt="">맨체스터 유나이티드 <span class="meta n" style="margin-left:auto">244</span></a></li>
+<li><a class="crest-cell" href="#"><img src="../assets/crests/CHE.svg" alt="">첼시 <span class="meta n" style="margin-left:auto">150</span></a></li>
+<li><a class="crest-cell" href="#"><img src="../assets/crests/TOT.svg" alt="">토트넘 홋스퍼 <span class="meta n" style="margin-left:auto">109</span></a></li>
+</ul>
+<h2 style="margin-top:24px">이번 주 많이 달린 선수 태그</h2>
+<ul class="chips"><li><a class="chip p" href="#">마르틴 외데가르드</a></li><li><a class="chip p" href="#">플로리안 비르츠</a></li><li><a class="chip p" href="#">데클런 라이스</a></li><li><a class="chip p" href="#">카이 하베르츠</a></li><li><a class="chip p" href="#">유리 틸레만스</a></li></ul>
+<p class="meta" style="margin-top:8px">숫자는 예시</p>
+</aside>
+
+<section class="t s6" aria-labelledby="a-l"><h2 id="a-l" class="sr">글 목록</h2>
+<div class="filters" style="justify-content:space-between;margin-bottom:8px">
+<div class="seg" role="group" aria-label="정렬"><a href="#" aria-current="true">최신</a><a href="#">댓글 많은</a><a href="#">공감 많은</a></div>
+<div class="seg" role="group" aria-label="분류"><a href="#" aria-current="true">전체</a><a href="#">토론</a><a href="#">질문</a><a href="#">칼럼</a></div></div>
+<ul class="rows">
+<li class="row"><div><p style="margin:0 0 6px"><span class="lab q">공지</span></p><h3><a href="#">게시판 규칙 — 이적설·비하·배팅 광고는 바로 가립니다</a></h3><p class="by">운영자 · 2026.12.01 · 고정</p></div><div class="side"></div></li>
+<li class="row"><div><p style="margin:0 0 6px"><span class="lab ">토론</span></p><h3><a href="a-view.html">외데가르드가 수비 기여 하위권인데도 선발로 나오는 이유, 숫자로 정리해 봤습니다</a></h3><ul class="chips"><li><a class="chip p" href="#">마르틴 외데가르드</a></li><li><a class="chip c" href="#"><img src="../assets/crests/ARS.svg" alt="">아스널</a></li></ul><p class="by">예시회원_북런던 · 12분 전</p></div>
+<div class="side"><span><b>38</b>댓글</span><span><b>54</b>공감</span></div></li>
+<li class="row"><div><p style="margin:0 0 6px"><span class="lab q">질문</span> <span class="lab ok">답변 채택됨</span></p><h3><a href="a-view.html">xA랑 키패스는 어떻게 다른가요? 지표 사전 보고도 헷갈려서요</a></h3><ul class="chips"><li><a class="chip c" href="#"><img src="../assets/crests/LIV.svg" alt="">리버풀</a></li></ul><p class="by">예시닉네임07 · 40분 전</p></div>
+<div class="side"><span><b>11</b>댓글</span><span><b>9</b>공감</span></div></li>
+<li class="row"><div><p style="margin:0 0 6px"><span class="lab ok">칼럼</span></p><h3><a href="a-view.html">빅6 미드필더 출전시간 분포 — 표본 부족(410분 미만) 선수가 생각보다 많다</a></h3><ul class="chips"><li><a class="chip c" href="#"><img src="../assets/crests/ARS.svg" alt="">아스널</a></li><li><a class="chip c" href="#"><img src="../assets/crests/MCI.svg" alt="">맨체스터 시티</a></li><li><a class="chip c" href="#"><img src="../assets/crests/CHE.svg" alt="">첼시</a></li></ul><p class="by">예시_분석가K · 2시간 전</p></div>
+<div class="side"><span><b>24</b>댓글</span><span><b>71</b>공감</span></div></li>
+<li class="row hidden"><div><h3>신고가 쌓여 가려진 글입니다 <span class="lab w">운영자 확인 중</span></h3><p class="by">사유: 확인 안 된 이적설 · 신고 3건 · 글쓴이에게는 사유가 안내됩니다</p></div><div class="side"></div></li>
+<li class="row"><div><p style="margin:0 0 6px"><span class="lab ">토론</span></p><h3><a href="a-view.html">틸레만스 최근 5경기 득점 페이스, 시즌 평균의 두 배 넘는데 유지될까요</a></h3><ul class="chips"><li><a class="chip p" href="#">유리 틸레만스</a></li><li><a class="chip c" href="#"><img src="../assets/crests/MUN.svg" alt="">맨체스터 유나이티드</a></li></ul><p class="by">예시회원_올드트래퍼드 · 3시간 전</p></div>
+<div class="side"><span><b>19</b>댓글</span><span><b>22</b>공감</span></div></li>
+</ul>
+<nav class="pager" aria-label="쪽"><a href="#" aria-current="page">1</a><a href="#">2</a><a href="#">3</a><a href="#">다음</a></nav>
+</section>
+
+<aside class="t s3" aria-labelledby="a-r"><h2 id="a-r">이 게시판 규칙</h2><ul class="rules">
+<li><span class="o">○</span><span><b>플레이·기록 이야기</b> — 경기 안에서 보인 것과 숫자로 말해요</span></li>
+<li><span class="o">○</span><span><b>선수·구단 태그</b> — 태그를 달면 선수 페이지 아래 "팬 토론"에 함께 보입니다</span></li>
+<li><span class="x">×</span><span><b>이적설·루머</b> — 공식 발표 링크가 없으면 올릴 수 없어요. 확인된 소식은 <a href="#">이슈 모음</a>에서</span></li>
+<li><span class="x">×</span><span><b>인격 비하·사생활</b> — 외모·가족·연애·출신 언급 금지</span></li>
+<li><span class="x">×</span><span><b>배팅·광고·도배</b> — 배팅 사이트 링크는 자동으로 막힙니다</span></li>
+<li><span class="x">×</span><span><b>개인정보</b> — 전화번호·메일·실명은 자동으로 가려집니다</span></li>
+</ul>
+<p class="note" style="margin-top:16px"><b>왜 이적설을 막나요?</b><br>터치라인은 공식 발표와 확인된 사실만 다룹니다. 게시판도 같은 원칙을 따릅니다.</p></aside>
+</main>
+<footer class="ft"><span>시안 화면입니다. 글·닉네임·평점·경기 점수는 모두 지어낸 예시이며 실제 사람의 의견이 아닙니다. 선수 수치는 2026-12-05 터치라인 DB 기준.</span><span>© 2026 Touchline</span></footer>
+</div></body></html>
