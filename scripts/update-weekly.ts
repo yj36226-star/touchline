@@ -1,6 +1,7 @@
 // 주 1회: 위키데이터(프로필·소속 이력)·커먼즈(사진 라이선스)를 새로 확인하고 매칭을 다시 돌린다 (CLAUDE.md 10장).
 // 시드 대상 선수만 조회한다. bootstrap 은 캐시(일일 갱신본)를 쓴다.
 import { createContext, step } from "./lib/context";
+import { applyNameOverrides } from "./lib/importContent";
 import { clubIdMapFromDb } from "./lib/refresh";
 import {
   resolveIdentities,
@@ -25,6 +26,8 @@ async function main() {
   const outcomes = (await step(ctx, "identity", () => resolveIdentities(ctx, elements, clubQidByFplTeam))) ?? [];
   if (outcomes.length) await upsertPlayers(ctx, outcomes, clubIdByFpl);
   const profile = await step(ctx, "wikidata", () => syncWikidataProfiles(ctx, { force: true }));
+  // 위키데이터 라벨로 nameKo 가 덮였으므로 보정을 다시 적용한다
+  await step(ctx, "names", () => applyNameOverrides(ctx));
   let misses: PhotoMiss[] = [];
   if (profile) misses = (await step(ctx, "photos", () => syncPhotos(ctx, profile.photosWanted, { force: true }))) ?? [];
   await step(ctx, "report", () =>

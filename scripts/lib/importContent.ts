@@ -2,7 +2,7 @@
 // 같은 (선수, 날짜, 출처 URL) 레코드가 이미 있으면 다시 넣지 않는다.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { contentKinds, type ContentKind } from "../../lib/db/content";
+import { contentKinds, NAME_OVERRIDES_FILE, nameOverridesFileSchema, type ContentKind, type NameOverrideEntry } from "../../lib/db/content";
 import { createIssue, createTransfer, createValuation } from "../../lib/db/writes";
 import type { Ctx } from "./context";
 import { parseIsoDate } from "./select";
@@ -26,6 +26,40 @@ export async function loadContentFiles(root: string, kind: ContentKind) {
   return out;
 }
 
+/** content/names/ko.json 을 읽어 검증한다. 파일이 없으면 빈 목록. */
+export async function loadNameOverrides(root: string): Promise<NameOverrideEntry[]> {
+  let raw: string;
+  try {
+    raw = await readFile(path.join(root, NAME_OVERRIDES_FILE), "utf8");
+  } catch {
+    return [];
+  }
+  return nameOverridesFileSchema.parse(JSON.parse(raw)).entries;
+}
+
+/** 한국어 이름 보정을 Player.nameKo 에 적용한다. 위키데이터 동기화 뒤에 불러야 보정이 이긴다. */
+export async function applyNameOverrides(ctx: Ctx, root = path.resolve(process.cwd(), "content")) {
+  let entries: NameOverrideEntry[];
+  try {
+    entries = await loadNameOverrides(root);
+  } catch (err) {
+    ctx.log.error("names", `${NAME_OVERRIDES_FILE} 검증 실패: ${err instanceof Error ? err.message : String(err)}`);
+    ctx.log.count("contentErrors");
+    return;
+  }
+  let applied = 0;
+  for (const e of entries) {
+    const r = await ctx.db.player.updateMany({ where: { slug: e.playerSlug }, data: { nameKo: e.nameKo } });
+    if (r.count === 0) {
+      ctx.log.warn("names", `${NAME_OVERRIDES_FILE}: 선수 slug 없음 ${e.playerSlug}`);
+      continue;
+    }
+    applied++;
+  }
+  ctx.log.info("names", `한국어 이름 보정 ${applied}/${entries.length}건 적용`);
+  ctx.log.count("nameOverrides", applied);
+}
+
 export async function importContent(ctx: Ctx, root = path.resolve(process.cwd(), "content")) {
   const playerBySlug = new Map((await ctx.db.player.findMany({ select: { id: true, slug: true } })).map((p) => [p.slug, p.id]));
   const clubByQid = new Map(
@@ -34,6 +68,7 @@ export async function importContent(ctx: Ctx, root = path.resolve(process.cwd(),
       c.id,
     ]),
   );
+  await applyNameOverrides(ctx, root);
   let imported = 0;
   for (const kind of Object.keys(contentKinds) as ContentKind[]) {
     let files;

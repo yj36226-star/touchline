@@ -311,3 +311,35 @@ export function positionLabelKo(p: { ko: string | null; en: string | null }): st
   const key = p.en?.toLowerCase().trim();
   return (key && POSITION_KO[key]) || p.ko || p.en;
 }
+
+const YOUTH_OR_OTHER = /under[- ]?\d+|\bU-?\d+\b|youth|olympic|amateur|\bB\b|futsal|beach|women|universiade|military|students?/i;
+
+/** "노르웨이 축구 국가대표팀" → "노르웨이", "England men's national association football team" → "England" */
+export function countryFromNationalTeamLabel(label: string | null, lang: "ko" | "en"): string | null {
+  if (!label) return null;
+  const s =
+    lang === "ko"
+      ? label.replace(/\s*(남자\s*)?(축구\s*)?국가\s*대표팀$/, "")
+      : label.replace(/\s+(men's\s+)?national\s+(association\s+)?(football|soccer)\s+team$/i, "");
+  return s.trim() && s.trim() !== label.trim() ? s.trim() : null;
+}
+
+/**
+ * 소속 이력(P54)에서 성인 국가대표팀을 고른다 (대표팀 기준 국적, 2026-12-05 사용자 결정).
+ * 연령별·올림픽·B팀은 제외. 여러 성인 대표팀이면 가장 최근에 시작한 팀.
+ * 성인 대표 경력이 없으면 null (화면은 시민권 nationality 로 대체).
+ */
+export function seniorNationalTeam(
+  entries: WikidataCareerEntry[],
+): { qid: string; nameKo: string | null; nameEn: string | null } | null {
+  const senior = entries.filter(
+    (e) => e.isNationalTeam && !YOUTH_OR_OTHER.test(e.clubEn ?? "") && !/U-?\d+|청소년|올림픽|여자/.test(e.clubKo ?? ""),
+  );
+  if (senior.length === 0) return null;
+  const pick = [...senior].sort((a, b) => (b.start?.date.getTime() ?? 0) - (a.start?.date.getTime() ?? 0))[0];
+  return {
+    qid: pick.clubQid,
+    nameKo: countryFromNationalTeamLabel(pick.clubKo, "ko"),
+    nameEn: countryFromNationalTeamLabel(pick.clubEn, "en"),
+  };
+}

@@ -73,3 +73,32 @@ export type ContentKind = keyof typeof contentKinds;
 export type TransferEntry = z.infer<typeof transferEntrySchema>;
 export type PressValuationEntry = z.infer<typeof pressValuationEntrySchema>;
 export type IssueEntry = z.infer<typeof issueEntrySchema>;
+
+// ---- 한국어 이름 보정 (content/names/ko.json) ----
+// 2026-12-05 사용자 결정: 위키데이터 한국어 라벨보다 우선 적용. 표기 선택이라 출처 필드 대신 reason.
+
+export const NAME_OVERRIDES_FILE = "names/ko.json";
+
+export const nameOverrideEntrySchema = z
+  .object({
+    playerSlug: slug,
+    nameKo: z
+      .string()
+      .trim()
+      .min(1)
+      .max(40)
+      .regex(/[가-힣]/, "한글 이름이어야 합니다"),
+    reason: z.string().trim().max(200).optional(),
+  })
+  .strict();
+
+export const nameOverridesFileSchema = z
+  .object({
+    note: z.string().optional(),
+    entries: z.array(nameOverrideEntrySchema),
+  })
+  .strict()
+  .refine((f) => new Set(f.entries.map((e) => e.playerSlug)).size === f.entries.length, {
+    message: "같은 선수(playerSlug)가 두 번 나옵니다",
+  });
+export type NameOverrideEntry = z.infer<typeof nameOverrideEntrySchema>;
