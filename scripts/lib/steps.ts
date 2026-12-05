@@ -7,10 +7,13 @@ import { upsertPhoto } from "../../lib/db/writes";
 import { BudgetExceededError, runPriorityQueue, type QueueTask } from "../../lib/sources/apiFootball";
 import { CLUB_META, NEUTRAL_CLUB_COLOR } from "../../lib/sources/clubs";
 import {
+  FPL_METRIC_FIRST_SEASON,
   positionFromElementType,
+  seasonAtLeast,
   seasonFromBootstrap,
   type FplBootstrap,
   type FplElement,
+  type FplHistoryPastRow,
   type FplHistoryRow,
 } from "../../lib/sources/fpl";
 import { matchPlayer, type FplIdentity, type MatchResult } from "../../lib/sources/matching";
@@ -100,6 +103,55 @@ export async function syncSeasonStats(ctx: Ctx, boot: FplBootstrap, snapshotAt: 
   ctx.log.info("season-stats", `${season} 리그 전체 ${rows.length}명 시즌 합계 저장`);
   ctx.log.count("seasonStatRows", rows.length);
   return season;
+}
+
+// ---------------------------------------------------------------- 구단 페이지 정보 (위키데이터)
+
+/**
+ * 대상 구단(빅4)의 경기장·창단·현재 감독·공식 사이트를 위키데이터에서 받아 ClubProfile 에 저장한다.
+ * 값마다 출처 QID 를 남긴다. 위키데이터 질의 1회 (캐시 7일).
+ */
+export async function syncClubProfiles(ctx: Ctx, shortNames: readonly string[], opts: { force?: boolean } = {}) {
+  const clubs = await ctx.db.club.findMany({ where: { shortName: { in: [...shortNames] }, fplTeamId: { not: null } } });
+  const withQid = clubs.filter((c) => c.wikidataQid);
+  for (const c of clubs.filter((c) => !c.wikidataQid)) ctx.log.warn("club-profile", `${c.shortName}: 위키데이터 QID 없음 → 구단 정보 건너뜀`);
+  if (withQid.length === 0) return;
+  const checkedAt = new Date();
+  const profiles = await ctx.wikidata.clubProfiles(
+    withQid.map((c) => c.wikidataQid!),
+    { ...opts, asOf: checkedAt },
+  );
+  for (const c of withQid) {
+    const p = profiles.get(c.wikidataQid!);
+    if (!p) {
+      ctx.log.warn("club-profile", `${c.shortName}: 위키데이터 결과 없음 (${c.wikidataQid})`);
+      continue;
+    }
+    const data = {
+      wikidataQid: p.qid,
+      foundedDate: p.founded?.date ?? null,
+      foundedPrecision: p.founded?.precision ?? null,
+      stadiumQid: p.stadium?.qid ?? null,
+      stadiumNameKo: p.stadium?.nameKo ?? null,
+      stadiumNameEn: p.stadium?.nameEn ?? null,
+      stadiumCapacity: p.stadium?.capacity ?? null,
+      headCoachQid: p.headCoach?.qid ?? null,
+      headCoachNameKo: p.headCoach?.nameKo ?? null,
+      headCoachNameEn: p.headCoach?.nameEn ?? null,
+      headCoachSince: p.headCoach?.since?.date ?? null,
+      headCoachSincePrecision: p.headCoach?.since?.precision ?? null,
+      officialWebsite: p.officialWebsite,
+      checkedAt,
+    };
+    await ctx.db.clubProfile.upsert({ where: { clubId: c.id }, create: { ...data, clubId: c.id }, update: data });
+    const missing = [!p.founded && "창단", !p.stadium && "경기장", !p.headCoach && "현재 감독"].filter(Boolean);
+    if (missing.length) ctx.log.warn("club-profile", `${c.shortName}: 위키데이터에 ${missing.join("·")} 없음 → 정보 없음`);
+    ctx.log.info(
+      "club-profile",
+      `${c.shortName}: 창단 ${p.founded?.date.toISOString().slice(0, 4) ?? "-"} / 경기장 ${p.stadium?.nameEn ?? "-"} (${p.stadium?.capacity ?? "-"}) / 감독 ${p.headCoach?.nameEn ?? "-"}`,
+    );
+    ctx.log.count("clubProfiles");
+  }
 }
 
 // ---------------------------------------------------------------- 경기 일정
@@ -217,6 +269,7 @@ export async function upsertPlayers(ctx: Ctx, outcomes: IdentityOutcome[], clubI
       birthDate: parseIsoDate(e.birth_date),
       position: positionFromElementType(e.element_type) as Position,
       currentClubId: clubIdByFpl.get(e.team) ?? null,
+      fplStatus: e.status,
       wikidataQid: qid,
       apiFootballId: result.status === "matched" ? result.apiFootballId : null,
     };
@@ -369,6 +422,7 @@ export function fplMatchStatRow(h: FplHistoryRow) {
     yellowCards: h.yellow_cards,
     redCards: h.red_cards,
     shots: null,
+    wasHome: h.was_home,
     extra: JSON.stringify({
       starts: h.starts,
       saves: h.saves,
@@ -383,38 +437,115 @@ export function fplMatchStatRow(h: FplHistoryRow) {
   };
 }
 
+/**
+ * 경기별 기록이 어느 팀으로 뛴 것인지. FPL 의 was_home 과 경기의 홈·원정 구단으로 정한다.
+ * opponent_team 이 경기 상대와 맞지 않으면(데이터 불일치) null 을 돌려 저장하지 않는다.
+ */
+export function matchStatTeams(
+  h: Pick<FplHistoryRow, "was_home" | "opponent_team">,
+  match: { homeClubId: number; awayClubId: number },
+  clubIdByFpl: Map<number, number>,
+): { clubId: number; opponentClubId: number } | null {
+  const clubId = h.was_home ? match.homeClubId : match.awayClubId;
+  const opponentClubId = h.was_home ? match.awayClubId : match.homeClubId;
+  return clubIdByFpl.get(h.opponent_team) === opponentClubId ? { clubId, opponentClubId } : null;
+}
+
+/** history_past 한 줄 → PlayerSeasonHistory 행. FPL 이 그 시즌에 집계하지 않은 지표는 0 대신 null. */
+export function seasonHistoryRow(h: FplHistoryPastRow) {
+  const s = h.season_name;
+  const expected = seasonAtLeast(s, FPL_METRIC_FIRST_SEASON.expected);
+  const detail = seasonAtLeast(s, FPL_METRIC_FIRST_SEASON.defensiveDetail);
+  return {
+    season: s,
+    source: "fpl",
+    fplCode: h.element_code,
+    minutes: h.minutes,
+    starts: seasonAtLeast(s, FPL_METRIC_FIRST_SEASON.starts) ? h.starts : null,
+    goals: h.goals_scored,
+    assists: h.assists,
+    xg: expected ? h.expected_goals : null,
+    xa: expected ? h.expected_assists : null,
+    xgi: expected ? h.expected_goal_involvements : null,
+    cleanSheets: h.clean_sheets,
+    goalsConceded: h.goals_conceded,
+    ownGoals: h.own_goals,
+    penaltiesSaved: h.penalties_saved,
+    penaltiesMissed: h.penalties_missed,
+    yellowCards: h.yellow_cards,
+    redCards: h.red_cards,
+    saves: h.saves,
+    bonus: h.bonus,
+    totalPoints: h.total_points,
+    tackles: detail ? h.tackles : null,
+    recoveries: detail ? h.recoveries : null,
+    clearancesBlocksInterceptions: detail ? h.clearances_blocks_interceptions : null,
+    defensiveContribution: seasonAtLeast(s, FPL_METRIC_FIRST_SEASON.defensiveContribution) ? h.defensive_contribution : null,
+  };
+}
+
+/**
+ * 시드 선수의 element-summary 한 번으로 (1) 이번 시즌 경기별 기록 (2) 지난 시즌 합계(history_past)를 저장한다.
+ * 추가 호출 없음.
+ */
 export async function syncPlayerHistories(ctx: Ctx, players: { id: number; fplId: number; slug: string }[], opts: { force?: boolean } = {}) {
-  const matchIdByFixture = new Map(
-    (await ctx.db.match.findMany({ where: { fplFixtureId: { not: null } }, select: { id: true, fplFixtureId: true } })).map((m) => [
-      m.fplFixtureId!,
-      m.id,
+  const matchByFixture = new Map(
+    (
+      await ctx.db.match.findMany({
+        where: { fplFixtureId: { not: null } },
+        select: { id: true, fplFixtureId: true, homeClubId: true, awayClubId: true },
+      })
+    ).map((m) => [m.fplFixtureId!, m]),
+  );
+  const clubIdByFpl = new Map(
+    (await ctx.db.club.findMany({ where: { fplTeamId: { not: null } }, select: { id: true, fplTeamId: true } })).map((c) => [
+      c.fplTeamId!,
+      c.id,
     ]),
   );
   let rows = 0;
+  let pastRows = 0;
+  let teamMismatch = 0;
   for (const p of players) {
     try {
       const { data } = await ctx.fpl.elementSummary(p.fplId, opts);
       for (const h of data.history) {
-        const matchId = matchIdByFixture.get(h.fixture);
-        if (!matchId) {
+        const match = matchByFixture.get(h.fixture);
+        if (!match) {
           ctx.log.warn("history", `${p.slug}: 경기 ${h.fixture} 가 Match 에 없음`);
           continue;
         }
-        const row = fplMatchStatRow(h);
+        const teams = matchStatTeams(h, match, clubIdByFpl);
+        if (!teams) {
+          teamMismatch++;
+          ctx.log.warn("history", `${p.slug}: 경기 ${h.fixture} 상대 팀(${h.opponent_team})이 경기 정보와 다름 → 팀 정보 비워 둠`);
+        }
+        const row = { ...fplMatchStatRow(h), clubId: teams?.clubId ?? null, opponentClubId: teams?.opponentClubId ?? null };
         await ctx.db.playerMatchStat.upsert({
-          where: { playerId_matchId_source: { playerId: p.id, matchId, source: "fpl" } },
-          create: { ...row, playerId: p.id, matchId, source: "fpl" },
+          where: { playerId_matchId_source: { playerId: p.id, matchId: match.id, source: "fpl" } },
+          create: { ...row, playerId: p.id, matchId: match.id, source: "fpl" },
           update: row,
         });
         rows++;
+      }
+      for (const h of data.history_past) {
+        const row = seasonHistoryRow(h);
+        await ctx.db.playerSeasonHistory.upsert({
+          where: { playerId_season_source: { playerId: p.id, season: row.season, source: row.source } },
+          create: { ...row, playerId: p.id },
+          update: row,
+        });
+        pastRows++;
       }
     } catch (err) {
       ctx.log.error("history", `${p.slug}: element-summary 실패 — ${String(err)}`);
       ctx.log.count("historyFailures");
     }
   }
-  ctx.log.info("history", `경기별 기록 ${rows}행 저장 (${players.length}명)`);
+  ctx.log.info("history", `경기별 기록 ${rows}행, 지난 시즌 합계 ${pastRows}행 저장 (${players.length}명)`);
   ctx.log.count("matchStatRows", rows);
+  ctx.log.count("seasonHistoryRows", pastRows);
+  if (teamMismatch) ctx.log.count("matchStatTeamMismatch", teamMismatch);
 }
 
 // ---------------------------------------------------------------- API-Football (키가 있을 때만)
