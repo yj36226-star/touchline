@@ -174,7 +174,7 @@ export async function getPlayerDetailRecord(slug: string): Promise<PlayerDetailR
   return { player, stints, transfers, valuations, issues, matchStats, appearances, season: seasonStat, pastSeasons };
 }
 
-/** 이슈 모음용: 전체 이슈 최신순 */
+/** 이슈 모음용: 전체 이슈 최신순 (선수의 현재 소속 구단 포함: 구단 거르기·칩) */
 export async function listAllIssues() {
   "use cache";
   cacheLife("hours");
@@ -189,7 +189,14 @@ export async function listAllIssues() {
       outcome: true,
       sourceUrl: true,
       sourceName: true,
-      player: { select: { slug: true, nameKo: true, nameEn: true } },
+      player: {
+        select: {
+          slug: true,
+          nameKo: true,
+          nameEn: true,
+          currentClub: { select: { id: true, nameKo: true, nameEn: true, shortName: true, color: true } },
+        },
+      },
     },
   });
 }

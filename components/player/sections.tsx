@@ -370,7 +370,7 @@ export function IssueItem({ issue, playerLink }: { issue: IssueView; playerLink?
         <h3 className="m-0 inline text-[15px] font-bold">{issue.title}</h3> — {issue.summary}
         {issue.outcome ? <span className="block text-[14px] text-ink-muted">결과: {issue.outcome}</span> : null}
       </div>
-      <ExternalLink href={issue.source.url} className="text-[13px]">
+      <ExternalLink href={issue.source.url} className="inline-flex min-h-11 items-center text-[13px]">
         출처: {issue.source.name}
       </ExternalLink>
     </article>
