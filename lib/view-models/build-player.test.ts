@@ -77,7 +77,7 @@ describe("buildPlayerDetail", () => {
     const v = buildPlayerDetail(rec, analyzeRecord(rec, league));
     expect(v.value.estimate.status).toBe("ready");
     if (v.value.estimate.status === "ready") {
-      expect(v.value.estimate.data.rangeText).toMatch(/^€[\d.]+M – €[\d.]+M$/);
+      expect(v.value.estimate.data.rangeText).toMatch(/^[\d,]+억~[\d,]+억 원$/);
       expect(v.value.estimate.data.isDraft).toBe(true);
       expect(v.value.estimate.data.methodUrl).toBe("/value/method");
       expect(v.value.estimate.data.factors.length).toBeGreaterThan(0);

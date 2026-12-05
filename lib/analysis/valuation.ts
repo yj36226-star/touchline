@@ -2,6 +2,7 @@
 // - 결과는 항상 범위(하한–상한)이고 "추정치" 라벨을 단다. 실제 시세처럼 보이게 하지 않는다.
 // - 사용자 승인 전까지 VALUATION_STATUS = "draft" → 화면에 "시안" 표시.
 import {
+  FX_NOTE,
   FX_TO_EUR,
   MINUTES_PER_MATCH,
   VALUATION_AGE_TABLE,
@@ -15,7 +16,8 @@ import {
   VALUATION_TIME,
   VALUATION_VERSION,
 } from "./config";
-import { formatEurM, formatMinutes, formatNumber } from "./metrics";
+import { formatMinutes, formatNumber } from "./metrics";
+import { eurToKrw, formatEurAsKrw, formatKrw, formatKrwRange, roundKrwEok } from "./money";
 import { pastSeasonWeight, scorePastSeason, type PastSeasonResult } from "./pastSeason";
 import { keyMetricPercentiles, type PlayerPercentiles } from "./percentiles";
 import type { Evidence, PastSeasonLine, SeasonContext, SeasonStatLine, TransferRecord } from "./types";
@@ -50,13 +52,22 @@ interface ValuationCommon {
 
 export interface ValuationEstimate extends ValuationCommon {
   available: true;
+  /** low·mid·high 의 통화. 계산·정렬·DB 저장용이며 화면에 직접 보여 주지 않는다 */
   currency: "EUR";
   /** EUR 단위 (€M 아님) */
   low: number;
   mid: number;
   high: number;
-  /** 예: "€40M – €60M" */
+  /** 화면용 원 금액 (억 원 단위로 반올림한 원 값) */
+  lowKrw: number;
+  midKrw: number;
+  highKrw: number;
+  /** 화면 표기 (원). 예: "860억~1,430억 원" */
   display: string;
+  /** 중앙값 표기 (원). 예: "약 1,140억 원" */
+  midDisplay: string;
+  /** 환산 표기. "환산 · ECB 기준환율 2026-12-04" */
+  fxNote: string;
   /** 중앙값 대비 ± 비율 */
   spread: number;
   factors: ValuationFactor[];
@@ -213,7 +224,7 @@ export function estimateValue(input: ValuationInput): ValuationResult {
   const factors: ValuationFactor[] = [];
 
   const base = VALUATION_POSITION_BASE_EUR_M[player.position];
-  factors.push({ key: "base", label: "포지션 기본값", value: base, display: `€${base}M`, defaulted: false });
+  factors.push({ key: "base", label: "포지션 기본값", value: base, display: formatEurAsKrw(base * 1_000_000), defaulted: false });
 
   const perf = performanceFactor(score);
   const pct = (w: number) => `${Math.round(w * 100)}%`;
@@ -285,7 +296,7 @@ export function estimateValue(input: ValuationInput): ValuationResult {
     key: "fee_anchor",
     label:
       anchorWeight > 0 && anchor && anchorEurM !== null
-        ? `최근 이적료 반영 ${Math.round(anchorWeight * 100)}% (${anchor.date}, ${formatEurM(anchorEurM * 1_000_000)}${anchor.currency !== "EUR" ? " 환산" : ""})`
+        ? `최근 이적료 반영 ${Math.round(anchorWeight * 100)}% (${anchor.date}, ${formatEurAsKrw(anchorEurM * 1_000_000)}, ${FX_NOTE})`
         : "최근 이적료 반영 없음 (4년 이내 공개 이적료 없음)",
     value: anchorWeight,
     display: `${Math.round(anchorWeight * 100)}%`,
@@ -306,6 +317,11 @@ export function estimateValue(input: ValuationInput): ValuationResult {
   const lowM = Math.max(VALUATION_ROUND_EUR_M, roundToStep(midEurM * (1 - spread)));
   const highM = Math.max(lowM, roundToStep(midEurM * (1 + spread)));
   const midM = roundToStep(midEurM);
+  // 화면용 원 금액: €0.5M 반올림을 거치지 않은 값에서 바로 억 원 단위로 반올림한다 (이중 반올림 방지)
+  const toKrwRounded = (eurM: number) => (roundKrwEok(eurToKrw(eurM * 1_000_000)) ?? 0) * 100_000_000;
+  const lowKrw = toKrwRounded(Math.max(VALUATION_ROUND_EUR_M, midEurM * (1 - spread)));
+  const highKrw = Math.max(lowKrw, toKrwRounded(midEurM * (1 + spread)));
+  const midKrw = Math.min(highKrw, Math.max(lowKrw, toKrwRounded(midEurM)));
 
   const evidence: Evidence[] = [
     {
@@ -362,13 +378,14 @@ export function estimateValue(input: ValuationInput): ValuationResult {
     );
   }
   if (age !== null) evidence.push({ key: "age", label: "나이", value: age, display: `만 ${age}세` });
-  if (anchor && anchorWeight > 0)
+  if (anchor && anchorWeight > 0 && anchorEurM !== null)
     evidence.push({
       key: "transfer_fee",
       label: "최근 이적료",
-      value: anchor.fee,
-      display: `${anchor.fee?.toLocaleString("ko-KR")} ${anchor.currency}`,
-      context: `${anchor.date} · ${anchor.sourceName} · ${anchor.sourceUrl}`,
+      // 원 (환산, 반올림 전)
+      value: eurToKrw(anchorEurM * 1_000_000),
+      display: formatEurAsKrw(anchorEurM * 1_000_000),
+      context: `${anchor.date} · ${FX_NOTE} · ${anchor.sourceName} · ${anchor.sourceUrl}`,
     });
 
   return {
@@ -378,7 +395,12 @@ export function estimateValue(input: ValuationInput): ValuationResult {
     low: lowM * 1_000_000,
     mid: midM * 1_000_000,
     high: highM * 1_000_000,
-    display: `${formatEurM(lowM * 1_000_000)} – ${formatEurM(highM * 1_000_000)}`,
+    lowKrw,
+    midKrw,
+    highKrw,
+    display: formatKrwRange(lowKrw, highKrw),
+    midDisplay: formatKrw(midKrw, { approx: true }),
+    fxNote: FX_NOTE,
     spread,
     factors,
     evidence,

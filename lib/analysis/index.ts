@@ -19,6 +19,7 @@ export * from "./form";
 export * from "./valuation";
 export * from "./pastSeason";
 export * from "./valueMetrics";
+export * from "./money";
 export * from "./adapters";
 export * from "./glossary";
 

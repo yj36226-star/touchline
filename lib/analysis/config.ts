@@ -169,15 +169,51 @@ export const VALUATION_SPREAD = {
 /** 범위 반올림 단위 (€M) */
 export const VALUATION_ROUND_EUR_M = 0.5;
 
-/**
- * 통화 환산 (가성비 지표·이적료 앵커용). 고정 근사치이며 화면에 "환산" 표시를 단다.
- * 기준일을 함께 적고, 바꿀 때는 docs/valuation.md 도 고친다.
- */
+// ---------------------------------------------------------------------------
+// 통화 환산 (2026-12-05 사용자 결정: 화면의 모든 금액은 한화(원)로 보여 준다).
+// 계산 내부는 EUR(€M)로 하고, 화면으로 나가는 금액만 원으로 바꾼다 (lib/analysis/money.ts).
+// 환율은 유럽중앙은행(ECB) 일일 기준환율(eurofxref-daily.xml) 고정값. 자동 갱신하지 않는다(나중에 data 몫).
+// 바꿀 때는 기준일·docs/valuation.md·content/glossary/terms.json 예시도 함께 고친다.
+// ---------------------------------------------------------------------------
+
+/** 환율 출처 이름 (화면 표기용) */
+export const FX_SOURCE_NAME = "유럽중앙은행(ECB) 기준환율";
+export const FX_SOURCE_SHORT = "ECB 기준환율";
+export const FX_SOURCE_URL = "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html";
+/** 환율 기준일 (ECB 발표일) */
+export const FX_AS_OF = "2026-12-04";
+/** 1 EUR = 1425.57 KRW (ECB 2026-12-04) */
+export const KRW_PER_EUR = 1425.57;
+/** 1 EUR = 0.83413 GBP (ECB 2026-12-04) */
+export const GBP_PER_EUR = 0.83413;
+
+/** 통화 → EUR 환산 비율 (이적료 앵커·가성비 계산용). 1 GBP = 1/0.83413 EUR */
 export const FX_TO_EUR: Record<string, number> = {
   EUR: 1,
-  GBP: 1.17,
+  GBP: 1 / GBP_PER_EUR,
 };
-export const FX_AS_OF = "2026-12-01";
+
+/** 화면의 원화 금액 옆에 붙이는 환산 표기. 예: "환산 · ECB 기준환율 2026-12-04" */
+export const FX_NOTE = `환산 · ${FX_SOURCE_SHORT} ${FX_AS_OF}`;
+
+/**
+ * 원화 금액 반올림 (억 원 단위로 표기).
+ * - 100억 원 미만: 1억 원 단위
+ * - 100억 원 이상: 10억 원 단위 (상대 오차 5% 이하)
+ * - 0.5억 원 미만: "1억 원 미만"
+ */
+export const KRW_EOK = 100_000_000;
+export const KRW_ROUND_FINE_BELOW_EOK = 100;
+export const KRW_ROUND_FINE_EOK = 1;
+export const KRW_ROUND_COARSE_EOK = 10;
+
+/**
+ * 가성비 지표 단위: "100억 원당 공격포인트".
+ * 빅4 이적료는 대체로 수백억~2천억 원이라 100억 원당으로 나누면 값이 0.x~10 사이로 읽기 좋다.
+ */
+export const VALUE_KRW_UNIT = 10_000_000_000;
+export const VALUE_KRW_UNIT_LABEL = "100억 원";
+export const VALUE_METRIC_LABEL = `${VALUE_KRW_UNIT_LABEL}당 공격포인트`;
 
 /** 최근 폼·사건 전후 비교에 쓰는 포지션별 지표 (첫 지표가 대표) */
 export const FORM_METRICS: Record<Position, MetricKey[]> = {

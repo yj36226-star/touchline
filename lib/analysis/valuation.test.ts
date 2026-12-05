@@ -124,7 +124,14 @@ describe("estimateValue", () => {
     expect(r.low).toBeLessThanOrEqual(r.mid);
     expect(r.mid).toBeLessThanOrEqual(r.high);
     expect(r.low).toBeGreaterThan(0);
-    expect(r.display).toMatch(/^€[\d.,]+M – €[\d.,]+M$/);
+    // 화면 표기는 원 ("860억~1,430억 원"), 유로 기호 없음
+    expect(r.display).toMatch(/^[\d,]+억~[\d,]+억 원$/);
+    expect(r.midDisplay).toMatch(/^약 [\d,]+억 원$/);
+    expect(r.fxNote).toBe("환산 · ECB 기준환율 2026-12-04");
+    expect(r.lowKrw).toBeLessThanOrEqual(r.midKrw);
+    expect(r.midKrw).toBeLessThanOrEqual(r.highKrw);
+    for (const f of r.factors) expect(`${f.label} ${f.display}`).not.toMatch(/[€£]|\dM\b/);
+    for (const e of r.evidence) expect(e.display).not.toMatch(/[€£]/);
     expect(r.methodDoc).toBe("docs/valuation.md");
     expect(r.factors.map((f) => f.key)).toEqual(["base", "performance", "past_season", "playing_time", "age", "contract", "fee_anchor"]);
   });
@@ -170,6 +177,22 @@ describe("estimateValue", () => {
   it("GBP 이적료는 환산해서 반영하고 라벨에 환산 표시", () => {
     const r = est({ transfers: [fee({ currency: "GBP" })] });
     expect(r.factors.find((f) => f.key === "fee_anchor")!.label).toContain("환산");
+    expect(r.factors.find((f) => f.key === "fee_anchor")!.label).toContain("ECB 기준환율 2026-12-04");
+    const ev = r.evidence.find((e) => e.key === "transfer_fee")!;
+    expect(ev.display).toMatch(/^약 [\d,]+억 원$/);
+    expect(ev.context).toContain("환산 · ECB 기준환율 2026-12-04");
+  });
+
+  it("화면용 원 금액은 EUR 범위와 맞고(반올림 차이 10억 원 이내) 포지션 기본값도 원으로", () => {
+    const r = est({ transfers: [fee()] });
+    const krw = (eur: number) => eur * 1425.57;
+    expect(Math.abs(r.lowKrw - krw(r.low))).toBeLessThan(10_000_000_000);
+    expect(Math.abs(r.highKrw - krw(r.high))).toBeLessThan(10_000_000_000);
+    // 억 원 단위로 반올림된 값
+    expect(r.lowKrw % 100_000_000).toBe(0);
+    expect(r.highKrw % 100_000_000).toBe(0);
+    // FWD 기본값 €45M × 1425.57 = 641.5억 → 약 640억 원
+    expect(est({ player: { ...player, position: "FWD" } }).factors[0].display).toBe("약 640억 원");
   });
 
   it("4년 넘은 이적료·임대·자유·비공개 이적료는 앵커로 쓰지 않는다", () => {
