@@ -29,7 +29,10 @@ export interface ProfileView {
   /** 기준일 기준 만 나이. 생년월일 없으면 null */
   age: number | null;
   birthDateText: string | null;
+  /** 대표팀 기준 국적, 없으면 시민권 국적 */
   nationality: string | null;
+  /** nationality 가 어디서 왔는지 (화면 표기: "국적(대표팀)") */
+  nationalityBasis: "national-team" | "citizenship" | null;
   footLabel: string | null;
   photo: PhotoView | null;
   /** 한 줄 요약 (analysis 담당) */
@@ -58,6 +61,8 @@ export interface EstimatedValueView {
   /** 계산 방법 문서 링크 */
   methodUrl: string;
   inputsSummary: string;
+  /** 계산 요소(계수)와 입력 근거. "계산 근거 보기"에 표시 */
+  factors: EvidenceItem[];
 }
 
 export interface PressValuationView {
@@ -70,6 +75,8 @@ export interface ValueSectionView {
   /** 최근 이적료. 기록이 없으면 null → "정보 없음" */
   latestTransfer: TransferFeeView | null;
   estimate: Analysis<EstimatedValueView>;
+  /** 공식이 사용자 승인 전이면 true → 추정가치 자리에 항상 "시안" 배지 (값이 없어도) */
+  estimateDraft: boolean;
   /** 언론 보도. 없으면 null → "정보 없음" */
   press: PressValuationView | null;
 }
@@ -105,6 +112,8 @@ export interface SampleView {
   insufficient: boolean | null;
   /** 예: "시즌 450분 미만" */
   thresholdLabel?: string;
+  /** 비교군 설명 (예: "미드필더 · 410분 이상 · 112명") */
+  poolText?: string;
 }
 
 // ── 4. 커리어 타임라인 ───────────────────────────────────────
@@ -143,10 +152,13 @@ export interface CareerView {
 export interface RadarAxisView {
   key: string;
   label: string;
-  /** 0~100 백분위 */
-  player: number;
-  /** 0~100 비교군 평균 */
-  cohort: number;
+  /** 0~100 백분위. null = 값 없음·비교 불가 (점을 중심에 둔다) */
+  player: number | null;
+  /** 0~100 비교군 평균. null = 비교 불가 */
+  cohort: number | null;
+  /** 실제 90분당 값 표기 (스크린리더 표) */
+  playerDisplay?: string;
+  cohortDisplay?: string;
 }
 
 export interface RadarView {
@@ -154,8 +166,13 @@ export interface RadarView {
   playerLabel: string;
   cohortLabel: string;
   axes: RadarAxisView[];
-  strengths: Insight[];
-  weaknesses: Insight[];
+  /** 강점·약점 요약 (근거 포함) */
+  summary: Insight;
+  /** 강점·약점 지표 이름 */
+  strengthLabels: string[];
+  weaknessLabels: string[];
+  /** 차트 aria-label */
+  ariaLabel?: string;
 }
 
 // ── 6. 스카우팅 리포트 ───────────────────────────────────────
@@ -164,6 +181,10 @@ export interface ScoutingReportView {
   strengths: Insight[];
   weaknesses: Insight[];
   overall: Insight;
+  /** 리포트 한계 안내 (예: "기준을 넘는 강점이 2개뿐이다.") */
+  notes: string[];
+  /** "이 판단의 근거"에 함께 보여 줄 기준 문장 (비교군, 표본, 기준일, 강점·약점 선정 기준) */
+  basis: string[];
 }
 
 // ── 7. 가성비 지표 ───────────────────────────────────────────
@@ -172,6 +193,8 @@ export interface ValueMetricsView {
   pointsPerMillion: { valueText: string; context?: string; evidence: EvidenceItem[] } | null;
   estimateVsFee: { valueText: string; context?: string; evidence: EvidenceItem[] } | null;
   verdict: Insight | null;
+  /** 값이 없는 이유 ("정보 없음" 대신 설명) */
+  reasons: string[];
 }
 
 // ── 8. 이슈·논란 아카이브 ────────────────────────────────────
@@ -211,6 +234,10 @@ export interface PlayerDetailView {
   value: ValueSectionView;
   sample: SampleView;
   keyMetrics: KeyMetricView[];
+  /** 결정력·창출 보조 해석 (해당될 때만) */
+  extraInsights: Insight[];
+  /** 최근 5경기 vs 시즌 (맥락 분리, CLAUDE.md 9장) */
+  recentForm: Analysis<Insight>;
   career: CareerView;
   radar: Analysis<RadarView>;
   scouting: Analysis<ScoutingReportView>;

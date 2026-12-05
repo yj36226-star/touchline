@@ -1,5 +1,5 @@
 // 홈: 선수 검색, 이번 주 주목할 선수, 가성비 랭킹 TOP 10, 오늘 경기, 선수 둘러보기.
-// 주목할 선수·가성비 랭킹은 분석 결과(analysis)가 필요해 연결 전까지 "분석 준비 중"으로 둔다.
+// 주목할 선수·가성비 랭킹은 시드 선수 전원의 분석 요약(lib/db/queries/analysis, 캐시)에서 고른다.
 import { Suspense } from "react";
 import Link from "next/link";
 import { listPlayers } from "@/lib/db/queries/players";
@@ -8,7 +8,8 @@ import { groupByClub } from "@/lib/view-models/search";
 import { PlayerSearchForm } from "@/components/layout/PlayerSearchForm";
 import { PlayerCard } from "@/components/player/PlayerCard";
 import { TodayMatches } from "@/components/home/TodayMatches";
-import { ClubChip, PendingNote, SectionCard } from "@/components/ui/primitives";
+import { FeaturedPlayers, ValueTop10 } from "@/components/home/AnalysisHighlights";
+import { ClubChip, SectionCard } from "@/components/ui/primitives";
 
 async function BrowsePlayers() {
   const players = (await listPlayers()).map(buildPlayerSummary);
@@ -45,10 +46,14 @@ export default function Home() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard id="featured" title="이번 주 주목할 선수">
-          <PendingNote>최근 경기 기록 변화가 큰 선수를 근거와 함께 고릅니다.</PendingNote>
+          <Suspense fallback={<p className="m-0 text-ink-muted">분석을 불러오는 중…</p>}>
+            <FeaturedPlayers />
+          </Suspense>
         </SectionCard>
         <SectionCard id="value-top" title="가성비 랭킹 TOP 10" aside={<Link href="/value" className="text-accent hover:underline">랭킹 페이지</Link>}>
-          <PendingNote>€1M당 공격포인트 등 가성비 지표가 계산되면 표시됩니다.</PendingNote>
+          <Suspense fallback={<p className="m-0 text-ink-muted">분석을 불러오는 중…</p>}>
+            <ValueTop10 />
+          </Suspense>
         </SectionCard>
       </div>
 

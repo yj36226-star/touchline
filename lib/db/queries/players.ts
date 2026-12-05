@@ -31,8 +31,59 @@ export async function listPlayerSlugs(): Promise<string[]> {
   return rows.map((r) => r.slug);
 }
 
+/** FplSeasonStat 에서 분석에 쓰는 필드 (lib/analysis FplSeasonStatRow 모양) */
+export const seasonStatSelect = {
+  season: true,
+  fplId: true,
+  position: true,
+  minutes: true,
+  starts: true,
+  goals: true,
+  assists: true,
+  xg: true,
+  xa: true,
+  xgi: true,
+  yellowCards: true,
+  redCards: true,
+  cleanSheets: true,
+  goalsConceded: true,
+  saves: true,
+  tackles: true,
+  recoveries: true,
+  clearancesBlocksInterceptions: true,
+  defensiveContribution: true,
+  snapshotAt: true,
+} as const;
+
+/** 선수 경기 기록 (분석 어댑터 toMatchLine 이 받는 모양 + 화면 표시용 구단 이름) */
+export const matchStatSelect = {
+  matchId: true,
+  minutes: true,
+  goals: true,
+  assists: true,
+  shots: true,
+  xg: true,
+  xa: true,
+  yellowCards: true,
+  redCards: true,
+  extra: true,
+  match: {
+    select: {
+      date: true,
+      gameweek: true,
+      finished: true,
+      homeScore: true,
+      awayScore: true,
+      homeClubId: true,
+      awayClubId: true,
+      homeClub: { select: { nameKo: true, shortName: true } },
+      awayClub: { select: { nameKo: true, shortName: true } },
+    },
+  },
+} as const;
+
 /** 가장 최근 시즌 이름 (FplSeasonStat 기준) */
-async function latestSeason(): Promise<string | null> {
+export async function latestSeason(): Promise<string | null> {
   const row = await prisma.fplSeasonStat.findFirst({ select: { season: true }, orderBy: { season: "desc" } });
   return row?.season ?? null;
 }
@@ -46,7 +97,7 @@ export async function getPlayerDetailRecord(slug: string): Promise<PlayerDetailR
   if (!player) return null;
 
   const season = await latestSeason();
-  const [stints, transfers, valuations, issues, recentStats, appearances, seasonStat] = await Promise.all([
+  const [stints, transfers, valuations, issues, matchStats, appearances, seasonStat] = await Promise.all([
     prisma.careerStint.findMany({
       where: { playerId: player.id },
       select: {
@@ -73,54 +124,22 @@ export async function getPlayerDetailRecord(slug: string): Promise<PlayerDetailR
     }),
     prisma.valuation.findMany({ where: { playerId: player.id } }),
     prisma.issue.findMany({ where: { playerId: player.id } }),
+    // 이번 시즌 끝난 경기 전부 (최근 5경기 표 + 최근 폼 vs 시즌 분석). 한 시즌 최대 38경기라 작다.
     prisma.playerMatchStat.findMany({
       where: { playerId: player.id, source: "fpl", match: { finished: true } },
       orderBy: { match: { date: "desc" } },
-      take: 5,
-      select: {
-        minutes: true,
-        goals: true,
-        assists: true,
-        shots: true,
-        xg: true,
-        xa: true,
-        match: {
-          select: {
-            date: true,
-            finished: true,
-            homeScore: true,
-            awayScore: true,
-            homeClubId: true,
-            awayClubId: true,
-            homeClub: { select: { nameKo: true } },
-            awayClub: { select: { nameKo: true } },
-          },
-        },
-      },
+      select: matchStatSelect,
     }),
     prisma.playerMatchStat.count({ where: { playerId: player.id, source: "fpl", minutes: { gt: 0 } } }),
     season && player.fplId !== null
       ? prisma.fplSeasonStat.findUnique({
           where: { season_fplId: { season, fplId: player.fplId } },
-          select: {
-            season: true,
-            position: true,
-            minutes: true,
-            starts: true,
-            goals: true,
-            assists: true,
-            xg: true,
-            xa: true,
-            cleanSheets: true,
-            goalsConceded: true,
-            saves: true,
-            snapshotAt: true,
-          },
+          select: seasonStatSelect,
         })
       : Promise.resolve(null),
   ]);
 
-  return { player, stints, transfers, valuations, issues, recentStats, appearances, season: seasonStat };
+  return { player, stints, transfers, valuations, issues, matchStats, appearances, season: seasonStat };
 }
 
 /** 이슈 아카이브용: 전체 이슈 최신순 */

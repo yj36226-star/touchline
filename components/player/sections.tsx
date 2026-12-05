@@ -17,7 +17,7 @@ import { CareerTimelineChart } from "@/components/charts/CareerTimelineChart";
 import { RadarChart } from "@/components/charts/RadarChart";
 import { EvidenceDetails, InsightText } from "@/components/ui/Evidence";
 import { TermTooltip } from "@/components/ui/TermTooltip";
-import { Badge, ExternalLink, NoData, PendingNote, SampleBadge, SectionCard } from "@/components/ui/primitives";
+import { AnalysisStatus, Badge, DraftBadge, EstimateBadge, ExternalLink, NoData, PendingNote, SampleBadge, SectionCard } from "@/components/ui/primitives";
 
 // ── 3. 핵심 지표 카드 4개 ─────────────────────────────────────
 
@@ -49,19 +49,32 @@ export function KeyMetricCard({ metric, sample }: { metric: KeyMetricView; sampl
         </div>
       ) : (
         <p className="m-0 text-[12px] text-ink-muted">
-          <TermTooltip termKey="percentile">백분위</TermTooltip>: {p.status === "empty" ? "정보 없음" : "분석 준비 중"}
+          <TermTooltip termKey="percentile">백분위</TermTooltip>: <AnalysisStatus value={p} />
         </p>
       )}
       {metric.insight.status === "ready" ? (
         <InsightText insight={metric.insight.data} />
       ) : (
-        <p className="m-0 text-[13px] text-ink-muted">해석: {metric.insight.status === "empty" ? "정보 없음" : "분석 준비 중"}</p>
+        <p className="m-0 text-[13px] text-ink-muted">
+          해석: <AnalysisStatus value={metric.insight} />
+        </p>
       )}
     </article>
   );
 }
 
-export function KeyMetricsSection({ metrics, sample }: { metrics: KeyMetricView[]; sample: SampleView }) {
+export function KeyMetricsSection({
+  metrics,
+  sample,
+  extraInsights = [],
+}: {
+  metrics: KeyMetricView[];
+  sample: SampleView;
+  extraInsights?: Insight[];
+}) {
+  const head = sample.season
+    ? `${sample.season} 시즌 리그 기록${sample.minutes !== null ? ` · 출전 ${sample.minutes.toLocaleString("ko-KR")}분` : ""} · 90분당 환산`
+    : "시즌 기록 정보 없음";
   return (
     <section aria-labelledby="metrics-title" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
@@ -69,15 +82,29 @@ export function KeyMetricsSection({ metrics, sample }: { metrics: KeyMetricView[
           핵심 지표
         </h2>
         <p className="m-0 flex items-center gap-2 text-[13px] text-ink-muted">
-          {sample.season ? `${sample.season} 시즌 리그 기록` : "시즌 기록 정보 없음"}
+          {head}
           {sample.insufficient ? <SampleBadge title={sample.thresholdLabel} /> : null}
         </p>
       </div>
+      {sample.poolText ? (
+        <p className="m-0 px-1 text-[13px] text-ink-muted">
+          <TermTooltip termKey="percentile">백분위</TermTooltip> 비교군: {sample.poolText}
+          {sample.thresholdLabel ? ` · ${sample.thresholdLabel}` : ""}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-4">
         {metrics.map((m) => (
           <KeyMetricCard key={m.key} metric={m} sample={sample} />
         ))}
       </div>
+      {extraInsights.length > 0 ? (
+        <div className="card flex flex-col gap-3">
+          <h3 className="m-0 text-[15px] font-bold">결정력 · 찬스 메이킹</h3>
+          {extraInsights.map((i) => (
+            <InsightText key={i.text} insight={i} />
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -114,7 +141,10 @@ export function CareerSection({ career, playerName }: { career: CareerView; play
               <CareerTimelineChart events={career.events} valueLine={line} untilYear={career.untilYear} label={label} />
             </div>
           </div>
-          {career.valueLine.status !== "ready" ? <PendingNote>추정가치 그래프는 분석 모듈이 연결되면 표시됩니다.</PendingNote> : null}
+          {career.valueLine.status === "pending" ? <PendingNote>추정가치 그래프는 분석 모듈이 연결되면 표시됩니다.</PendingNote> : null}
+          {career.valueLine.status === "empty" && career.valueLine.reason ? (
+            <p className="m-0 text-[13px] text-ink-muted">추정가치 선: {career.valueLine.reason}</p>
+          ) : null}
           <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3 p-0">
             {career.events.map((e, i) => (
               <li key={`${e.dateText}-${e.title}`} className="text-[14px] leading-relaxed">
@@ -144,22 +174,17 @@ export function CareerSection({ career, playerName }: { career: CareerView; play
 
 // ── 5. 포지션 맞춤 레이더 ────────────────────────────────────
 
-function InsightLine({ label, items }: { label: string; items: Insight[] }) {
-  if (items.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-2">
-      {items.map((it) => (
-        <InsightText key={it.text} insight={it} label={label} />
-      ))}
-    </div>
-  );
-}
-
 export function RadarSection({ radar, positionLabel, compareHref }: { radar: Analysis<RadarView>; positionLabel: string; compareHref: string }) {
   if (radar.status !== "ready") {
     return (
       <SectionCard id="radar" title={`${positionLabel} 맞춤 지표`} className="flex-[3_1_460px]">
-        {radar.status === "empty" ? <NoData /> : <PendingNote>같은 포지션 비교군 대비 레이더 차트가 이 자리에 표시됩니다.</PendingNote>}
+        {radar.status === "empty" ? (
+          <p className="m-0">
+            <NoData>{radar.reason ?? "정보 없음"}</NoData>
+          </p>
+        ) : (
+          <PendingNote>같은 포지션 비교군 대비 레이더 차트가 이 자리에 표시됩니다.</PendingNote>
+        )}
       </SectionCard>
     );
   }
@@ -172,15 +197,23 @@ export function RadarSection({ radar, positionLabel, compareHref }: { radar: Ana
       aside={
         <span className="flex flex-wrap gap-x-3">
           <span className="font-bold text-accent">■ {r.playerLabel}</span>
-          <span className="font-bold text-warn">┅ {r.cohortLabel}</span>
+          <span className="font-bold text-warn">┅ 비교군 평균</span>
         </span>
       }
     >
+      <p className="m-0 text-[13px] text-ink-muted">
+        축 값은 같은 포지션 안의 <TermTooltip termKey="percentile">백분위</TermTooltip>(0~100) · {r.cohortLabel}
+      </p>
       <div className="flex flex-wrap items-start gap-6">
-        <RadarChart axes={r.axes} playerLabel={r.playerLabel} cohortLabel={r.cohortLabel} title={r.title} />
+        <RadarChart axes={r.axes} playerLabel={r.playerLabel} cohortLabel={r.cohortLabel} title={r.title} ariaLabel={r.ariaLabel} />
         <div className="flex flex-1 basis-[200px] flex-col gap-3">
-          <InsightLine label="강점" items={r.strengths} />
-          <InsightLine label="약점" items={r.weaknesses} />
+          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[14px]">
+            <dt className="font-bold text-up">강점</dt>
+            <dd className="m-0">{r.strengthLabels.length > 0 ? r.strengthLabels.join(", ") : <NoData>뚜렷한 강점 없음</NoData>}</dd>
+            <dt className="font-bold text-warn">약점</dt>
+            <dd className="m-0">{r.weaknessLabels.length > 0 ? r.weaknessLabels.join(", ") : <NoData>뚜렷한 약점 없음</NoData>}</dd>
+          </dl>
+          <InsightText insight={r.summary} label="요약" />
           <Link href={compareHref} className="inline-flex min-h-11 items-center font-bold text-accent hover:underline">
             성장곡선 비교 보기 →
           </Link>
@@ -192,60 +225,92 @@ export function RadarSection({ radar, positionLabel, compareHref }: { radar: Ana
 
 // ── 6. 스카우팅 리포트 ───────────────────────────────────────
 
-export function ScoutingSection({ scouting }: { scouting: Analysis<ScoutingReportView> }) {
+function ReportList({ title, tone, items, emptyText }: { title: string; tone: "up" | "warn"; items: Insight[]; emptyText: string }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h3 className={`m-0 text-[15px] font-bold ${tone === "up" ? "text-up" : "text-warn"}`}>{title}</h3>
+      {items.length === 0 ? (
+        <p className="m-0 text-[14px]">
+          <NoData>{emptyText}</NoData>
+        </p>
+      ) : (
+        <ol className="m-0 flex list-decimal flex-col gap-3 pl-5">
+          {items.map((it) => (
+            <li key={it.text}>
+              <InsightText insight={it} />
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+export function ScoutingSection({ scouting, sample }: { scouting: Analysis<ScoutingReportView>; sample?: SampleView }) {
   if (scouting.status !== "ready") {
     return (
       <SectionCard id="scouting" title="스카우팅 리포트">
-        {scouting.status === "empty" ? <NoData /> : <PendingNote>강점 3개·약점 2개·총평이 각각의 근거 수치와 함께 표시됩니다.</PendingNote>}
+        {scouting.status === "empty" ? (
+          <p className="m-0">
+            <NoData>{scouting.reason ?? "정보 없음"}</NoData>
+          </p>
+        ) : (
+          <PendingNote>강점 3개·약점 2개·총평이 각각의 근거 수치와 함께 표시됩니다.</PendingNote>
+        )}
       </SectionCard>
     );
   }
   const s = scouting.data;
   const allEvidence = [...s.strengths, ...s.weaknesses, s.overall].flatMap((i) => i.evidence);
   return (
-    <SectionCard id="scouting" title="스카우팅 리포트" aside="모든 판단은 아래 근거 수치에서 나왔습니다">
+    <SectionCard
+      id="scouting"
+      title="스카우팅 리포트"
+      aside={
+        <span className="flex flex-wrap items-center gap-2">
+          모든 판단은 아래 근거 수치에서 나왔습니다
+          {sample?.insufficient ? <SampleBadge title={sample.thresholdLabel} /> : null}
+        </span>
+      }
+    >
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="flex flex-col gap-3">
-          <h3 className="m-0 text-[15px] font-bold text-up">강점</h3>
-          <ol className="m-0 flex list-decimal flex-col gap-3 pl-5">
-            {s.strengths.map((it) => (
-              <li key={it.text}>
-                <InsightText insight={it} />
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="flex flex-col gap-3">
-          <h3 className="m-0 text-[15px] font-bold text-warn">약점</h3>
-          <ol className="m-0 flex list-decimal flex-col gap-3 pl-5">
-            {s.weaknesses.map((it) => (
-              <li key={it.text}>
-                <InsightText insight={it} />
-              </li>
-            ))}
-          </ol>
-        </div>
+        <ReportList title="강점" tone="up" items={s.strengths} emptyText="기준을 넘는 강점 없음" />
+        <ReportList title="약점" tone="warn" items={s.weaknesses} emptyText="기준을 넘는 약점 없음" />
       </div>
       <div className="rounded-[10px] bg-[#F0F4FE] p-4">
         <h3 className="m-0 mb-1 text-[15px] font-bold">총평</h3>
-        <p className="m-0 text-[15px] leading-relaxed">{s.overall.text}</p>
+        <InsightText insight={s.overall} />
       </div>
-      <EvidenceDetails items={allEvidence} summary="이 판단의 근거" />
+      {s.notes.length > 0 ? (
+        <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-[13px] text-ink-muted">
+          {s.notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      ) : null}
+      <EvidenceDetails items={allEvidence} summary="이 판단의 근거" notes={s.basis} />
     </SectionCard>
   );
 }
 
 // ── 7. 가성비 지표 ───────────────────────────────────────────
 
-export function ValueMetricsSection({ metrics }: { metrics: Analysis<ValueMetricsView> }) {
+export function ValueMetricsSection({ metrics, draft = true }: { metrics: Analysis<ValueMetricsView>; draft?: boolean }) {
   if (metrics.status !== "ready") {
     return (
       <SectionCard id="value-metrics" title="가성비 지표" className="flex-[2_1_320px]">
-        {metrics.status === "empty" ? <NoData /> : <PendingNote>€1M당 공격포인트, 이적료 대비 추정가치가 표시됩니다.</PendingNote>}
+        {metrics.status === "empty" ? (
+          <p className="m-0">
+            <NoData>{metrics.reason ?? "정보 없음"}</NoData>
+          </p>
+        ) : (
+          <PendingNote>€1M당 공격포인트, 이적료 대비 추정가치가 표시됩니다.</PendingNote>
+        )}
       </SectionCard>
     );
   }
   const m = metrics.data;
+  const reason = m.reasons[0];
   return (
     <SectionCard id="value-metrics" title="가성비 지표" className="flex-[2_1_320px]">
       <div className="flex flex-col gap-1">
@@ -259,12 +324,15 @@ export function ValueMetricsSection({ metrics }: { metrics: Analysis<ValueMetric
             <EvidenceDetails items={m.pointsPerMillion.evidence} />
           </>
         ) : (
-          <NoData />
+          <p className="m-0 text-[14px]">
+            <NoData>정보 없음{reason ? ` · ${reason}` : ""}</NoData>
+          </p>
         )}
       </div>
       <div className="flex flex-col gap-1">
         <p className="m-0 flex items-center gap-1.5 text-[13px] font-bold text-ink-muted">
-          이적료 대비 추정가치 <span className="rounded bg-[#EEF0EA] px-1.5 py-0.5 text-[11px]">추정치</span>
+          이적료 대비 <TermTooltip termKey="estimated-value">추정가치</TermTooltip> <EstimateBadge />
+          {draft ? <DraftBadge /> : null}
         </p>
         {m.estimateVsFee ? (
           <>
@@ -275,7 +343,9 @@ export function ValueMetricsSection({ metrics }: { metrics: Analysis<ValueMetric
             <EvidenceDetails items={m.estimateVsFee.evidence} />
           </>
         ) : (
-          <NoData />
+          <p className="m-0 text-[14px]">
+            <NoData>정보 없음{reason ? ` · ${reason}` : ""}</NoData>
+          </p>
         )}
       </div>
       {m.verdict ? (
@@ -332,9 +402,10 @@ function resultClass(kind: RecentMatchView["resultKind"]) {
   return "";
 }
 
-export function RecentMatchesSection({ matches }: { matches: RecentMatchView[] }) {
+export function RecentMatchesSection({ matches, recentForm }: { matches: RecentMatchView[]; recentForm?: Analysis<Insight> }) {
   return (
     <SectionCard id="recent" title="최근 5경기 기록" aside="FPL 공개 데이터 · 경기 종료 후 갱신">
+      {recentForm?.status === "ready" ? <InsightText insight={recentForm.data} label="최근 폼 vs 시즌" /> : null}
       {matches.length === 0 ? (
         <p className="m-0">
           <NoData>경기 기록 정보 없음</NoData>
@@ -373,7 +444,7 @@ export function RecentMatchesSection({ matches }: { matches: RecentMatchView[] }
                   <td className="font-num">{m.shots ?? <NoData>-</NoData>}</td>
                   <td className="font-num">{m.xgText ?? "-"}</td>
                   <td className="text-ink-muted">
-                    {m.comment.status === "ready" ? m.comment.data.text : m.comment.status === "empty" ? "정보 없음" : "분석 준비 중"}
+                    {m.comment.status === "ready" ? m.comment.data.text : <AnalysisStatus value={m.comment} />}
                   </td>
                 </tr>
               ))}
@@ -390,15 +461,15 @@ export function PlayerSections({ view, compareHref }: { view: PlayerDetailView; 
   const name = view.profile.nameKo ?? view.profile.nameEn;
   return (
     <>
-      <KeyMetricsSection metrics={view.keyMetrics} sample={view.sample} />
+      <KeyMetricsSection metrics={view.keyMetrics} sample={view.sample} extraInsights={view.extraInsights} />
       <CareerSection career={view.career} playerName={name} />
       <div className="flex flex-wrap gap-6">
         <RadarSection radar={view.radar} positionLabel={view.profile.positionLabel} compareHref={compareHref} />
-        <ValueMetricsSection metrics={view.valueMetrics} />
+        <ValueMetricsSection metrics={view.valueMetrics} draft={view.value.estimateDraft} />
       </div>
-      <ScoutingSection scouting={view.scouting} />
+      <ScoutingSection scouting={view.scouting} sample={view.sample} />
       <IssuesSection issues={view.issues} />
-      <RecentMatchesSection matches={view.recentMatches} />
+      <RecentMatchesSection matches={view.recentMatches} recentForm={view.recentForm} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 // lib/db/queries 가 돌려주는 원자료(record) 모양.
 // Prisma 결과를 구조적으로 만족하도록 필요한 필드만 적는다.
 // 순수 변환 함수(build-player.ts)가 이 타입만 알면 되므로 테스트에서 픽스처로 바로 만들 수 있다.
+import type { FplSeasonStatRow } from "@/lib/analysis";
 
 export interface ClubRecord {
   id: number;
@@ -16,7 +17,11 @@ export interface PlayerRecord {
   nameKo: string | null;
   nameEn: string;
   birthDate: Date | null;
+  /** 시민권 (위키데이터 P27) */
   nationality: string | null;
+  /** 성인 대표팀 기준 국적. 있으면 화면에 이것을 쓴다 (2026-12-05 사용자 결정) */
+  nationalTeam: string | null;
+  fplId: number | null;
   position: "GK" | "DEF" | "MID" | "FWD";
   positionDetail: string | null;
   foot: "LEFT" | "RIGHT" | "BOTH" | null;
@@ -73,37 +78,35 @@ export interface IssueRecord {
   sourceName: string;
 }
 
+/** PlayerMatchStat + Match. 분석 어댑터(toMatchLine)에도 그대로 넘긴다 */
 export interface MatchStatRecord {
+  matchId: number;
   minutes: number;
   goals: number;
   assists: number;
   shots: number | null;
   xg: number | null;
   xa: number | null;
+  yellowCards: number;
+  redCards: number;
+  /** 소스별 추가 필드 JSON (FPL: 선방·태클 등) */
+  extra: string | null;
   match: {
     date: Date;
+    gameweek: number | null;
     finished: boolean;
     homeScore: number | null;
     awayScore: number | null;
     homeClubId: number;
     awayClubId: number;
-    homeClub: { nameKo: string };
-    awayClub: { nameKo: string };
+    homeClub: { nameKo: string; shortName: string };
+    awayClub: { nameKo: string; shortName: string };
   };
 }
 
-export interface SeasonStatRecord {
+/** FplSeasonStat 한 줄 (분석 입력 모양 + 시즌·스냅숏 시각) */
+export interface SeasonStatRecord extends FplSeasonStatRow {
   season: string;
-  position: "GK" | "DEF" | "MID" | "FWD";
-  minutes: number;
-  starts: number;
-  goals: number;
-  assists: number;
-  xg: number;
-  xa: number;
-  cleanSheets: number;
-  goalsConceded: number;
-  saves: number;
   snapshotAt: Date;
 }
 
@@ -113,8 +116,8 @@ export interface PlayerDetailRecord {
   transfers: TransferRecord[];
   valuations: ValuationRecord[];
   issues: IssueRecord[];
-  /** 최신순 */
-  recentStats: MatchStatRecord[];
+  /** 이번 시즌 끝난 경기 기록 전부, 최신순 (결장 포함). 앞 5개가 최근 5경기 */
+  matchStats: MatchStatRecord[];
   /** 시즌 출전 경기 수 (출전시간 > 0) */
   appearances: number;
   season: SeasonStatRecord | null;

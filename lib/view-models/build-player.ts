@@ -1,7 +1,21 @@
-// DB 원자료(PlayerDetailRecord) → 선수 상세 화면 모양(PlayerDetailView) 변환.
-// 순수 함수. 분석 결과는 아직 없으므로(analysis 병렬 작업 중) 분석 자리는 PENDING 으로 둔다.
-// 실제 기록(FPL·위키데이터·수동 입력)만 값으로 채우고, 해석·백분위·추정치는 만들지 않는다.
-import { PENDING, type Analysis, type ClubChip } from "./common";
+// DB 원자료(PlayerDetailRecord) + 분석 결과(PlayerAnalysis) → 선수 상세 화면 모양(PlayerDetailView) 변환.
+// 순수 함수. 실제 기록(FPL·위키데이터·수동 입력)은 그대로, 해석·백분위·추정치는 분석 결과만 옮긴다.
+// 분석 결과가 없으면(이번 시즌 기록 없음) 분석 자리는 "정보 없음"(empty)으로 둔다.
+import type { PlayerAnalysis } from "@/lib/analysis";
+import {
+  NO_ANALYSIS_REASON,
+  buildEstimateView,
+  buildKeyMetricViews,
+  buildRadarView,
+  buildSample,
+  buildScoutingView,
+  buildValueLine,
+  buildValueMetricsView,
+  estimateIsDraft,
+  matchComments,
+  toInsightView,
+} from "./build-analysis";
+import { empty, ready, type ClubChip, type Insight } from "./common";
 import {
   FOOT_LABEL,
   POSITION_LABEL,
@@ -9,18 +23,14 @@ import {
   ageOn,
   formatDate,
   formatDecimal,
-  formatInt,
   formatMoney,
-  formatMoneyRange,
   formatShortDate,
   initialsOf,
   toDecimalYear,
 } from "./format";
 import type {
   CareerEventView,
-  EstimatedValueView,
   IssueView,
-  KeyMetricView,
   PlayerDetailView,
   PlayerSummaryView,
   RecentMatchView,
@@ -36,9 +46,6 @@ import type {
   TransferRecord,
   ValuationRecord,
 } from "./records";
-
-/** 추정가치 계산 방법 안내 위치. analysis 의 공개 문서 경로가 정해지면 바꾼다. */
-export const ESTIMATE_METHOD_URL = "/glossary#estimated-value";
 
 export function clubChip(club: ClubRecord | null): ClubChip | null {
   if (!club) return null;
@@ -57,10 +64,13 @@ export function buildPlayerSummary(p: PlayerRecord): PlayerSummaryView {
   };
 }
 
-export function buildPlayerDetail(rec: PlayerDetailRecord): PlayerDetailView {
+export function buildPlayerDetail(rec: PlayerDetailRecord, analysis: PlayerAnalysis | null = null): PlayerDetailView {
   const { player } = rec;
+  const a = analysis;
   // 나이 기준일: 데이터 스냅숏 시각 (현재 시각을 읽지 않아 페이지를 정적으로 만들 수 있다)
   const asOf = rec.season?.snapshotAt ?? null;
+  const name = player.nameKo ?? player.nameEn;
+  const comments = matchComments(a);
 
   return {
     profile: {
@@ -74,7 +84,9 @@ export function buildPlayerDetail(rec: PlayerDetailRecord): PlayerDetailView {
       positionDetail: player.positionDetail,
       age: player.birthDate && asOf ? ageOn(player.birthDate, asOf) : null,
       birthDateText: player.birthDate ? formatDate(player.birthDate) : null,
-      nationality: player.nationality,
+      // 국적은 대표팀 기준 우선, 없으면 시민권 (2026-12-05 사용자 결정)
+      nationality: player.nationalTeam ?? player.nationality,
+      nationalityBasis: player.nationalTeam ? "national-team" : player.nationality ? "citizenship" : null,
       footLabel: player.foot ? FOOT_LABEL[player.foot] : null,
       photo: player.photo
         ? {
@@ -85,32 +97,30 @@ export function buildPlayerDetail(rec: PlayerDetailRecord): PlayerDetailView {
             sourcePageUrl: player.photo.sourcePageUrl,
           }
         : null,
-      summary: PENDING,
+      summary: a ? ready(toInsightView(a.insights.headline)) : empty(NO_ANALYSIS_REASON),
     },
     value: {
       latestTransfer: latestTransfer(rec.transfers),
-      estimate: latestEstimate(rec.valuations),
+      estimate: buildEstimateView(a),
+      estimateDraft: estimateIsDraft(a),
       press: latestPress(rec.valuations),
     },
-    sample: {
-      season: rec.season?.season ?? null,
-      minutes: rec.season?.minutes ?? null,
-      // 표본 부족 기준은 lib/analysis/config.ts 가 정한다. 연결 전에는 판단하지 않는다.
-      insufficient: null,
-    },
-    keyMetrics: buildKeyMetrics(rec),
+    sample: buildSample(rec, a),
+    keyMetrics: buildKeyMetricViews(player.position, a),
+    extraInsights: a ? a.insights.extra.map(toInsightView) : [],
+    recentForm: a ? ready(toInsightView(a.form.insight)) : empty(NO_ANALYSIS_REASON),
     career: {
       events: buildCareerEvents(rec.stints, rec.transfers),
-      valueLine: PENDING,
+      valueLine: buildValueLine(rec.valuations),
       untilYear: asOf ? toDecimalYear(asOf) : null,
       sourceNote: "소속 이력: 위키데이터(커뮤니티 편집, 오류 가능) · 이적: 구단 공식 발표 등 출처 링크",
     },
-    radar: PENDING,
-    scouting: PENDING,
-    valueMetrics: PENDING,
+    radar: buildRadarView(a, name),
+    scouting: buildScoutingView(a),
+    valueMetrics: buildValueMetricsView(a),
     issues: rec.issues
       .slice()
-      .sort((a, b) => b.date.getTime() - a.date.getTime())
+      .sort((x, y) => y.date.getTime() - x.date.getTime())
       .map(
         (i): IssueView => ({
           dateText: formatDate(i.date),
@@ -122,7 +132,13 @@ export function buildPlayerDetail(rec: PlayerDetailRecord): PlayerDetailView {
           source: { url: i.sourceUrl, name: i.sourceName },
         }),
       ),
-    recentMatches: rec.recentStats.slice(0, 5).map((s) => buildRecentMatch(s, player.currentClubId)),
+    recentMatches: rec.matchStats.slice(0, 5).map((s) => {
+      const comment: Insight | undefined = comments.get(s.matchId);
+      return {
+        ...buildRecentMatch(s, player.currentClubId),
+        comment: comment ? ready(comment) : empty(a ? "코멘트 없음" : NO_ANALYSIS_REASON),
+      };
+    }),
     dataAsOfText: asOf ? `${formatDate(asOf)} FPL 데이터 기준` : null,
   };
 }
@@ -150,74 +166,6 @@ function latestPress(valuations: ValuationRecord[]): PressValuationView | null {
     asOfText: formatDate(v.asOf),
     source: { url: v.sourceUrl, name: v.sourceName ?? "출처" },
   };
-}
-
-function latestEstimate(valuations: ValuationRecord[]): Analysis<EstimatedValueView> {
-  const v = valuations
-    .filter((x) => x.type === "estimate" && x.amountLow !== null && x.amountHigh !== null && x.calcVersion)
-    .sort((a, b) => b.asOf.getTime() - a.asOf.getTime())[0];
-  if (!v || v.amountLow === null || v.amountHigh === null || !v.calcVersion) return PENDING;
-  return {
-    status: "ready",
-    data: {
-      rangeText: formatMoneyRange(v.amountLow, v.amountHigh, v.currency),
-      asOfText: formatDate(v.asOf),
-      calcVersion: v.calcVersion,
-      // 사용자 승인 여부는 analysis 플래그로 받는다. 받기 전까지는 안전하게 "시안"으로 표시.
-      isDraft: true,
-      methodUrl: ESTIMATE_METHOD_URL,
-      inputsSummary: "나이·출전시간·공격포인트·xG·계약기간·최근 이적료 기준",
-    },
-  };
-}
-
-function buildKeyMetrics(rec: PlayerDetailRecord): KeyMetricView[] {
-  const s = rec.season;
-  const apps = rec.appearances;
-  const metric = (m: Omit<KeyMetricView, "percentile" | "insight">): KeyMetricView => ({
-    ...m,
-    percentile: PENDING,
-    insight: PENDING,
-  });
-  const minutesCard = metric({
-    key: "minutes",
-    label: "출전시간",
-    valueText: s ? `${formatInt(s.minutes)}분` : null,
-    detail: s ? `${formatInt(apps)}경기 출전 · 선발 ${formatInt(s.starts)}회` : undefined,
-  });
-
-  if (rec.player.position === "GK") {
-    return [
-      minutesCard,
-      metric({ key: "saves", label: "선방", valueText: s ? formatInt(s.saves) : null }),
-      metric({ key: "clean_sheets", label: "클린시트", termKey: "clean-sheet", valueText: s ? formatInt(s.cleanSheets) : null }),
-      metric({ key: "goals_conceded", label: "실점", valueText: s ? formatInt(s.goalsConceded) : null }),
-    ];
-  }
-  return [
-    metric({
-      key: "goal_involvements",
-      label: "공격포인트",
-      termKey: "attacking-points",
-      valueText: s ? formatInt(s.goals + s.assists) : null,
-      detail: s ? `${formatInt(s.goals)}골 ${formatInt(s.assists)}도움` : undefined,
-    }),
-    metric({
-      key: "xg",
-      label: "기대득점",
-      termKey: "xg",
-      valueText: s ? formatDecimal(s.xg, 2) : null,
-      detail: s ? `실제 득점 ${formatInt(s.goals)}` : undefined,
-    }),
-    metric({
-      key: "xa",
-      label: "기대도움",
-      termKey: "xa",
-      valueText: s ? formatDecimal(s.xa, 2) : null,
-      detail: s ? `실제 도움 ${formatInt(s.assists)}` : undefined,
-    }),
-    minutesCard,
-  ];
 }
 
 /**
@@ -270,7 +218,7 @@ export function buildCareerEvents(stints: StintRecord[], transfers: TransferReco
   return events.sort((a, b) => a.year - b.year);
 }
 
-export function buildRecentMatch(s: MatchStatRecord, clubId: number | null): RecentMatchView {
+export function buildRecentMatch(s: MatchStatRecord, clubId: number | null): Omit<RecentMatchView, "comment"> {
   const m = s.match;
   const isHome = clubId !== null && m.homeClubId === clubId;
   const isAway = clubId !== null && m.awayClubId === clubId;
@@ -303,6 +251,5 @@ export function buildRecentMatch(s: MatchStatRecord, clubId: number | null): Rec
     assists: s.assists,
     shots: s.shots,
     xgText: formatDecimal(s.xg, 2),
-    comment: PENDING,
   };
 }
