@@ -79,3 +79,12 @@
 
 - 추정가치 v0: 이번 시즌 기록에 지난 시즌 기록(FPL `history_past`)도 섞는다. 공식 승인 전까지 화면에 "추정치" + "시안" 표시를 붙여 보여 준다.
 - 사진: 음뵈모·자케 사진(라이선스 검토 기록 없음)은 내리지 않고 유지한다.
+
+## 2026-12-05 Phase 2b frontend (분석 연결)
+
+- 분석 결과 → 화면 모양 번역은 `lib/view-models/build-analysis.ts` 한 곳에서만 한다. 화면 컴포넌트는 `lib/analysis` 타입을 직접 쓰지 않고, 해석 문장은 분석 모듈이 만든 것만 옮긴다(새 문장을 만들지 않음).
+- 리그 비교군(같은 시즌 `FplSeasonStat` 전체)은 `lib/db/queries/analysis.ts` 의 `getLeagueData()` 가 `'use cache'` + `cacheTag("players")` 로 한 번 읽어 선수 상세·홈·랭킹이 같이 쓴다. 분석 기준일은 현재 시각이 아니라 FPL 스냅숏 시각(정적 생성 유지).
+- 분석 결과가 없으면(이번 시즌 FPL 기록 없음) 분석 자리를 "분석 준비 중"(pending)이 아니라 "정보 없음 + 이유"(empty)로 둔다.
+- `/value/method`: `docs/valuation.md` 를 새 의존성 없이 작은 마크다운 해석기(`lib/view-models/markdown.ts`)로 블록 → React 글자로만 그린다. HTML 문자열을 만들지 않아 문서 안 HTML 은 글자로 보이고, 링크는 http(s)·사이트 내부 경로만 허용.
+- `next.config.ts` `images.remotePatterns`: `upload.wikimedia.org`·`thumb.wikimedia.org` 의 `/wikipedia/commons/**` 만 허용 (사진은 커먼즈만 쓰는 규칙과 같게). 다른 호스트는 이미지 최적화가 400 으로 거절.
+- 용어 툴팁 풀이는 `content/glossary/terms.json`(analysis 스키마)을 빌드 때 읽는다(`lib/view-models/terms.ts`). 툴팁 숨김은 `display:none` — `visibility:hidden` 은 모바일에서 화면 끝 툴팁이 가로 넘침을 만들었다.
