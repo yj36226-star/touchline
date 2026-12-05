@@ -11,7 +11,9 @@ import {
   CLUB_PHOTO_ALIASES,
   clubAliasesFromName,
   evaluateCandidate,
+  chooseSubcategories,
   mentions,
+  PHOTO_THRESHOLDS,
   pickPhoto,
   shortlistCandidates,
   type PickContext,
@@ -164,6 +166,20 @@ export async function improvePhotos(
     };
     try {
       const listed = category ? await client.categoryFiles(category, { force: opts.force }) : [];
+      // 바로 든 파일이 적으면 하위 카테고리("… in 2025", "… by year" 아래)에서 최근·현재 구단 것을 더 본다
+      if (category && listed.length < PHOTO_THRESHOLDS.subcategoryBelow) {
+        const first = chooseSubcategories(await client.subcategories(category, { force: opts.force }), pickCtx);
+        let names = first.chosen;
+        if (names.length < PHOTO_THRESHOLDS.maxSubcategories && first.grouping.length) {
+          const nested = chooseSubcategories(await client.subcategories(first.grouping[0], { force: opts.force }), pickCtx);
+          names = [...names, ...nested.chosen].slice(0, PHOTO_THRESHOLDS.maxSubcategories);
+        }
+        for (const sub of names) {
+          const more = await client.categoryFiles(sub, { force: opts.force, maxFiles: 50 });
+          for (const f of more) if (!listed.some((x) => x.fileName === f.fileName)) listed.push(f);
+        }
+        if (names.length) ctx.log.info("photos", `${p.slug}: 하위 카테고리도 봄: ${names.join(", ")}`);
+      }
       prepared.push({ p, pickCtx, category, listed: listed.length, shortlist: shortlistCandidates(listed, pickCtx) });
     } catch (err) {
       // 후보를 못 받으면 아무것도 바꾸지 않는다 (지금 사진 유지)

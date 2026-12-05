@@ -10,6 +10,7 @@ import {
   parseTakenDate,
   pickPhoto,
   shortlistCandidates,
+  chooseSubcategories,
   type PickContext,
 } from "./photoPick";
 
@@ -261,5 +262,46 @@ describe("사진 고르기", () => {
     const a = pickPhoto(p18National, pages, ctx).chosen?.file.fileName;
     const b = pickPhoto(p18National, [...pages].reverse(), ctx).chosen?.file.fileName;
     expect(a).toBe(b);
+  });
+});
+
+describe("하위 카테고리", () => {
+  it("현재 구단 이름, 그다음 최근 연도 순. 국가대표·예전 구단·오래된 연도는 뺀다", () => {
+    const r = chooseSubcategories(
+      [
+        "Declan Rice by year",
+        "Declan Rice in 2019",
+        "Declan Rice in 2025",
+        "Declan Rice in 2026",
+        "Declan Rice with England national football team",
+        "Declan Rice with West Ham United F.C.",
+        "Declan Rice with Arsenal F.C.",
+      ],
+      { ...ctx, playerName: "Declan Rice", ownCategory: "Declan Rice", formerClubAliases: ["West Ham United"] },
+    );
+    expect(r.chosen).toEqual(["Declan Rice with Arsenal F.C.", "Declan Rice in 2026"]);
+    expect(r.grouping).toEqual(["Declan Rice by year"]);
+  });
+
+  it("하위 카테고리 목록 조회 (가짜 HTTP)", async () => {
+    const h = fakeHttp([{ body: { query: { categorymembers: [{ title: "Category:Declan Rice by year" }] } } }]);
+    const r = await createPhotoCandidateClient(h.cfg, 0).subcategories("Declan Rice");
+    expect(r).toEqual(["Declan Rice by year"]);
+    const u = new URL(h.calls[0].url);
+    expect(u.searchParams.get("cmtype")).toBe("subcat");
+    expect(u.searchParams.get("cmtitle")).toBe("Category:Declan Rice");
+  });
+});
+
+describe("이름 없는 사진·전시물", () => {
+  it("제목에 이름이 없고 잘라 낸 사진도 아니면 바꾸지 않는다", () => {
+    const noName = file({ fileName: "Manchester United v Brentford, 28 July 2021 (12).jpg", dateTaken: "2025-07-28" });
+    const p18 = file({ fileName: "Bukayo Saka England v Ghana 2026.jpg", categories: ["2026 FIFA World Cup"] });
+    const r = pickPhoto(p18, [p18, { ...noName, fileName: "Arsenal v Brentford, 28 July 2025 (12).jpg" }], ctx);
+    expect(r.kind).toBe("keep");
+  });
+
+  it("박물관 전시물은 사람 사진이 아니다", () => {
+    expect(evaluateCandidate(file({ fileName: "National Football Museum displays 2.jpg" }), ctx).eligible).toBe(false);
   });
 });

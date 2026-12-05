@@ -436,6 +436,10 @@ const CANDIDATE_PROPS = {
   iiextmetadatafilter: "LicenseShortName|LicenseUrl|Artist|DateTimeOriginal|Categories|ImageDescription",
 };
 
+const subcatResponseSchema = z.object({
+  query: z.object({ categorymembers: z.array(z.object({ title: z.string() })) }).optional(),
+});
+
 /** "Bukayo Saka" · "Category:Bukayo_Saka" → "Category:Bukayo Saka" */
 export function categoryTitle(name: string): string {
   const n = name.replace(/^Category:/i, "").replace(/_/g, " ").trim();
@@ -494,6 +498,28 @@ export function createPhotoCandidateClient(cfg: HttpClientConfig, minIntervalMs 
         if (f) f.categories = [...new Set([...f.categories, ...cats])];
       }
       return [...byName.values()].slice(0, max);
+    },
+    /** 하위 카테고리 이름 ("Category:" 없이). 최대 200개 */
+    async subcategories(category: string, opts: { force?: boolean } = {}): Promise<string[]> {
+      const qs = new URLSearchParams({
+        action: "query",
+        format: "json",
+        formatversion: "2",
+        list: "categorymembers",
+        cmtitle: categoryTitle(category),
+        cmtype: "subcat",
+        cmlimit: "200",
+      });
+      const r = await fetchJson(cfg, "commons", `${COMMONS_API}?${qs}`, {
+        ttlMs: COMMONS_TTL_MS,
+        force: opts.force,
+        timeoutMs: 20_000,
+        retries: 3,
+        beforeNetwork,
+      });
+      return subcatResponseSchema
+        .parse(r.data)
+        .query?.categorymembers.map((m) => m.title.replace(/^Category:/, "")) ?? [];
     },
     /** 파일 이름으로 후보 정보 (P18·사람이 고른 파일). 한 번에 최대 50개 */
     async fileInfo(fileNames: string[], opts: { force?: boolean } = {}): Promise<Map<string, CandidateFile>> {

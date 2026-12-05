@@ -42,6 +42,29 @@ export const PHOTO_WEIGHTS = {
   multiplePeople: -6,
 } as const;
 
+/** 사진 묶음 카테고리를 더 내려가 볼 이름 ("Declan Rice by year" → "Declan Rice in 2025") */
+const GROUPING_SUBCAT = /\bby (?:year|season|club|team|month)\b/i;
+
+/**
+ * 하위 카테고리 고르기: 현재 구단 이름이 있는 것, 그다음 최근 연도("in 2025") 순. 국가대표·유소년·예전 구단은 뺀다.
+ * 묶음 카테고리("by year")는 따로 돌려준다 (한 단계 더 내려가 볼 것)
+ */
+export function chooseSubcategories(subcats: string[], ctx: PickContext, max: number = PHOTO_THRESHOLDS.maxSubcategories) {
+  const grouping = subcats.filter((c) => GROUPING_SUBCAT.test(c));
+  const scored = subcats
+    .filter((c) => !GROUPING_SUBCAT.test(c))
+    .filter((c) => !NATIONAL_WORDS.test(c) && !YOUTH_WORDS.test(c) && !countryMatch(c))
+    .map((c) => {
+      const year = Number(c.match(/\b((?:19|20)\d{2})\b/)?.[1] ?? 0);
+      const club = mentions(c, ctx.currentClubAliases);
+      const former = !club && mentions(c, ctx.formerClubAliases);
+      return { c, year, club, former };
+    })
+    .filter((x) => !x.former && (x.club || x.year >= ctx.today.getUTCFullYear() - 3))
+    .sort((a, b) => Number(b.club) - Number(a.club) || b.year - a.year || (a.c < b.c ? -1 : 1));
+  return { chosen: scored.slice(0, max).map((x) => x.c), grouping };
+}
+
 export const PHOTO_THRESHOLDS = {
   /** 세로 사진 기준: 높이 ≥ 너비 × 이 값 */
   portraitRatio: 1.1,
@@ -52,11 +75,15 @@ export const PHOTO_THRESHOLDS = {
   undatedJoinRecentYears: 3,
   /** 카테고리 목록(가벼운 정보)에서 점수 순으로 추려 상세 정보를 받을 파일 수 (선수당) */
   shortlist: 10,
+  /** 선수 카테고리에 바로 든 파일이 이보다 적으면 하위 카테고리("… in 2025", "… by year")도 본다 */
+  subcategoryBelow: 10,
+  /** 하위 카테고리는 이 수까지만 연다 (요청 수 제한) */
+  maxSubcategories: 2,
 } as const;
 
 /** 사람 사진이 아닌 것 (제목 기준) */
 const NON_PERSON =
-  /\b(logo|crest|badge|emblem|stadium|arena|signature|autograph|statue|mural|sticker|trading card|banner|graffiti|wax figure|map|diagram|chart|ticket|programme)\b/i;
+  /\b(logo|crest|badge|emblem|stadium|arena|signature|autograph|statue|mural|sticker|trading card|banner|graffiti|wax figure|museum|display|exhibit\w*|map|diagram|chart|ticket|programme)\b/i;
 /** 여러 사람이 찍힌 사진일 가능성이 큰 제목 */
 const GROUP_WORDS = /\b(team photo|squad|line-?up|players|teammates|training session|celebrat\w*|trophy|parade|champions|huddle)\b/i;
 const NATIONAL_WORDS =
@@ -387,7 +414,16 @@ export function shortlistCandidates(files: CandidateFile[], ctx: PickContext, si
 /** 바꿔도 될 만큼 확실한 후보인가 */
 export function isConfident(c: ScoredCandidate, ctx: PickContext): boolean {
   const f = c.features;
-  return c.eligible && f.singlePerson && !f.nationalTeam && !f.youth && f.currentClubConfirmed && (ctx.categoryFromWikidata || f.nameInTitle);
+  // 제목에 이름이 없으면 잘라 낸 사진만 (경기 전경·전시물 같은 사진을 피한다)
+  return (
+    c.eligible &&
+    f.singlePerson &&
+    !f.nationalTeam &&
+    !f.youth &&
+    f.currentClubConfirmed &&
+    (f.nameInTitle || f.cropped) &&
+    (ctx.categoryFromWikidata || f.nameInTitle)
+  );
 }
 
 /**
@@ -424,7 +460,7 @@ export function pickPhoto(baselineFile: CandidateFile | null, candidates: Candid
   if (confident.length) return { kind: "new", chosen: confident[0], baseline, why: "대표 사진이 없어 현재 구단 사진으로 채움" };
   if (ctx.categoryFromWikidata) {
     const fallback = scored
-      .filter((c) => c.eligible && c.features.singlePerson && !c.features.nationalTeam && !c.features.youth)
+      .filter((c) => c.eligible && c.features.singlePerson && !c.features.nationalTeam && !c.features.youth && (c.features.nameInTitle || c.features.cropped))
       .sort(compare);
     if (fallback.length) return { kind: "new", chosen: fallback[0], baseline, why: "대표 사진이 없어 한 사람 사진으로 채움" };
   }
