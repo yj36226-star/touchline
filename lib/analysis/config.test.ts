@@ -6,7 +6,10 @@ import {
   MIN_MINUTES_FLOOR,
   RADAR_METRICS,
   VALUATION_STATUS,
+  RATING_MIN_MINUTES_FLOOR,
+  VALUATION_PAST,
   minMinutesForPool,
+  ratingMinMinutes,
   reportMetrics,
 } from "./config";
 import { METRICS } from "./metrics";
@@ -49,5 +52,23 @@ describe("지표 목록", () => {
   });
   it("추정가치는 사용자 승인 전까지 시안", () => {
     expect(VALUATION_STATUS).toBe("draft");
+  });
+});
+
+describe("ratingMinMinutes (평가 보류 기준)", () => {
+  it("표본 기준의 절반, 최소 180분", () => {
+    expect(ratingMinMinutes(0)).toBe(RATING_MIN_MINUTES_FLOOR);
+    expect(ratingMinMinutes(13)).toBe(205);
+    expect(ratingMinMinutes(38)).toBe(599);
+  });
+  it("항상 표본 기준 이하", () => {
+    for (let gw = 0; gw <= 38; gw++) expect(ratingMinMinutes(gw)).toBeLessThanOrEqual(minMinutesForPool(gw));
+  });
+});
+
+describe("VALUATION_PAST", () => {
+  it("지난 시즌 비중 상한은 1 미만 (이번 시즌 점수가 있으면 항상 섞인다)", () => {
+    expect(VALUATION_PAST.maxWeight).toBeLessThan(1);
+    expect(VALUATION_PAST.minuteWeight).toBeGreaterThan(0);
   });
 });

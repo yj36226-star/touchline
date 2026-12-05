@@ -8,7 +8,7 @@ import {
   WEAKNESS_MAX_PERCENTILE,
   reportMetrics,
 } from "./config";
-import { confidenceFor, metricEvidence, metricInsight, minutesEvidence } from "./insights";
+import { confidenceFor, metricEvidence, metricInsight, minutesEvidence, withheldEvidence, withheldReason } from "./insights";
 import { formatMinutes, josa } from "./metrics";
 import { POSITION_LABEL, pickMetrics, type ComparisonPool, type MetricPercentile, type PlayerPercentiles } from "./percentiles";
 import type { Insight, MetricGroup, SampleInfo, SeasonContext } from "./types";
@@ -69,7 +69,8 @@ export function buildScoutingReport(pp: PlayerPercentiles, ctx: SeasonContext): 
   );
 
   const notes: string[] = [];
-  if (candidates.length === 0) notes.push("비교할 수 있는 지표가 없어 강점·약점을 고르지 않았다.");
+  if (pp.ratingWithheld) notes.push(withheldReason(pp, "강점·약점 선정"));
+  else if (candidates.length === 0) notes.push("비교할 수 있는 지표가 없어 강점·약점을 고르지 않았다.");
   else {
     const shortfall = (kind: string, n: number, rule: string) =>
       n === 0 ? `${rule}인 ${kind}이 없다.` : `${rule}인 ${kind}이 ${n}개뿐이다.`;
@@ -78,13 +79,16 @@ export function buildScoutingReport(pp: PlayerPercentiles, ctx: SeasonContext): 
     if (weaknesses.length < REPORT_WEAKNESS_COUNT)
       notes.push(shortfall("약점", weaknesses.length, `백분위 ${WEAKNESS_MAX_PERCENTILE} 이하`));
   }
-  if (pp.sample.lowSample) notes.push("표본 부족: 출전이 쌓이면 결과가 크게 바뀔 수 있다.");
+  if (pp.sample.lowSample && !pp.ratingWithheld) notes.push("표본 부족: 출전이 쌓이면 결과가 크게 바뀔 수 있다.");
 
   const pos = POSITION_LABEL[pp.position];
   const names = (ms: MetricPercentile[]) => ms.map((m) => m.shortLabel).join("·");
   let text: string;
   let id: string;
-  if (candidates.length === 0) {
+  if (pp.ratingWithheld) {
+    id = "summary.withheld";
+    text = withheldReason(pp, "총평");
+  } else if (candidates.length === 0) {
     id = "summary.no-data";
     text = "비교할 데이터가 부족해 총평을 미룬다.";
   } else if (strengths.length > 0 && weaknesses.length > 0) {
@@ -100,7 +104,7 @@ export function buildScoutingReport(pp: PlayerPercentiles, ctx: SeasonContext): 
     id = "summary.balanced";
     text = `같은 포지션 ${pos}와 비교해 모든 지표가 평균권이다.`;
   }
-  if (pp.sample.lowSample) {
+  if (pp.sample.lowSample && !pp.ratingWithheld) {
     id = `${id}.low-sample`;
     text = `출전 ${formatMinutes(pp.sample.minutes)}으로 표본이 적어 참고용이다. ${text}`;
   }
@@ -112,7 +116,9 @@ export function buildScoutingReport(pp: PlayerPercentiles, ctx: SeasonContext): 
     summary: {
       id,
       text,
-      evidence: [...picked.map((m) => metricEvidence(m, pp)), minutesEvidence(pp.sample)],
+      evidence: pp.ratingWithheld
+        ? [withheldEvidence(pp)]
+        : [...picked.map((m) => metricEvidence(m, pp)), minutesEvidence(pp.sample)],
       confidence: candidates.length === 0 ? "low" : confidenceFor(pp.sample),
       tone: "neutral",
       lowSample: pp.sample.lowSample,
@@ -128,6 +134,7 @@ export function buildScoutingReport(pp: PlayerPercentiles, ctx: SeasonContext): 
         `비교군: ${pp.pool.description} (선수 본인 제외)`,
         `기간: ${ctx.season} 시즌 ${ctx.gameweeksPlayed}라운드까지 (기준일 ${ctx.asOf})`,
         "모든 수치는 90분당 환산값",
+        `평가 기준: 출전 ${formatMinutes(pp.ratingMinMinutes)} 미만이면 백분위·강점·약점을 내지 않음`,
         `강점: 같은 포지션 백분위 ${STRENGTH_MIN_PERCENTILE} 이상 / 약점: ${WEAKNESS_MAX_PERCENTILE} 이하`,
         `같은 묶음(득점·창출·수비·골키핑) 지표는 최대 ${REPORT_MAX_PER_GROUP}개까지`,
         "데이터 출처: FPL 공개 데이터",

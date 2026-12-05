@@ -43,7 +43,7 @@ describe("buildRadar", () => {
     expect(r.summary.confidence).toBe("low");
   });
   it("표본 부족이면 참고용 문구", () => {
-    const r = buildRadar(computePercentiles({ ...attacker, minutes: 200 }, league, CTX));
+    const r = buildRadar(computePercentiles({ ...attacker, minutes: 300 }, league, CTX));
     expect(r.lowSample).toBe(true);
     expect(r.summary.text.startsWith("표본이 적어 참고용이다.")).toBe(true);
   });

@@ -78,7 +78,13 @@ describe("computeValueMetrics", () => {
       factors: [],
       evidence: [],
       missingInputs: [],
-      calcVersion: "v0-draft",
+      calcVersion: "v0.1-draft",
+      blend: {
+        currentScore: 60,
+        past: { used: false, season: "2025/26", minutes: null, reason: "지난 시즌(2025/26) 프리미어리그 기록 없음" },
+        pastWeight: 0,
+        score: 60,
+      },
     } satisfies ValuationResult;
     const v = run([t()], estimate);
     expect(v.feeVsEstimate).toMatchObject({ low: 0.8, high: 1.2, label: "추정치", statusLabel: "시안" });

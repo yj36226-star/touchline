@@ -62,7 +62,7 @@ describe("computePercentiles", () => {
   });
 
   it("표본 부족 선수도 백분위는 내되 lowSample 표시", () => {
-    const p = statLine({ fplId: 1, minutes: 200, goals: 1 });
+    const p = statLine({ fplId: 1, minutes: 300, goals: 1 });
     const pp = computePercentiles(p, league, CTX);
     expect(pp.sample.lowSample).toBe(true);
     expect(pp.metrics.find((m) => m.key === "goals_p90")!.percentile).not.toBeNull();

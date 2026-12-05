@@ -14,7 +14,7 @@ import {
   roundToStep,
   type ValuationEstimate,
 } from "./valuation";
-import type { TransferRecord } from "./types";
+import type { PastSeasonLine, TransferRecord } from "./types";
 
 const league = pool("MID", 20);
 const player = { ...league[15], fplId: 1, minutes: 1170 };
@@ -28,6 +28,28 @@ const fee = (o: Partial<TransferRecord> = {}): TransferRecord => ({
   type: "PERMANENT",
   sourceUrl: "https://example.com/EXAMPLE",
   sourceName: "EXAMPLE 구단 발표",
+  ...o,
+});
+
+/** 지난 시즌 합계 (pool 의 i 번째 선수와 같은 90분당 수준, 3,000분) */
+const past = (o: Partial<PastSeasonLine> = {}, i = 15): PastSeasonLine => ({
+  season: "2025/26",
+  minutes: 3000,
+  starts: 33,
+  goals: (i * 3000) / 900,
+  assists: (i * 3000) / 900,
+  xg: (i * 3000) / 900,
+  xa: (i * 3000) / 900,
+  xgi: (2 * i * 3000) / 900,
+  yellowCards: 0,
+  redCards: 0,
+  cleanSheets: 0,
+  goalsConceded: 0,
+  saves: 0,
+  tackles: (i * 2 * 3000) / 900,
+  recoveries: (i * 5 * 3000) / 900,
+  clearancesBlocksInterceptions: (i * 3 * 3000) / 900,
+  defensiveContribution: (i * 10 * 3000) / 900,
   ...o,
 });
 
@@ -95,35 +117,42 @@ describe("estimateValue", () => {
     expect(r.label).toBe("추정치");
     expect(r.status).toBe("draft");
     expect(r.statusLabel).toBe("시안");
-    expect(r.calcVersion).toBe("v0-draft");
+    expect(r.calcVersion).toBe("v0.1-draft");
+    expect(r.version).toBe("v0.1");
     expect(r.low).toBeLessThanOrEqual(r.mid);
     expect(r.mid).toBeLessThanOrEqual(r.high);
     expect(r.low).toBeGreaterThan(0);
     expect(r.display).toMatch(/^€[\d.,]+M – €[\d.,]+M$/);
     expect(r.methodDoc).toBe("docs/valuation.md");
-    expect(r.factors.map((f) => f.key)).toEqual(["base", "performance", "playing_time", "age", "contract", "fee_anchor"]);
+    expect(r.factors.map((f) => f.key)).toEqual(["base", "performance", "past_season", "playing_time", "age", "contract", "fee_anchor"]);
   });
 
   it("공식 그대로: 기본값 × 성과 × 출전 × 나이 × 계약", () => {
     const r = est();
-    const product = r.factors.slice(0, 5).reduce((a, f) => a * f.value, 1);
+    const product = r.factors
+      .filter((f) => ["base", "performance", "playing_time", "age", "contract"].includes(f.key))
+      .reduce((a, f) => a * f.value, 1);
     expect(r.mid / 1_000_000).toBeCloseTo(roundToStep(product), 5);
   });
 
   it("누락 입력은 기록하고 범위를 넓힌다", () => {
-    const full = est({ contractEnd: "2030-06-30", transfers: [fee()] });
+    const full = est({ contractEnd: "2030-06-30", transfers: [fee()], pastSeasons: [past()], league });
     const none = est({ birthDate: null });
     expect(full.missingInputs).toEqual([]);
     expect(full.spread).toBeCloseTo(VALUATION_SPREAD.base);
-    expect(none.missingInputs).toEqual(["나이", "계약기간", "최근 이적료"]);
+    expect(none.missingInputs).toEqual(["지난 시즌 기록", "나이", "계약기간", "최근 이적료"]);
     expect(none.spread).toBeCloseTo(
-      VALUATION_SPREAD.base + VALUATION_SPREAD.noAge + VALUATION_SPREAD.noContract + VALUATION_SPREAD.noFeeAnchor,
+      VALUATION_SPREAD.base +
+        VALUATION_SPREAD.noPastSeason +
+        VALUATION_SPREAD.noAge +
+        VALUATION_SPREAD.noContract +
+        VALUATION_SPREAD.noFeeAnchor,
     );
     expect(none.factors.find((f) => f.key === "age")!.defaulted).toBe(true);
   });
 
   it("표본 부족이면 범위를 더 넓히되 최대치를 넘지 않는다", () => {
-    const lowP = { ...player, minutes: 200 };
+    const lowP = { ...player, minutes: 300 };
     const r = est({ player: lowP, percentiles: computePercentiles(lowP, league, CTX), birthDate: null });
     expect(r.spread).toBeLessThanOrEqual(VALUATION_SPREAD.max);
     expect(r.spread).toBe(VALUATION_SPREAD.max);
@@ -170,9 +199,95 @@ describe("estimateValue", () => {
     expect(r.available).toBe(false);
   });
 
+  it("평가 보류(출전 극소) + 지난 시즌 없음 → 추정 안 함, 사유에 평가 기준", () => {
+    const tiny = { ...player, minutes: 12, goals: 1 };
+    const r = estimateValue({ ...base, player: tiny, percentiles: computePercentiles(tiny, league, CTX), league });
+    expect(r.available).toBe(false);
+    if (!r.available) expect(r.reason).toContain("평가 기준");
+  });
+
   it("하한은 0 이하로 내려가지 않는다", () => {
     const weak = statLine({ fplId: 2, minutes: 420 });
     const r = est({ player: weak, percentiles: computePercentiles(weak, league, CTX), birthDate: "1985-01-01" });
     expect(r.low).toBeGreaterThan(0);
+  });
+});
+
+describe("지난 시즌 혼합 (v0.1)", () => {
+  const weakNow = { ...league[3], fplId: 1, minutes: 1170 };
+  const weakPp = computePercentiles(weakNow, league, CTX);
+  const withPast = (o: Partial<Parameters<typeof estimateValue>[0]> = {}) =>
+    est({ player: weakNow, percentiles: weakPp, league, ...o });
+
+  it("지난 시즌이 좋으면 중앙값이 오르고, 혼합 점수는 두 시즌 사이다", () => {
+    const now = withPast();
+    const mixed = withPast({ pastSeasons: [past({}, 19)] });
+    expect(mixed.mid).toBeGreaterThan(now.mid);
+    expect(mixed.blend.past.used).toBe(true);
+    if (mixed.blend.past.used) {
+      expect(mixed.blend.score).toBeGreaterThan(mixed.blend.currentScore!);
+      expect(mixed.blend.score).toBeLessThan(mixed.blend.past.past.score);
+    }
+    expect(mixed.blend.pastWeight).toBeCloseTo(1500 / (1500 + 1170), 5);
+  });
+
+  it("지난 시즌 반영은 계수·근거에 드러난다", () => {
+    const r = withPast({ pastSeasons: [past({}, 19)] });
+    const f = r.factors.find((x) => x.key === "past_season")!;
+    expect(f.defaulted).toBe(false);
+    expect(f.label).toContain("2025/26");
+    expect(r.factors.find((x) => x.key === "performance")!.label).toContain("지난 시즌");
+    const keys = r.evidence.map((e) => e.key);
+    expect(keys).toEqual(
+      expect.arrayContaining(["current_key_metric_percentile_mean", "past_key_metric_percentile_mean", "past_minutes"]),
+    );
+    expect(r.missingInputs).not.toContain("지난 시즌 기록");
+  });
+
+  it("지난 시즌이 없으면 이번 시즌만 쓰고 범위를 넓힌다", () => {
+    const r = withPast();
+    expect(r.blend.pastWeight).toBe(0);
+    expect(r.factors.find((x) => x.key === "past_season")!.defaulted).toBe(true);
+    expect(r.missingInputs).toContain("지난 시즌 기록");
+    const mixed = withPast({ pastSeasons: [past({}, 3)] });
+    expect(r.spread - mixed.spread).toBeCloseTo(VALUATION_SPREAD.noPastSeason, 5);
+  });
+
+  it("이번 시즌 표본 부족을 지난 시즌이 보완하면 범위 확대가 줄어든다", () => {
+    const lowP = { ...player, minutes: 300 };
+    const lowPp = computePercentiles(lowP, league, CTX);
+    const alone = est({ player: lowP, percentiles: lowPp, league, contractEnd: "2030-06-30", transfers: [fee()] });
+    const helped = est({
+      player: lowP,
+      percentiles: lowPp,
+      league,
+      contractEnd: "2030-06-30",
+      transfers: [fee()],
+      pastSeasons: [past()],
+    });
+    expect(alone.spread).toBeCloseTo(VALUATION_SPREAD.base + VALUATION_SPREAD.lowSample + VALUATION_SPREAD.noPastSeason, 5);
+    expect(helped.spread).toBeCloseTo(VALUATION_SPREAD.base + VALUATION_SPREAD.lowSampleWithPast, 5);
+  });
+
+  it("이번 시즌 평가 보류(출전 극소)면 지난 시즌만 쓴다", () => {
+    const tiny = { ...player, minutes: 100 };
+    const r = est({ player: tiny, percentiles: computePercentiles(tiny, league, CTX), league, pastSeasons: [past()] });
+    expect(r.blend.currentScore).toBeNull();
+    expect(r.blend.pastWeight).toBe(1);
+    expect(r.factors.find((x) => x.key === "past_season")!.label).toContain("지난 시즌만");
+    // 출전 계수는 이번 시즌 출전 비율 그대로 (역할 축소 반영)
+    expect(r.factors.find((x) => x.key === "playing_time")!.value).toBeLessThan(0.6);
+  });
+
+  it("이번 시즌 0분이면 지난 시즌이 있어도 추정하지 않는다", () => {
+    const zero = { ...player, minutes: 0 };
+    const r = estimateValue({
+      ...base,
+      player: zero,
+      percentiles: computePercentiles(zero, league, CTX),
+      league,
+      pastSeasons: [past()],
+    });
+    expect(r.available).toBe(false);
   });
 });

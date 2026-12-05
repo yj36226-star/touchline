@@ -140,3 +140,29 @@ export interface SplitEvent {
   label: string;
   sourceUrl?: string;
 }
+
+/**
+ * 지난 시즌 프리미어리그 합계 한 줄 (FPL element-summary 의 history_past → data 의 PlayerSeasonHistory 모양).
+ * - 프리미어리그 시즌만 있다. 그 시즌 포지션·구단 정보는 없다 (현재 포지션으로 비교한다).
+ * - FPL 이 그 시즌에 집계하지 않은 지표는 0 이 아니라 null:
+ *   xG·xA·xGI·선발은 2022/23 부터, 수비 기여는 2024/25 부터, 태클·볼 회수·CBI 는 2025/26 부터.
+ */
+export interface PastSeasonLine {
+  season: string; // 예: "2025/26"
+  minutes: number;
+  starts: number | null;
+  goals: number;
+  assists: number;
+  xg: number | null;
+  xa: number | null;
+  xgi: number | null;
+  yellowCards: number;
+  redCards: number;
+  cleanSheets: number;
+  goalsConceded: number;
+  saves: number;
+  tackles: number | null;
+  recoveries: number | null;
+  clearancesBlocksInterceptions: number | null;
+  defensiveContribution: number | null;
+}
