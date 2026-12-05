@@ -58,3 +58,13 @@
 - API-Football: 키를 받은 뒤 현재 시즌 조회 가능 여부를 확인하고 결정.
 - 배포 DB(Postgres) 전환: 배포 직전(Phase 4).
 - codex(security) 사용량 한도: 기다리기 (gpt-6-luna 전환 안 함).
+
+## 2026-12-05 Phase 1b data
+
+- 사진 라이선스 허용 목록에 퍼블릭 도메인 추가(`commons.ts`·zod·CHECK). 커먼즈 LicenseShortName "Public domain"·"PD"·"Public Domain Mark 1.0" 을 "Public domain" 으로 정규화. 촬영자(또는 출처 기관) 필수는 그대로.
+- `Player.nationalTeam`·`nationalTeamQid` 추가(기존 `nationality` 는 시민권 그대로). 위키데이터 P54 의 성인 국가대표팀(연령별·올림픽·B팀 제외) 중 가장 최근 시작한 팀. 성인 대표 경력이 없으면 null → 화면은 `nationality` 로 대체.
+- 한국어 이름 보정: `content/names/ko.json`(zod: 한글 포함, slug 중복·모르는 필드 거부). 위키데이터 동기화 뒤 `applyNameOverrides` 가 적용(seed·daily 의 content 단계, weekly).
+- 시드 기준: 구단별 골키퍼 1 + 필드 출전시간 상위 4(`GOALKEEPERS_PER_CLUB`, `OUTFIELD_PER_CLUB`), `MIN_FORWARDS_PER_CLUB = 0`(사용자 미정, 1 로 바꾸면 출전시간이 가장 적은 비공격수를 공격수로 교체). 기준에서 빠진 기존 선수는 지우지 않고 로그만 남긴다.
+- 날짜 검증: `z.coerce.date()` 대신 문자열·Date 만 받는 `strictDate`. YYYY-MM-DD 는 왕복 비교로 없는 날짜(2026-02-30) 거부. content 날짜도 같은 검사.
+- CHECK 강화(마이그레이션 `20261205130000`): 모든 CHECK 를 `coalesce((...), FALSE)` 로 감쌈(NULL 통과 방지), URL 호스트·공백 검사, 탭·개행뿐인 이름 거부, estimate 음수 범위 거부, `Transfer.type`·`Issue.status` 값 제한, Issue 길이 제한, Photo 라이선스 형식·fileName·licenseUrl. SQLite·Postgres 공통 문법만 사용. Player·CareerStint 의 enum 컬럼(position·foot·type)은 다른 에이전트가 쓰는 테이블 재생성 부담 때문에 이번에 CHECK 를 넣지 않았다.
+- 외부 호출 간격: FPL 실제 호출 사이 1.5초(`FPL_MIN_INTERVAL_MS`), 위키데이터 2초(`WIKIDATA_MIN_INTERVAL_MS`). 캐시 적중은 기다리지 않는다.
