@@ -151,7 +151,7 @@ export async function getPlayerDetailRecord(slug: string): Promise<PlayerDetailR
     }),
     prisma.valuation.findMany({ where: { playerId: player.id } }),
     prisma.issue.findMany({ where: { playerId: player.id } }),
-    // 이번 시즌 끝난 경기 전부 (최근 5경기 표 + 최근 폼 vs 시즌 분석). 한 시즌 최대 38경기라 작다.
+    // 이번 시즌 끝난 경기 전부 (최근 5경기 표 + 최근 경기력과 시즌 비교 분석). 한 시즌 최대 38경기라 작다.
     prisma.playerMatchStat.findMany({
       where: { playerId: player.id, source: "fpl", match: { finished: true } },
       orderBy: { match: { date: "desc" } },
@@ -174,7 +174,7 @@ export async function getPlayerDetailRecord(slug: string): Promise<PlayerDetailR
   return { player, stints, transfers, valuations, issues, matchStats, appearances, season: seasonStat, pastSeasons };
 }
 
-/** 이슈 아카이브용: 전체 이슈 최신순 */
+/** 이슈 모음용: 전체 이슈 최신순 */
 export async function listAllIssues() {
   "use cache";
   cacheLife("hours");

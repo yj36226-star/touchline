@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: PageProps<"/clubs/[slug]">): 
   const rec = big4BySlug(slug) ? await getClubPageRecord(slug) : null;
   if (!rec) return { title: "구단을 찾을 수 없음" };
   return {
-    title: `${rec.club.nameKo} 스쿼드·시즌 성적`,
-    description: `${rec.club.nameKo}의 스쿼드 전원 출전 기록, 구단 내 주요 선수, 순위(자체 계산), 최근 경기, 구단 지표. 수치마다 출처와 기준을 함께 보여줍니다.`,
+    title: `${rec.club.nameKo} 선수단·시즌 성적`,
+    description: `${rec.club.nameKo}의 선수단 전원 출전 기록, 구단 내 주요 선수, 순위(자체 계산), 최근 경기, 구단 지표. 수치마다 출처와 기준을 함께 보여줍니다.`,
   };
 }
 

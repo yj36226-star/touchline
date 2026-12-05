@@ -1,4 +1,4 @@
-// 가성비 랭킹: €1M당 공격포인트 순위 + 순위에서 빠진 선수와 이유 + 선수별 추정가치(추정치·시안).
+// 가성비 순위: €1M당 공격포인트 순위 + 순위에서 빠진 선수와 이유 + 선수별 추정가치(추정치·시안).
 // 값은 lib/analysis 결과(시드 선수 전원 분석 요약, 캐시)만 쓴다. 기준은 화면에 그대로 적는다.
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import { ValueRankTable } from "@/components/value/ValueRankTable";
 import { TermTooltip } from "@/components/ui/TermTooltip";
 import { ClubChip, DraftBadge, EstimateBadge, NoData, SampleBadge, SectionCard } from "@/components/ui/primitives";
 
-export const metadata: Metadata = { title: "가성비 랭킹" };
+export const metadata: Metadata = { title: "가성비 순위" };
 
 async function ValueRanking() {
   const rows = await listPlayerAnalysisRows();
@@ -127,13 +127,13 @@ export default function ValueRankingPage() {
   return (
     <>
       <div>
-        <h1 className="text-[32px] font-black">가성비 랭킹</h1>
+        <h1 className="text-[32px] font-black">가성비 순위</h1>
         <p className="mt-1 text-[15px] text-ink-muted">
           이적료 대비 성과를 봅니다. €1M당 공격포인트, 이적료 대비{" "}
           <TermTooltip termKey="estimated-value">추정가치</TermTooltip>(추정치)를 근거와 함께 보여줍니다.
         </p>
       </div>
-      <Suspense fallback={<p className="m-0 text-ink-muted">랭킹을 불러오는 중…</p>}>
+      <Suspense fallback={<p className="m-0 text-ink-muted">순위를 불러오는 중…</p>}>
         <ValueRanking />
       </Suspense>
     </>

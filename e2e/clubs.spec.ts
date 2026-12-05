@@ -8,7 +8,7 @@ const CLUBS = [
 ] as const;
 
 // 구단 페이지 스모크 (docs/design/club-page.md). 모바일 390px·데스크톱 둘 다.
-test("빅4 구단 페이지가 섹션·스쿼드·순위와 함께 렌더링된다", async ({ page }) => {
+test("빅4 구단 페이지가 섹션·선수단·순위와 함께 렌더링된다", async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -16,13 +16,13 @@ test("빅4 구단 페이지가 섹션·스쿼드·순위와 함께 렌더링된�
     const res = await page.goto(href);
     expect(res?.status(), href).toBe(200);
     await expect(page.getByRole("heading", { level: 1 }), href).toHaveText(name);
-    for (const title of ["구단 내 주요 선수", /^스쿼드 \d+명$/, "구단 지표", "소속 선수 이슈", "기준·출처"]) {
+    for (const title of ["구단 내 주요 선수", /^선수단 \d+명$/, "구단 지표", "소속 선수 이슈", "기준·출처"]) {
       await expect(page.getByRole("heading", { level: 2, name: title }), `${href} ${title}`).toBeVisible();
     }
     for (const title of ["순위", "최근 경기"]) {
       await expect(page.getByRole("heading", { level: 3, name: title }), `${href} ${title}`).toBeVisible();
     }
-    // 포지션별 스쿼드 묶음 4개
+    // 포지션별 선수단 묶음 4개
     for (const pos of ["골키퍼", "수비수", "미드필더", "공격수"]) {
       await expect(page.getByRole("heading", { level: 3, name: new RegExp(`^${pos} \\d+명$`) }), `${href} ${pos}`).toBeVisible();
     }
@@ -33,7 +33,7 @@ test("빅4 구단 페이지가 섹션·스쿼드·순위와 함께 렌더링된�
     await expect(page.getByRole("navigation", { name: "구단 페이지 바로가기" }), href).toBeVisible();
     // 엠블럼·로고 이미지 없음: 머리말 카드 안 이미지는 0
     await expect(page.locator("section#club img"), href).toHaveCount(0);
-    // 스쿼드 선수 이름은 선수 상세로 링크
+    // 선수단 선수 이름은 선수 상세로 링크
     await expect(page.locator('section#squad a[href^="/players/"]').first(), href).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, href).toBeLessThanOrEqual(0);
@@ -69,7 +69,7 @@ test("선수 상세의 구단 이름은 구단 페이지로 링크된다", async
   const first = page.locator('section#squad a[href^="/players/"]').first();
   await first.click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.locator('main section[aria-label="선수 프로필"] a[href="/clubs/arsenal"]')).toBeVisible();
+  await expect(page.locator('main section[aria-label="선수 기본 정보"] a[href="/clubs/arsenal"]')).toBeVisible();
 });
 
 test("빅4 밖 구단 주소는 찾을 수 없음 화면과 빅4 링크", async ({ page }) => {

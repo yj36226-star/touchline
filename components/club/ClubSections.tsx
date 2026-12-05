@@ -68,7 +68,7 @@ export function KeyPlayersSection({ view }: { view: ClubPageView }) {
   );
 }
 
-// ── 스쿼드 ────────────────────────────────────────────────
+// ── 선수단 ────────────────────────────────────────────────
 
 const stickyCell = "sticky left-0 z-[1] bg-card shadow-[1px_0_0_var(--color-line)]";
 
@@ -219,12 +219,12 @@ export function SquadSection({ view }: { view: ClubPageView }) {
   return (
     <SectionCard
       id="squad"
-      title={`스쿼드 ${squad.total}명`}
+      title={`선수단 ${squad.total}명`}
       aside={`출전시간 순 · 표본 기준 ${squad.minMinutes.toLocaleString("ko-KR")}분`}
     >
       {squad.total === 0 ? (
         <p className="m-0">
-          <NoData>스쿼드 정보를 준비하고 있습니다.</NoData>
+          <NoData>선수단 정보를 준비하고 있습니다.</NoData>
         </p>
       ) : (
         squad.groups.map((g) => <SquadGroup key={g.position} g={g} clubName={view.nameKo} minMinutes={squad.minMinutes} />)
@@ -414,7 +414,7 @@ export function SeasonSection({ view }: { view: ClubPageView }) {
                 <ClubChip club={view.next.opponent} size="sm" />
               </p>
               <ExternalLink href={NAVER_EPL_SCHEDULE_URL} className="inline-flex min-h-11 items-center text-[14px]">
-                중계·실시간 스코어는 네이버 스포츠
+                중계·실시간 점수는 네이버 스포츠
               </ExternalLink>
             </div>
           ) : null}
@@ -468,7 +468,7 @@ export function ClubIssuesSection({ view }: { view: ClubPageView }) {
       title="소속 선수 이슈"
       aside={
         <Link href="/issues" className="inline-flex min-h-11 items-center text-accent hover:underline">
-          이슈 아카이브 전체 보기 →
+          이슈 모음 전체 보기 →
         </Link>
       }
     >

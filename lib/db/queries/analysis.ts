@@ -1,6 +1,6 @@
 // 분석에 필요한 리그 비교군·선수 묶음 조회 (frontend 담당, 읽기 전용).
 // 리그 비교군(FplSeasonStat 같은 시즌 전체, 약 700행)은 'use cache' 로 빌드·캐시 때 한 번 읽어
-// 모든 선수 페이지·홈·랭킹이 같이 쓴다. 데이터 갱신 뒤 revalidateTag("players") 로 함께 갱신된다.
+// 모든 선수 페이지·홈·순위 페이지가 같이 쓴다. 데이터 갱신 뒤 revalidateTag("players") 로 함께 갱신된다.
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/db/client";
@@ -34,7 +34,7 @@ export async function getLeagueData(): Promise<LeagueData | null> {
 }
 
 /**
- * 시드 선수 전원의 분석 요약 (홈 "이번 주 주목할 선수"·"가성비 TOP 10", /value 랭킹).
+ * 시드 선수 전원의 분석 요약 (홈 "이번 주 주목할 선수"·"가성비 상위 10명", /value 순위).
  * 선수마다 쿼리하지 않고 테이블별로 한 번에 읽어 묶는다.
  */
 export async function listPlayerAnalysisRows(): Promise<PlayerAnalysisRow[]> {

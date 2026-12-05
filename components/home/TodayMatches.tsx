@@ -15,7 +15,7 @@ function kstTime(d: Date): string {
 export function TodayMatchList({ matches, dayLabel }: { matches: MatchRow[]; dayLabel: string }) {
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-[13px] text-ink-muted">{dayLabel} (한국 시간) · 스코어는 늦게 반영될 수 있습니다</p>
+      <p className="m-0 text-[13px] text-ink-muted">{dayLabel} (한국 시간) · 점수는 늦게 반영될 수 있습니다</p>
       {matches.length === 0 ? (
         <p className="m-0 text-[15px]">
           <NoData>오늘 경기 정보 없음</NoData>
@@ -38,7 +38,7 @@ export function TodayMatchList({ matches, dayLabel }: { matches: MatchRow[]; day
         </ul>
       )}
       <ExternalLink href={NAVER_EPL_SCHEDULE_URL} className="inline-flex min-h-11 items-center font-bold">
-        네이버 스포츠에서 중계·실시간 스코어 보기
+        네이버 스포츠에서 중계·실시간 점수 보기
       </ExternalLink>
     </div>
   );

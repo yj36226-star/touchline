@@ -21,7 +21,7 @@ export default async function ValuationMethodPage() {
       <div className="flex flex-col gap-2">
         <p className="m-0 text-[14px]">
           <Link href="/value" className="text-accent underline underline-offset-2">
-            가성비 랭킹
+            가성비 순위
           </Link>{" "}
           › 계산 방법
         </p>
