@@ -77,12 +77,14 @@ model Player {
   nameEn        String
   birthDate     DateTime?
   nationality   String?
-  position      Position
+  position      Position // FPL element_type 기준 4분류
+  positionDetail String? // 위키데이터 P413 세부 포지션 (한국어 라벨, 없으면 영어)
   foot          Foot?
   currentClubId Int?
   currentClub   Club?     @relation("CurrentClub", fields: [currentClubId], references: [id])
 
   fplId         Int?      @unique
+  fplCode       Int?      @unique // FPL element.code = Opta 숫자 ID. reep key_opta_numeric 와 연결
   wikidataQid   String?   @unique
   apiFootballId Int?      @unique
 
@@ -222,4 +224,41 @@ model SourceLog {
   cached     Boolean  @default(false)
 
   @@index([source, calledAt])
+}
+
+// 리그 전체 선수의 시즌 합계 스냅숏 (FPL bootstrap-static 에서 추가 호출 없이 저장).
+// 백분위 비교군(같은 포지션 + 최소 출전시간)을 리그 전체 기준으로 계산하기 위한 테이블.
+// 시드 대상이 아닌 선수도 들어 있으므로 Player 와 FK 로 묶지 않고 fplId 로 연결한다.
+model FplSeasonStat {
+  id             Int      @id @default(autoincrement())
+  season         String // 예: 2026/27
+  fplId          Int
+  fplCode        Int
+  webName        String
+  firstName      String
+  secondName     String
+  fplTeamId      Int
+  position       Position
+  status         String // FPL status: a(가용) d(불확실) i(부상) s(징계) u(이적·임대) n(자격 없음)
+  minutes        Int
+  starts         Int
+  goals          Int
+  assists        Int
+  xg             Float
+  xa             Float
+  xgi            Float
+  yellowCards    Int
+  redCards       Int
+  cleanSheets    Int
+  goalsConceded  Int
+  saves          Int
+  tackles        Int?
+  recoveries     Int?
+  clearancesBlocksInterceptions Int?
+  defensiveContribution Int?
+  birthDate      DateTime?
+  snapshotAt     DateTime // bootstrap-static 응답을 받은 시각
+
+  @@unique([season, fplId])
+  @@index([season, position, minutes])
 }
