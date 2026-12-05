@@ -16,6 +16,7 @@ import {
   toInsightView,
 } from "./build-analysis";
 import { empty, ready, type ClubChip, type Insight } from "./common";
+import { commonsImageSrc } from "./photo";
 import {
   FOOT_LABEL,
   POSITION_LABEL,
@@ -60,7 +61,7 @@ export function buildPlayerSummary(p: PlayerRecord): PlayerSummaryView {
     initials: initialsOf(p.nameEn),
     club: clubChip(p.currentClub),
     positionLabel: p.positionDetail ?? POSITION_LABEL[p.position],
-    photoUrl: p.photo?.imageUrl ?? null,
+    photoUrl: commonsImageSrc(p.photo?.imageUrl, 120),
   };
 }
 
@@ -71,6 +72,8 @@ export function buildPlayerDetail(rec: PlayerDetailRecord, analysis: PlayerAnaly
   const asOf = rec.season?.snapshotAt ?? null;
   const name = player.nameKo ?? player.nameEn;
   const comments = matchComments(a);
+  // 상세 사진은 200px 칸(고해상도 화면 2배)이라 500px 썸네일. 커먼즈 주소가 아니면 사진 없음으로 본다.
+  const photoSrc = commonsImageSrc(player.photo?.imageUrl, 500);
 
   return {
     profile: {
@@ -88,9 +91,10 @@ export function buildPlayerDetail(rec: PlayerDetailRecord, analysis: PlayerAnaly
       nationality: player.nationalTeam ?? player.nationality,
       nationalityBasis: player.nationalTeam ? "national-team" : player.nationality ? "citizenship" : null,
       footLabel: player.foot ? FOOT_LABEL[player.foot] : null,
-      photo: player.photo
+      photo:
+        player.photo && photoSrc
         ? {
-            imageUrl: player.photo.imageUrl,
+            imageUrl: photoSrc,
             author: player.photo.author,
             license: player.photo.license,
             licenseUrl: player.photo.licenseUrl,

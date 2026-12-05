@@ -17,7 +17,7 @@ export function PlayerCard({ player }: { player: PlayerSummaryView }) {
           alt=""
           width={48}
           height={56}
-          sizes="48px"
+          unoptimized
           className="h-14 w-12 shrink-0 rounded-md bg-[#E8EBE4] object-cover object-top"
         />
       ) : (
