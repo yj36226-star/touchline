@@ -123,6 +123,8 @@ export function ValuePanel({ value, compareHref }: { value: ValueSectionView; co
             <p className="m-0 text-[12px] text-ink-muted">
               {[t.fromClub, t.toClub].filter(Boolean).join(" → ")}
               {t.fromClub || t.toClub ? " · " : ""}
+              {t.originalText ? `발표 금액 ${t.originalText} · ` : ""}
+              {t.fxNote ? `${t.fxNote} · ` : ""}
               <ExternalLink href={t.source.url}>출처: {t.source.name}</ExternalLink>
             </p>
           </>
@@ -149,7 +151,7 @@ export function ValuePanel({ value, compareHref }: { value: ValueSectionView; co
               <span className="text-[13px] text-ink-muted">{value.estimate.data.asOfText} 기준</span>
             </p>
             <p className="m-0 text-[12px] text-ink-muted">
-              {value.estimate.data.inputsSummary} · 계산 {value.estimate.data.calcVersion} ·{" "}
+              {value.estimate.data.inputsSummary} · {value.estimate.data.fxNote} · 계산 {value.estimate.data.calcVersion} ·{" "}
               <Link href={value.estimate.data.methodUrl} className="inline-flex min-h-6 items-center text-accent underline underline-offset-2">
                 계산 방법
               </Link>
@@ -178,6 +180,7 @@ export function ValuePanel({ value, compareHref }: { value: ValueSectionView; co
               <span className="text-[13px] text-ink-muted">{value.press.asOfText} 보도</span>
             </p>
             <p className="m-0 text-[12px] text-ink-muted">
+              보도 금액 {value.press.originalText} · {value.press.fxNote ? `${value.press.fxNote} · ` : ""}
               <ExternalLink href={value.press.source.url}>출처: {value.press.source.name}</ExternalLink>
             </p>
           </>

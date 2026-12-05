@@ -145,11 +145,16 @@ describe("buildPlayerDetail", () => {
     const est = (asOf: string, amount: number) => ({ type: "estimate" as const, amount, amountLow: amount * 0.8, amountHigh: amount * 1.2, currency: "EUR", asOf: new Date(asOf), sourceUrl: null, sourceName: null, calcVersion: "v0-draft" });
     const press = (asOf: string, amount: number, name: string) => ({ type: "press" as const, amount, amountLow: null, amountHigh: null, currency: "EUR", asOf: new Date(asOf), sourceUrl: `https://example.org/${name}`, sourceName: name, calcVersion: null });
     const one = buildPlayerDetail(fakeRecord({ valuations: [press("2026-01-01T00:00:00Z", 10_000_000, "가상 매체 A"), press("2026-06-01T00:00:00Z", 20_000_000, "가상 매체 B"), est("2026-06-01T00:00:00Z", 30_000_000)] }));
-    expect(one.value.press?.amountText).toBe("€20M");
+    // 2,000만 유로 × 1,425.57 = 285억 → 10억 원 단위
+    expect(one.value.press?.amountText).toBe("약 290억 원");
+    expect(one.value.press?.originalText).toBe("2,000만 유로");
+    expect(one.value.press?.fxNote).toBe("환산 · ECB 기준환율 2026-12-04");
     expect(one.value.press?.source.name).toBe("가상 매체 B");
     expect(one.career.valueLine.status).toBe("empty");
     const two = buildPlayerDetail(fakeRecord({ valuations: [est("2025-06-01T00:00:00Z", 20_000_000), est("2026-06-01T00:00:00Z", 30_000_000)] }));
     expect(two.career.valueLine.status).toBe("ready");
+    // 추정가치 선은 억 원 단위 (3,000만 유로 → 약 427.7억)
+    if (two.career.valueLine.status === "ready") expect(two.career.valueLine.data[1].valueEok).toBeCloseTo(427.67, 1);
   });
 
   it("이적료가 비공개면 금액 대신 null", () => {

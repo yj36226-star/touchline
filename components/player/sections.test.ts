@@ -86,7 +86,11 @@ describe("사진·이적·경기 기록이 있는 선수", () => {
   });
 
   it("이적료는 날짜와 출처 링크와 함께", () => {
-    expect(top).toContain("€12M");
+    // 1,200만 유로 → 원 (본문은 원, 발표 금액은 출처 줄에 우리말 단위)
+    expect(top).toContain("약 170억 원");
+    expect(top).toContain("발표 금액 1,200만 유로");
+    expect(top).toContain("환산 · ECB 기준환율 2026-12-04");
+    expect(top).not.toMatch(/[€£]/);
     expect(top).toContain("2025.07.01");
     expect(top).toContain("https://example.org/fake-announcement");
     expect(top).toContain('rel="noopener noreferrer"');

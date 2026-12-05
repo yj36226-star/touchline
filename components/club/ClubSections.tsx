@@ -164,7 +164,7 @@ function SquadGroup({ g, clubName, minMinutes }: { g: SquadGroupView; clubName: 
                       선방
                     </th>
                     <th scope="col" className="text-right">
-                      <TermTooltip termKey="clean-sheet">클린시트</TermTooltip>
+                      <TermTooltip termKey="clean-sheet">무실점 경기</TermTooltip>
                     </th>
                     <th scope="col" className="text-right">
                       실점

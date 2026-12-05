@@ -42,8 +42,12 @@ export interface ProfileView {
 // ── 2. 가치 영역 3단 ─────────────────────────────────────────
 
 export interface TransferFeeView {
-  /** 표시용 금액 (예: "€12M"). 비공개면 null */
+  /** 표시용 금액 (원, 예: "약 710억 원"). 비공개면 null */
   feeText: string | null;
+  /** 환산 표기 ("환산 · ECB 기준환율 2026-12-04"). 비공개·환산 불가면 null */
+  fxNote: string | null;
+  /** 구단 발표 원래 통화 금액 (우리말 단위, 예: "5,000만 파운드"). 출처 줄에 작게. 비공개면 null */
+  originalText: string | null;
   dateText: string;
   typeLabel: string;
   fromClub: string | null;
@@ -52,8 +56,10 @@ export interface TransferFeeView {
 }
 
 export interface EstimatedValueView {
-  /** 범위 표시 (예: "€30–38M"). 항상 "추정치" 배지와 함께 나온다 */
+  /** 범위 표시 (원, 예: "540억~1,000억 원"). 항상 "추정치" 배지와 함께 나온다 */
   rangeText: string;
+  /** 환산 표기 ("환산 · ECB 기준환율 2026-12-04") */
+  fxNote: string;
   asOfText: string;
   calcVersion: string;
   /** 사용자 승인 전 공식이면 true → "시안" 배지 (CLAUDE.md 9장) */
@@ -66,7 +72,12 @@ export interface EstimatedValueView {
 }
 
 export interface PressValuationView {
+  /** 원 표기 (예: "약 1,140억 원") */
   amountText: string;
+  /** 환산 표기. 환산 불가면 null */
+  fxNote: string | null;
+  /** 보도 원래 통화 금액 (우리말 단위). 출처 줄에 작게 */
+  originalText: string;
   asOfText: string;
   source: SourceLink;
 }
@@ -133,8 +144,8 @@ export interface CareerEventView {
 
 export interface ValuePointView {
   year: number;
-  /** 백만 유로 */
-  valueM: number;
+  /** 억 원 (ECB 기준환율 환산, 반올림 전) */
+  valueEok: number;
 }
 
 export interface CareerView {
@@ -190,7 +201,8 @@ export interface ScoutingReportView {
 // ── 7. 가성비 지표 ───────────────────────────────────────────
 
 export interface ValueMetricsView {
-  pointsPerMillion: { valueText: string; context?: string; evidence: EvidenceItem[] } | null;
+  /** 100억 원당 공격포인트 */
+  pointsPer10BillionKrw: { valueText: string; context?: string; evidence: EvidenceItem[] } | null;
   estimateVsFee: { valueText: string; context?: string; evidence: EvidenceItem[] } | null;
   verdict: Insight | null;
   /** 값이 없는 이유 ("정보 없음" 대신 설명) */

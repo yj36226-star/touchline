@@ -5,9 +5,11 @@ import {
   KEY_METRICS,
   METRICS,
   VALUATION_STATUS,
+  KRW_EOK,
   analyzePlayer,
   formatMinutes,
   formatPercentile,
+  toKrw,
   toMatchLine,
   toSeasonStatLine,
   toTransferRecord,
@@ -182,9 +184,9 @@ export function buildValueMetricsView(a: PlayerAnalysis | null): Analysis<ValueM
   const feeEvidence = evidence.filter((e) => e.metric === "transfer_fee");
   const val = a.valuation;
   return ready({
-    pointsPerMillion:
-      v.pointsPerMillion !== null && v.fee
-        ? { valueText: v.pointsPerMillionDisplay, context: `공격포인트 ${v.attackingPoints}개 ÷ 이적료 ${v.fee.display}`, evidence }
+    pointsPer10BillionKrw:
+      v.pointsPer10BillionKrw !== null && v.fee
+        ? { valueText: v.pointsPer10BillionKrwDisplay, context: `공격포인트 ${v.attackingPoints}개 ÷ 이적료 ${v.fee.display} (${v.fee.fxNote})`, evidence }
         : null,
     estimateVsFee:
       v.feeVsEstimate && val.available
@@ -208,6 +210,7 @@ export function buildEstimateView(a: PlayerAnalysis | null): Analysis<EstimatedV
   if (!val.available) return empty(val.reason);
   return ready({
     rangeText: val.display,
+    fxNote: val.fxNote,
     asOfText: isoDayText(val.asOf),
     calcVersion: val.calcVersion,
     isDraft: val.status === "draft",
@@ -260,6 +263,10 @@ export function buildValueLine(valuations: ValuationRecord[]): Analysis<ValuePoi
   const points = valuations
     .filter((v) => v.type === "estimate" && v.amount !== null && v.calcVersion)
     .sort((a, b) => a.asOf.getTime() - b.asOf.getTime())
-    .map((v) => ({ year: toDecimalYear(v.asOf), valueM: (v.amount as number) / 1_000_000 }));
+    .flatMap((v) => {
+      // 원래 통화(대개 EUR) → 원. 환율을 모르는 통화 점은 선에서 뺀다
+      const krw = toKrw(v.amount as number, v.currency);
+      return krw ? [{ year: toDecimalYear(v.asOf), valueEok: krw.krw / KRW_EOK }] : [];
+    });
   return points.length >= 2 ? ready(points) : empty("추정가치 기록이 2개 이상 쌓이면 변화를 선으로 표시합니다.");
 }

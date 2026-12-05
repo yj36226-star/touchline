@@ -13,6 +13,7 @@ import type {
   ValueMetricsView,
 } from "@/lib/view-models/player";
 import type { Analysis } from "@/lib/view-models/common";
+import { FX_NOTE, VALUE_METRIC_LABEL } from "@/lib/analysis/config";
 import { CareerTimelineChart } from "@/components/charts/CareerTimelineChart";
 import { RadarChart } from "@/components/charts/RadarChart";
 import { EvidenceDetails, InsightText } from "@/components/ui/Evidence";
@@ -124,7 +125,7 @@ export function CareerSection({ career, playerName }: { career: CareerView; play
       title="커리어 흐름"
       aside={
         <span className="flex flex-wrap gap-x-3">
-          {line ? <span className="font-bold text-accent">━ 추정가치(€M, 추정치)</span> : null}
+          {line ? <span className="font-bold text-accent">━ 추정가치(억 원, 추정치 · {FX_NOTE})</span> : null}
           <span className="font-bold text-warn">● 입단·이적</span>
           <span className="font-bold text-warn">○ 임대</span>
         </span>
@@ -304,7 +305,7 @@ export function ValueMetricsSection({ metrics, draft = true }: { metrics: Analys
             <NoData>{metrics.reason ?? "정보 없음"}</NoData>
           </p>
         ) : (
-          <PendingNote>€1M당 공격포인트, 이적료 대비 추정가치가 표시됩니다.</PendingNote>
+          <PendingNote>{VALUE_METRIC_LABEL}, 이적료 대비 추정가치가 표시됩니다.</PendingNote>
         )}
       </SectionCard>
     );
@@ -314,14 +315,14 @@ export function ValueMetricsSection({ metrics, draft = true }: { metrics: Analys
   return (
     <SectionCard id="value-metrics" title="가성비 지표" className="flex-[2_1_320px]">
       <div className="flex flex-col gap-1">
-        <p className="m-0 text-[13px] font-bold text-ink-muted">€1M당 공격포인트</p>
-        {m.pointsPerMillion ? (
+        <p className="m-0 text-[13px] font-bold text-ink-muted">{VALUE_METRIC_LABEL}</p>
+        {m.pointsPer10BillionKrw ? (
           <>
             <p className="m-0">
-              <span className="font-num text-[30px] font-bold">{m.pointsPerMillion.valueText}</span>{" "}
-              {m.pointsPerMillion.context ? <span className="text-[13px] text-ink-muted">{m.pointsPerMillion.context}</span> : null}
+              <span className="font-num text-[30px] font-bold">{m.pointsPer10BillionKrw.valueText}</span>{" "}
+              {m.pointsPer10BillionKrw.context ? <span className="text-[13px] text-ink-muted">{m.pointsPer10BillionKrw.context}</span> : null}
             </p>
-            <EvidenceDetails items={m.pointsPerMillion.evidence} />
+            <EvidenceDetails items={m.pointsPer10BillionKrw.evidence} />
           </>
         ) : (
           <p className="m-0 text-[14px]">

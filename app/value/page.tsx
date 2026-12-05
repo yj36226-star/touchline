@@ -1,8 +1,9 @@
-// 가성비 순위: €1M당 공격포인트 순위 + 순위에서 빠진 선수와 이유 + 선수별 추정가치(추정치·시안).
+// 가성비 순위: 100억 원당 공격포인트 순위 + 순위에서 빠진 선수와 이유 + 선수별 추정가치(추정치·시안).
 // 값은 lib/analysis 결과(시드 선수 전원 분석 요약, 캐시)만 쓴다. 기준은 화면에 그대로 적는다.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FX_NOTE, VALUE_METRIC_LABEL } from "@/lib/analysis/config";
 import { listPlayerAnalysisRows } from "@/lib/db/queries/analysis";
 import { ESTIMATE_METHOD_URL } from "@/lib/view-models/build-analysis";
 import { VALUE_RANK_CRITERIA, estimateRows, excludedFromValueRank, rankValue } from "@/lib/view-models/rankings";
@@ -21,14 +22,14 @@ async function ValueRanking() {
 
   return (
     <>
-      <SectionCard id="ranking" title="€1M당 공격포인트 순위" aside={`${ranked.length}명`}>
+      <SectionCard id="ranking" title={`${VALUE_METRIC_LABEL} 순위`} aside={`${ranked.length}명`}>
         <p className="m-0 text-[14px] text-ink-muted">기준: {VALUE_RANK_CRITERIA}</p>
         {ranked.length === 0 ? (
           <p className="m-0 text-[15px]">
             <NoData>순위를 낼 수 있는 선수가 아직 없습니다. 이적료는 구단 공식 발표 등 출처를 확인해 한 명씩 등록합니다.</NoData>
           </p>
         ) : (
-          <ValueRankTable rows={ranked} caption="€1M당 공격포인트 순위" />
+          <ValueRankTable rows={ranked} caption={`${VALUE_METRIC_LABEL} 순위`} />
         )}
         {excluded.length > 0 ? (
           <details className="group rounded-[10px] border border-line px-3 text-sm open:pb-3">
@@ -67,7 +68,7 @@ async function ValueRanking() {
       >
         <p className="m-0 text-[14px] text-ink-muted">
           실제 이적료나 시장 시세가 아니라, 공개한 공식에 이번 시즌 공개 기록을 넣어 계산한 <b className="text-ink">범위</b>입니다.
-          {draft ? " 공식이 승인되기 전이라 '시안'입니다." : ""} 순위처럼 읽히지 않도록 구단 → 이름 순으로 정렬했고, 정보가 빠질수록 범위를 넓힙니다.
+          {draft ? " 공식이 승인되기 전이라 '시안'입니다." : ""} 순위처럼 읽히지 않도록 구단 → 이름 순으로 정렬했고, 정보가 빠질수록 범위를 넓힙니다. 금액은 원 ({FX_NOTE}).
         </p>
         <div className="overflow-x-auto" role="region" aria-label="선수별 추정가치 표 (가로로 스크롤)" tabIndex={0}>
           <table className="data-table w-full border-collapse">
@@ -129,7 +130,7 @@ export default function ValueRankingPage() {
       <div>
         <h1 className="text-[32px] font-black">가성비 순위</h1>
         <p className="mt-1 text-[15px] text-ink-muted">
-          이적료 대비 성과를 봅니다. €1M당 공격포인트, 이적료 대비{" "}
+          이적료 대비 성과를 봅니다. {VALUE_METRIC_LABEL}, 이적료 대비{" "}
           <TermTooltip termKey="estimated-value">추정가치</TermTooltip>(추정치)를 근거와 함께 보여줍니다.
         </p>
       </div>
