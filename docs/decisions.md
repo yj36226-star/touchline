@@ -68,3 +68,9 @@
 - 날짜 검증: `z.coerce.date()` 대신 문자열·Date 만 받는 `strictDate`. YYYY-MM-DD 는 왕복 비교로 없는 날짜(2026-02-30) 거부. content 날짜도 같은 검사.
 - CHECK 강화(마이그레이션 `20261205130000`): 모든 CHECK 를 `coalesce((...), FALSE)` 로 감쌈(NULL 통과 방지), URL 호스트·공백 검사, 탭·개행뿐인 이름 거부, estimate 음수 범위 거부, `Transfer.type`·`Issue.status` 값 제한, Issue 길이 제한, Photo 라이선스 형식·fileName·licenseUrl. SQLite·Postgres 공통 문법만 사용. Player·CareerStint 의 enum 컬럼(position·foot·type)은 다른 에이전트가 쓰는 테이블 재생성 부담 때문에 이번에 CHECK 를 넣지 않았다.
 - 외부 호출 간격: FPL 실제 호출 사이 1.5초(`FPL_MIN_INTERVAL_MS`), 위키데이터 2초(`WIKIDATA_MIN_INTERVAL_MS`). 캐시 적중은 기다리지 않는다.
+
+## 2026-12-05 Phase 2 frontend
+
+- 새 폴더 `lib/view-models/`: 화면이 받는 데이터 모양(타입)과 DB 원자료 → 화면 모양 변환(순수 함수)을 둔다. 분석 결과 자리는 `Analysis<T>`(`pending`/`empty`/`ready`)로 두어 analysis 모듈이 붙기 전에도 "분석 준비 중"으로 렌더링되고, 붙일 때는 변환 함수만 바꾸면 되게 하기 위해서다.
+- 새 폴더 `lib/db/queries/`: 화면 전용 읽기 쿼리. 기존 `lib/db` 파일(data 담당)은 건드리지 않는다. `'use cache'` + `cacheLife('hours')` + `cacheTag('players')`로 캐시.
+- 선수 나이는 현재 시각 대신 FPL 스냅숏 시각 기준으로 계산한다. 현재 시각을 읽으면 Cache Components 에서 페이지를 정적으로 만들 수 없고, 데이터 기준일과 나이 기준일이 같아야 일관되기 때문.

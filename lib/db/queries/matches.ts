@@ -1,0 +1,38 @@
+// 홈 "오늘 경기"용 읽기 전용 조회. 실시간 API 를 부르지 않고 DB 의 Match 만 쓴다.
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { prisma } from "@/lib/db/client";
+
+export interface MatchRow {
+  date: Date;
+  finished: boolean;
+  homeScore: number | null;
+  awayScore: number | null;
+  gameweek: number | null;
+  homeClub: { nameKo: string; shortName: string; color: string };
+  awayClub: { nameKo: string; shortName: string; color: string };
+}
+
+/**
+ * [from, to) 사이 경기. 호출하는 쪽이 한국 날짜 하루 범위를 넘긴다.
+ * 범위가 인자라 캐시 키에 들어간다. 스코어는 DB 갱신 주기만큼 늦을 수 있다(지연 허용).
+ */
+export async function listMatchesBetween(fromIso: string, toIso: string): Promise<MatchRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("matches");
+  const club = { select: { nameKo: true, shortName: true, color: true } };
+  return prisma.match.findMany({
+    where: { date: { gte: new Date(fromIso), lt: new Date(toIso) } },
+    orderBy: { date: "asc" },
+    select: {
+      date: true,
+      finished: true,
+      homeScore: true,
+      awayScore: true,
+      gameweek: true,
+      homeClub: club,
+      awayClub: club,
+    },
+  });
+}
