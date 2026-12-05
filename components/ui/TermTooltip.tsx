@@ -1,7 +1,9 @@
 // 용어 툴팁 (CLAUDE.md 9장: 영어 약어는 한국어 풀이 툴팁 + 지표 사전 연결).
 // JS 없이 CSS(hover·focus)로 툴팁을 띄우고, 누르면 지표 사전 해당 항목으로 이동한다.
+// 풀이는 지표 사전(content/glossary/terms.json)의 short 를 쓰고, 없으면 TERM_NAMES 이름표로 대신한다.
 import Link from "next/link";
 import { useId } from "react";
+import { termTip } from "@/lib/view-models/terms";
 
 /** 약어·용어의 한국어 이름 (정의가 아닌 이름표). 키는 지표 사전 앵커와 같다. */
 export const TERM_NAMES: Record<string, { label: string; ko: string }> = {
@@ -26,7 +28,9 @@ export function TermTooltip({
   const name = TERM_NAMES[termKey];
   // 같은 용어가 한 페이지에 여러 번 나와도 id 가 겹치지 않게
   const tipId = `term-tip-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const text = short ?? (name ? `${name.ko}` : "지표 사전에서 보기");
+  const tip = termTip(termKey);
+  const heading = tip?.term ?? name?.label;
+  const text = short ?? tip?.short ?? name?.ko ?? "지표 사전에서 보기";
   return (
     <span className="group relative inline-block">
       <Link
@@ -41,7 +45,7 @@ export function TermTooltip({
         role="tooltip"
         className="pointer-events-none invisible absolute bottom-full left-0 z-20 mb-2 w-60 rounded-lg bg-ink px-3 py-2 text-[13px] font-normal leading-snug text-white opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
       >
-        {name ? <b className="mr-1">{name.label}</b> : null}
+        {heading ? <b className="mr-1">{heading}</b> : null}
         {text}
         <span className="mt-1 block text-[12px] text-[#B8C0CC]">눌러서 지표 사전 보기</span>
       </span>
