@@ -18,6 +18,8 @@ const a = analyzePlayer({
   birthDate: player.birthDate?.toISOString() ?? null,
   contractEnd: null, // DB 에 아직 없음
   events: [], // 감독 교체·부상 (DB 에 아직 없음)
+  pastSeasons: [], // 선수 지난 시즌 합계 PastSeasonLine[] (data PlayerSeasonHistory 병합 후 연결)
+  // pastLeague: 지난 시즌 리그 "전체" 합계가 있을 때만. 빅4 선수만이면 넘기지 말 것 (docs/valuation-dev.md 4장)
 });
 ```
 
@@ -63,13 +65,15 @@ interface Evidence {
   sample: { minutes, minMinutes, lowSample },      // lowSample → "표본 부족" 배지
   pool: { position, season, minMinutes, size, description },  // description 을 기준 표기에 사용
   poolTooSmall: boolean,
+  ratingWithheld: boolean,   // 출전 < ratingMinMinutes (0분 포함) → 모든 percentile null, 평가 문장 없음
+  ratingMinMinutes: number,  // 평가 보류 기준 (13라운드 205분)
   metrics: MetricPercentile[],
 }
 MetricPercentile = {
   key, label, shortLabel, group, higherIsBetter, teamDependent,
   glossarySlug,               // 지표 사전 링크: /glossary#{glossarySlug}
   value: number | null, display: string,          // null → display "정보 없음"
-  percentile: number | null,  // 0–100. null → "비교 불가"
+  percentile: number | null,  // 0–100. null → "비교 불가" (ratingWithheld 면 "출전 부족"으로 표시 권장)
   poolSize, poolMean, poolMeanDisplay, poolMeanPercentile,
 }
 ```
@@ -112,14 +116,15 @@ MetricPercentile = {
 
 ```ts
 // 공통
-{ kind: "estimate", label: "추정치", version: "v0",
+{ kind: "estimate", label: "추정치", version: "v0.1",
   status: "draft" | "approved", statusLabel: "시안" | "확정",
   asOf, methodDoc: "docs/valuation.md" }
 // available: true
 { available: true, currency: "EUR", low, mid, high,   // EUR 단위
   display: "€38M – €70M", spread,
   factors: { key, label, value, display, defaulted }[],  // "계산 방법" 펼침
-  evidence: Evidence[], missingInputs: string[], calcVersion: "v0-draft" }
+  evidence: Evidence[], missingInputs: string[], calcVersion: "v0.1-draft",
+  blend: { currentScore: number | null, past: PastSeasonResult, pastWeight, score } }  // 지난 시즌 혼합 내역
 // available: false
 { available: false, reason: string }                  // reason 을 "정보 없음" 대신 표시
 ```
@@ -167,4 +172,4 @@ const glossary: GlossaryTerm[] = parseGlossary(terms);
 
 ## 9. DB 저장 (data 담당)
 
-`estimateToValuationInput(playerId, estimate)` → `lib/db` `createValuation` 입력 (`type: "estimate"`, `calcVersion: "v0-draft"`).
+`estimateToValuationInput(playerId, estimate)` → `lib/db` `createValuation` 입력 (`type: "estimate"`, `calcVersion: "v0.1-draft"`).
