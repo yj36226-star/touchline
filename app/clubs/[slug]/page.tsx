@@ -1,22 +1,22 @@
 // 구단 페이지 (/clubs/[slug]). 명세: docs/design/club-page.md.
 // 데이터는 lib/db/queries(읽기 전용)와 lib/view-models 변환만 쓴다. 외부 API 를 직접 부르지 않는다.
-// 빅4만 빌드 때 정적으로 만든다. 그 밖의 주소는 404.
+// 빅6만 빌드 때 정적으로 만든다. 그 밖의 주소는 404.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getClubPageRecord } from "@/lib/db/queries/clubs";
-import { BIG4_CLUBS, big4BySlug } from "@/lib/view-models/club-slugs";
+import { BIG6_CLUBS, big6BySlug } from "@/lib/view-models/club-slugs";
 import { buildClubPage } from "@/lib/view-models/club";
 import { ClubHeader, ClubJumpNav } from "@/components/club/ClubHeader";
 import { ClubBasis, ClubIssuesSection, ClubMetricsSection, KeyPlayersSection, SeasonSection, SquadSection } from "@/components/club/ClubSections";
 
 export function generateStaticParams() {
-  return BIG4_CLUBS.map((c) => ({ slug: c.slug }));
+  return BIG6_CLUBS.map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/clubs/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const rec = big4BySlug(slug) ? await getClubPageRecord(slug) : null;
+  const rec = big6BySlug(slug) ? await getClubPageRecord(slug) : null;
   if (!rec) return { title: "구단을 찾을 수 없음" };
   return {
     title: `${rec.club.nameKo} 선수단·시즌 성적`,
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/clubs/[slug]">): 
 
 async function ClubDetail({ params }: { params: PageProps<"/clubs/[slug]">["params"] }) {
   const { slug } = await params;
-  const rec = big4BySlug(slug) ? await getClubPageRecord(slug) : null;
+  const rec = big6BySlug(slug) ? await getClubPageRecord(slug) : null;
   if (!rec) notFound();
   const view = buildClubPage(rec);
   return (

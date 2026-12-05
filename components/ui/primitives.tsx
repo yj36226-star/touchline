@@ -94,7 +94,7 @@ export function SampleBadge({ title }: { title?: string }) {
 
 /**
  * 구단 색상 칩 + 이름. 엠블럼 이미지 대신 (CLAUDE.md 3장).
- * href(빅4 구단 페이지)가 있으면 칩+이름 전체를 하나의 링크로, 밑줄은 이름에만 (club-page.md 1-2절).
+ * href(빅6 구단 페이지)가 있으면 칩+이름 전체를 하나의 링크로, 밑줄은 이름에만 (club-page.md 1-2절).
  * 카드 전체가 이미 링크인 곳(선수 카드 등)에서는 link={false} 로 링크를 겹치지 않는다.
  */
 /**

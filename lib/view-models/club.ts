@@ -4,7 +4,7 @@
 import { MIN_MINUTES_FLOOR, MIN_MINUTES_RATIO, minMinutesForPool, type Position } from "@/lib/analysis";
 import { computeStandings, type FormResult, type StandingsRow } from "@/lib/league/standings";
 import { isSquadMember } from "@/lib/league/squad";
-import { BIG4_CLUBS, clubHref, type Big4Club } from "./club-slugs";
+import { BIG6_CLUBS, clubHref, type Big6Club } from "./club-slugs";
 import type { ClubChip, SourceLink } from "./common";
 import { POSITION_LABEL, ageOn, formatDate, formatInt, formatShortDate, initialsOf } from "./format";
 import { commonsImageSrc } from "./photo";
@@ -112,7 +112,7 @@ export interface ClubIssueRecord {
 }
 
 export interface ClubPageRecord {
-  big4: Big4Club;
+  big6: Big6Club;
   club: LeagueClubRecord & { wikidataQid: string | null };
   profile: ClubProfileRecord | null;
   /** 가장 최근 감독 교체 공식 발표. 있으면 위키데이터보다 우선 (사용자 결정) */
@@ -398,7 +398,7 @@ export function buildClubCards(
 ): ClubCardView[] {
   const standings = leagueStandings(league);
   const anyPlayed = standings.some((r) => r.played > 0);
-  return BIG4_CLUBS.map((b) => {
+  return BIG6_CLUBS.map((b) => {
     const club = league.clubs.find((c) => c.shortName === b.shortName);
     const row = club ? standings.find((r) => r.clubId === club.id) : undefined;
     const manager = profiles.find((p) => p.wikidataQid === b.wikidataQid)?.managerName ?? null;
@@ -589,11 +589,11 @@ function toStandingRow(r: StandingsRow, clubs: Map<number, LeagueClubRecord>, cu
   };
 }
 
-/** 미니 순위표: 이 구단 위아래 2팀 + 빅4 나머지, 순위 순, 최대 8행. 끊기는 곳에 "⋯" */
-export function miniStandings(full: StandingRowView[], currentIndex: number, big4Indices: number[]): MiniStandingRow[] {
+/** 미니 순위표: 이 구단 위아래 2팀 + 빅6 나머지, 순위 순, 최대 8행. 끊기는 곳에 "⋯" */
+export function miniStandings(full: StandingRowView[], currentIndex: number, big6Indices: number[]): MiniStandingRow[] {
   const pick = new Set<number>();
   for (let i = currentIndex - 2; i <= currentIndex + 2; i++) if (i >= 0 && i < full.length) pick.add(i);
-  for (const i of big4Indices) pick.add(i);
+  for (const i of big6Indices) pick.add(i);
   const sorted = [...pick].sort((a, b) => a - b).slice(0, 8);
   const out: MiniStandingRow[] = [];
   sorted.forEach((i, k) => {
@@ -717,8 +717,8 @@ export function buildClubPage(rec: ClubPageRecord): ClubPageView {
 
   const full = standings.map((r) => toStandingRow(r, clubs, rec.club.id));
   const currentIndex = standings.findIndex((r) => r.clubId === rec.club.id);
-  const big4Ids = new Set(league.clubs.filter((c) => clubHref(c.shortName)).map((c) => c.id));
-  const big4Indices = standings.map((r, i) => (big4Ids.has(r.clubId) ? i : -1)).filter((i) => i >= 0);
+  const big6Ids = new Set(league.clubs.filter((c) => clubHref(c.shortName)).map((c) => c.id));
+  const big6Indices = standings.map((r, i) => (big6Ids.has(r.clubId) ? i : -1)).filter((i) => i >= 0);
   const finishedGw = league.matches.filter((m) => m.finished && m.gameweek !== null).map((m) => m.gameweek as number);
   const maxGw = finishedGw.length ? Math.max(...finishedGw) : 0;
 
@@ -739,14 +739,14 @@ export function buildClubPage(rec: ClubPageRecord): ClubPageView {
     .filter((p) => isSquadMember(p.fplStatus))
     .map((player) => ({ player, stat: player.fplId !== null ? (league.stats.find((s) => s.fplId === player.fplId) ?? null) : null }));
 
-  const big4 = rec.big4;
+  const big6 = rec.big6;
   const asOfText = league.snapshotAt ? formatDate(league.snapshotAt) : null;
   const gw = league.gameweeksPlayed;
 
   return {
-    slug: big4.slug,
+    slug: big6.slug,
     nameKo: rec.club.nameKo,
-    nameEn: big4.nameEnFull,
+    nameEn: big6.nameEnFull,
     shortName: rec.club.shortName,
     color: rec.club.color,
     seasonLabel: league.season ? `프리미어리그 ${league.season}` : "프리미어리그",
@@ -754,7 +754,7 @@ export function buildClubPage(rec: ClubPageRecord): ClubPageView {
     summary,
     keyPlayers: buildKeyPlayers(entries),
     squad,
-    standings: anyPlayed ? { mini: miniStandings(full, currentIndex, big4Indices), full, gameweekText: `${maxGw}라운드 · 우리 계산` } : null,
+    standings: anyPlayed ? { mini: miniStandings(full, currentIndex, big6Indices), full, gameweekText: `${maxGw}라운드 · 우리 계산` } : null,
     form,
     recent,
     next,

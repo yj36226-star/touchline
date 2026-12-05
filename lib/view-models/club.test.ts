@@ -12,9 +12,9 @@ import {
   type SquadPlayerRecord,
   type StandingRowView,
 } from "./club";
-import { BIG4_CLUBS, clubHref } from "./club-slugs";
+import { BIG6_CLUBS, clubHref } from "./club-slugs";
 
-// 가상 리그 6개 구단. id 1 은 빅4 약칭(ARS)을 빌려 구단 페이지 대상이 되게 한다.
+// 가상 리그 6개 구단. id 1 은 빅6 약칭(ARS)을 빌려 구단 페이지 대상이 되게 한다.
 const CLUBS = [
   { id: 1, nameKo: "가상 아스널", nameEn: "Fake A", shortName: "ARS", color: "#EF0107", fplTeamId: 11 },
   { id: 2, nameKo: "가상 첼시", nameEn: "Fake C", shortName: "CHE", color: "#034694", fplTeamId: 12 },
@@ -102,7 +102,7 @@ const LEAGUE: LeagueClubData = {
 
 function record(overrides: Partial<ClubPageRecord> = {}): ClubPageRecord {
   return {
-    big4: BIG4_CLUBS[0],
+    big6: BIG6_CLUBS[0],
     club: { ...CLUBS[0], wikidataQid: "Q9617" },
     profile: {
       wikidataQid: "Q9617",
@@ -236,7 +236,7 @@ describe("buildClubPage", () => {
 
 describe("miniStandings", () => {
   const rows = Array.from({ length: 20 }, (_, i) => ({ rank: i + 1 }) as StandingRowView);
-  it("위아래 2팀 + 빅4, 끊기는 곳에 ⋯, 최대 8행", () => {
+  it("위아래 2팀 + 빅6, 끊기는 곳에 ⋯, 최대 8행", () => {
     const m = miniStandings(rows, 9, [0, 9, 15, 19]);
     const ranks = m.map((r) => (r.kind === "row" ? r.row.rank : "…"));
     expect(ranks).toEqual([1, "…", 8, 9, 10, 11, 12, "…", 16, "…", 20]);
@@ -244,15 +244,15 @@ describe("miniStandings", () => {
 });
 
 describe("구단 목록 카드·링크", () => {
-  it("빅4 카드 4장, 순위 순, 감독 없으면 '감독 정보 없음'", () => {
+  it("빅6 카드 6장, 순위 순, 감독 없으면 '감독 정보 없음'", () => {
     const cards = buildClubCards(LEAGUE, [{ wikidataQid: "Q9617", managerName: "가상 감독" }]);
-    expect(cards).toHaveLength(4);
+    expect(cards).toHaveLength(6);
     expect(cards.find((c) => c.slug === "arsenal")).toMatchObject({ managerText: "감독 가상 감독" });
     expect(cards.find((c) => c.slug === "liverpool")).toMatchObject({ standingText: "순위 계산 준비 중", managerText: "감독 정보 없음" });
     expect(cards[0].rank).not.toBeNull();
   });
 
-  it("빅4만 구단 페이지 링크", () => {
+  it("빅6만 구단 페이지 링크", () => {
     expect(clubHref("MUN")).toBe("/clubs/manchester-united");
     expect(clubHref("F3")).toBeNull();
   });
