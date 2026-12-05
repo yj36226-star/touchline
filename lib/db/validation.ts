@@ -16,7 +16,38 @@ export const httpUrl = z
 
 const nonEmpty = z.string().trim().min(1, "비어 있으면 안 됩니다");
 const currency = z.string().regex(/^[A-Z]{3}$/, "통화는 EUR·GBP 같은 3글자 코드");
-const date = z.coerce.date().refine((d) => !Number.isNaN(d.getTime()), "날짜 형식 오류");
+/** "YYYY-MM-DD" 가 실제로 있는 날짜인지 (2026-02-30 처럼 넘어가는 날짜 거부). 맞으면 UTC 자정 Date. */
+export function parseStrictIsoDate(s: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(`${s}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toISOString().slice(0, 10) === s ? d : null;
+}
+
+/**
+ * 날짜: 문자열 또는 Date 만 받는다. null·숫자·불리언은 거부한다 (z.coerce.date 는 null 을 1970-01-01 로 통과시킴, QA 2번).
+ * 문자열은 YYYY-MM-DD(실제 있는 날짜) 또는 ISO 8601 날짜시각만.
+ */
+export const strictDate = z.union([z.string(), z.date()]).transform((v, ctx) => {
+  if (v instanceof Date) {
+    if (Number.isNaN(v.getTime())) {
+      ctx.addIssue({ code: "custom", message: "유효하지 않은 Date" });
+      return z.NEVER;
+    }
+    return v;
+  }
+  const s = v.trim();
+  const dateOnly = parseStrictIsoDate(s);
+  if (dateOnly) return dateOnly;
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/);
+  const d = m && parseStrictIsoDate(m[1]) ? new Date(s) : null;
+  if (!d || Number.isNaN(d.getTime())) {
+    ctx.addIssue({ code: "custom", message: `날짜 형식 오류 또는 없는 날짜: ${s}` });
+    return z.NEVER;
+  }
+  return d;
+});
+const date = strictDate;
 const id = z.number().int().positive();
 
 export const transferInputSchema = z
@@ -81,7 +112,7 @@ export const photoInputSchema = z.object({
   author: nonEmpty,
   license: z
     .string()
-    .regex(/^(CC0 1\.0|CC BY(-SA)? \d\.\d( [A-Z]{2,3})?)$/, "CC0 · CC BY · CC BY-SA 만 허용"),
+    .regex(/^(CC0 1\.0|Public domain|CC BY(-SA)? \d\.\d( [A-Z]{2,3})?)$/, "CC0 · CC BY · CC BY-SA · 퍼블릭 도메인만 허용"),
   licenseUrl: z.string().nullable(),
   fileName: nonEmpty,
   sourcePageUrl: httpUrl.refine((u) => u.startsWith("https://commons.wikimedia.org/"), "커먼즈 원본 페이지만"),

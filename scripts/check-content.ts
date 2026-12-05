@@ -1,7 +1,7 @@
 // content/ 수동 입력 파일 형식 검사 (DB 불필요). CI 에서 출처 없는 입력을 막는다.
 import path from "node:path";
-import { contentKinds, type ContentKind } from "../lib/db/content";
-import { loadContentFiles } from "./lib/importContent";
+import { contentKinds, NAME_OVERRIDES_FILE, type ContentKind } from "../lib/db/content";
+import { loadContentFiles, loadNameOverrides } from "./lib/importContent";
 
 async function main() {
   const root = path.resolve(process.cwd(), "content");
@@ -14,6 +14,13 @@ async function main() {
       failed = true;
       console.error(`✖ content/${kind}: ${err instanceof Error ? err.message : String(err)}`);
     }
+  }
+  try {
+    const names = await loadNameOverrides(root);
+    console.log(`✔ ${NAME_OVERRIDES_FILE} (${names.length}건)`);
+  } catch (err) {
+    failed = true;
+    console.error(`✖ content/${NAME_OVERRIDES_FILE}: ${err instanceof Error ? err.message : String(err)}`);
   }
   if (failed) process.exit(1);
 }

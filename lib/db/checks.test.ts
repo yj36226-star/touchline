@@ -89,10 +89,45 @@ describe("DB CHECK 제약", () => {
     db.exec("DELETE FROM Photo");
     expect(() => insertPhoto("CC0 1.0")).not.toThrow();
     db.exec("DELETE FROM Photo");
+    expect(() => insertPhoto("Public domain", "The White House")).not.toThrow(); // 2026-12-05 사용자 결정으로 허용
+    db.exec("DELETE FROM Photo");
     expect(() => insertPhoto("CC BY-NC 2.0")).toThrow();
-    expect(() => insertPhoto("Public domain")).toThrow();
+    expect(() => insertPhoto("CC BY whatever")).toThrow();
+    expect(() => insertPhoto("Public domain", "\t\n")).toThrow();
     expect(() => insertPhoto("CC BY 4.0", "")).toThrow();
     expect(() => insertPhoto("CC BY 4.0", "x", "https://example.com/a")).toThrow();
+  });
+
+  it("QA 3번: zod 보다 느슨했던 부분을 막는다", () => {
+    expect(() => insertTransfer("https://")).toThrow(); // 호스트 없음
+    expect(() => insertTransfer("https:///path")).toThrow();
+    expect(() => insertTransfer("https:// x y")).toThrow(); // 공백
+    expect(() => insertTransfer("https://a.com", "\t\n")).toThrow(); // 탭·개행뿐인 이름
+    expect(() => insertValuation({ type: "estimate", amountLow: -5, amountHigh: -1, calcVersion: "v0" })).toThrow();
+    expect(() => insertValuation({ type: "estimate", amountLow: 1, amountHigh: 2, calcVersion: "\t" })).toThrow();
+    expect(() => insertValuation({ type: "press", amount: 0, sourceUrl: "https://e.com", sourceName: "x" })).toThrow();
+    expect(() =>
+      db
+        .prepare(`INSERT INTO Transfer (playerId, date, type, sourceUrl, sourceName) VALUES (1, '2025-07-01', 'XX', 'https://a.com', '공식')`)
+        .run(),
+    ).toThrow();
+    expect(() =>
+      db
+        .prepare(`INSERT INTO Issue (playerId, date, title, summary, status, sourceUrl, sourceName) VALUES (1, '2026-01-01', 't', 's', 'rumor', 'https://a.com', '공식')`)
+        .run(),
+    ).toThrow();
+    expect(() =>
+      db
+        .prepare(`INSERT INTO Issue (playerId, date, title, summary, status, sourceUrl, sourceName) VALUES (1, '2026-01-01', 't', ?, 'closed', 'https://a.com', '공식')`)
+        .run("가".repeat(501)),
+    ).toThrow();
+    expect(() =>
+      db
+        .prepare(
+          `INSERT INTO Photo (playerId, imageUrl, author, license, fileName, sourcePageUrl, checkedAt) VALUES (1, 'https://upload.wikimedia.org/a.jpg', 'A', 'CC BY 4.0', ' ', 'https://commons.wikimedia.org/wiki/File:a.jpg', '2026-12-05')`,
+        )
+        .run(),
+    ).toThrow(); // fileName 빈 값
   });
 
   it("CHECK 제약이 테이블 정의에 남아 있다 (재생성 마이그레이션이 지우지 않았는지 감시)", () => {
@@ -102,5 +137,7 @@ describe("DB CHECK 제약", () => {
     expect(sql("Valuation")).toContain("Valuation_type_check");
     expect(sql("Issue")).toContain("Issue_source_check");
     expect(sql("Photo")).toContain("Photo_license_check");
+    expect(sql("Transfer")).toContain("Transfer_type_check");
+    expect(sql("Issue")).toContain("Issue_status_check");
   });
 });

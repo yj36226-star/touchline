@@ -1,5 +1,6 @@
 // 위키미디어 커먼즈 사진 정보 조회 (CLAUDE.md 2·3·4장).
-// CC0 · CC BY · CC BY-SA 만 통과시킨다. 그 밖(퍼블릭 도메인 표기, NC·ND, 공정 이용 등)이나
+// CC0 · CC BY · CC BY-SA · 퍼블릭 도메인만 통과시킨다 (퍼블릭 도메인: 2026-12-05 사용자 결정으로 추가).
+// 그 밖(NC·ND, GFDL 단독, 공정 이용 등)이나
 // 촬영자 정보가 없으면 null → 화면에서 이니셜 아바타로 대체한다.
 import { z } from "zod";
 import { fetchJson, type HttpClientConfig } from "./http";
@@ -12,7 +13,7 @@ export interface CommonsPhoto {
   fileName: string;
   imageUrl: string;
   author: string;
-  license: string; // 정규화된 이름: "CC0 1.0", "CC BY 4.0", "CC BY-SA 3.0 AT" 등
+  license: string; // 정규화된 이름: "CC0 1.0", "CC BY 4.0", "CC BY-SA 3.0 AT", "Public domain" 등
   licenseUrl: string | null;
   sourcePageUrl: string;
 }
@@ -51,11 +52,15 @@ const responseSchema = z.object({
 });
 
 const ALLOWED = [/^CC0(?: 1\.0)?$/i, /^CC BY(?:-SA)? \d\.\d(?: [a-z]{2,3})?$/i];
+/** 커먼즈 LicenseShortName 의 퍼블릭 도메인 표기 (PD-USGov 등 템플릿도 대개 "Public domain" 으로 온다) */
+const PUBLIC_DOMAIN = /^(?:public domain|pd|public domain mark(?: 1\.0)?)$/i;
+export const PUBLIC_DOMAIN_LICENSE = "Public domain";
 
 /** 허용 라이선스면 정규화된 이름, 아니면 null. */
 export function normalizeLicense(shortName: string | undefined): string | null {
   if (!shortName) return null;
   const s = shortName.trim().replace(/\s+/g, " ");
+  if (PUBLIC_DOMAIN.test(s)) return PUBLIC_DOMAIN_LICENSE;
   if (/\b(NC|ND)\b/i.test(s)) return null;
   if (!ALLOWED.some((re) => re.test(s))) return null;
   if (/^CC0/i.test(s)) return "CC0 1.0";

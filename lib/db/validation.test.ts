@@ -21,12 +21,35 @@ describe("Transfer: 출처 필수", () => {
     ["http(s) 아님", { sourceUrl: "javascript:alert(1)" }],
     ["출처 이름 없음", { sourceName: "" }],
     ["날짜 없음", { date: "not-a-date" }],
+    ["날짜 null (QA 2번: 1970-01-01 로 통과하던 것)", { date: null }],
+    ["날짜 숫자 0", { date: 0 }],
+    ["날짜 불리언", { date: true }],
+    ["없는 날짜 (QA 1번)", { date: "2026-02-30" }],
+    ["13월", { date: "2025-13-45" }],
     ["이적료만 있고 통화 없음", { currency: null }],
   ])("%s → 거부", (_n, over) => {
     expect(transferInputSchema.safeParse({ ...transfer, ...over }).success).toBe(false);
   });
   it("이적료 비공개(null)는 허용", () => {
     expect(transferInputSchema.safeParse({ ...transfer, fee: null, currency: null }).success).toBe(true);
+  });
+});
+
+describe("날짜 (strictDate)", () => {
+  it("YYYY-MM-DD·ISO 날짜시각·Date 는 통과", () => {
+    expect(transferInputSchema.parse({ ...transfer, date: "2024-02-29" }).date.toISOString()).toBe("2024-02-29T00:00:00.000Z");
+    expect(transferInputSchema.parse({ ...transfer, date: "2025-07-01T12:00:00Z" }).date.getUTCHours()).toBe(12);
+    expect(transferInputSchema.parse({ ...transfer, date: new Date("2025-07-01") }).date).toBeInstanceOf(Date);
+  });
+  it("윤년이 아닌 2월 29일, 넘어가는 시각 문자열은 거부", () => {
+    expect(transferInputSchema.safeParse({ ...transfer, date: "2025-02-29" }).success).toBe(false);
+    expect(transferInputSchema.safeParse({ ...transfer, date: "2025-02-30T00:00:00Z" }).success).toBe(false);
+    expect(transferInputSchema.safeParse({ ...transfer, date: new Date("invalid") }).success).toBe(false);
+  });
+  it("press 시장가치 기준일 null 도 거부", () => {
+    expect(
+      valuationInputSchema.safeParse({ playerId: 1, type: "press", amount: 1, asOf: null, sourceUrl: "https://e.com", sourceName: "x" }).success,
+    ).toBe(false);
   });
 });
 
@@ -71,9 +94,13 @@ describe("Photo", () => {
     checkedAt: new Date(),
   };
   it("정상", () => expect(photoInputSchema.safeParse(photo).success).toBe(true));
+  it("퍼블릭 도메인 허용 (2026-12-05 사용자 결정), 촬영자는 여전히 필수", () => {
+    expect(photoInputSchema.safeParse({ ...photo, license: "Public domain", author: "The White House" }).success).toBe(true);
+    expect(photoInputSchema.safeParse({ ...photo, license: "Public domain", author: "" }).success).toBe(false);
+  });
   it.each([
     ["NC 라이선스", { license: "CC BY-NC 2.0" }],
-    ["퍼블릭 도메인", { license: "Public domain" }],
+    ["임의 라이선스", { license: "CC BY whatever" }],
     ["촬영자 없음", { author: "" }],
     ["커먼즈 밖 원본", { sourcePageUrl: "https://example.com/a" }],
   ])("%s → 거부", (_n, over) => {

@@ -10,11 +10,14 @@ describe("라이선스 필터: CC0 · CC BY · CC BY-SA 만", () => {
     ["CC BY 2.0", "CC BY 2.0"],
     ["CC BY-SA 4.0", "CC BY-SA 4.0"],
     ["CC BY-SA 3.0 at", "CC BY-SA 3.0 AT"],
+    ["Public domain", "Public domain"],
+    ["PD", "Public domain"],
+    ["Public Domain Mark 1.0", "Public domain"],
   ])("%s → 허용", (raw, norm) => {
     expect(normalizeLicense(raw)).toBe(norm);
   });
 
-  it.each(["Public domain", "CC BY-NC 2.0", "CC BY-ND 4.0", "CC BY-NC-SA 3.0", "GFDL", "Fair use", "", undefined])(
+  it.each(["CC BY-NC 2.0", "CC BY-ND 4.0", "CC BY-NC-SA 3.0", "GFDL", "Fair use", "", undefined])(
     "%s → 거부",
     (raw) => {
       expect(normalizeLicense(raw as string | undefined)).toBeNull();
@@ -37,8 +40,10 @@ describe("imageinfo 파싱 (픽스처)", () => {
     }
   });
 
-  it("퍼블릭 도메인 표기는 거부 → 이니셜 아바타", () => {
-    expect(r.get(files[1])).toMatchObject({ rejected: "license", license: "Public domain" });
+  it("퍼블릭 도메인 표기는 허용 (2026-12-05 사용자 결정), 출처 기관을 촬영자로 표기", () => {
+    const pd = r.get(files[1]);
+    expect(pd && "photo" in pd && pd.photo.license).toBe("Public domain");
+    expect(pd && "photo" in pd && pd.photo.author.length).toBeGreaterThan(0);
   });
 
   it("없는 파일은 missing", () => {

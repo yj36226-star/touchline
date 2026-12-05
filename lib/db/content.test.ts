@@ -30,6 +30,7 @@ describe("content 스키마: 출처·날짜 강제", () => {
     expect(transferEntrySchema.safeParse(t).success).toBe(true);
     expect(transferEntrySchema.safeParse({ ...t, sourceUrl: undefined }).success).toBe(false);
     expect(transferEntrySchema.safeParse({ ...t, date: "2023/09/01" }).success).toBe(false);
+    expect(transferEntrySchema.safeParse({ ...t, date: "2026-02-30" }).success).toBe(false); // QA 1번
     expect(transferEntrySchema.safeParse({ ...t, toClubQid: "Chelsea" }).success).toBe(false);
   });
   it("모르는 필드는 거부 (오타로 출처가 빠지는 것 방지)", () => {
@@ -45,5 +46,24 @@ describe("content 스키마: 출처·날짜 강제", () => {
     const i = { playerSlug: "p", date: "2026-01-01", title: "t", summary: "s", status: "closed", outcome: null, sourceUrl: "https://e.com", sourceName: "공식" };
     expect(issueEntrySchema.safeParse(i).success).toBe(true);
     expect(issueEntrySchema.safeParse({ ...i, sourceName: "" }).success).toBe(false);
+  });
+});
+
+describe("한국어 이름 보정 (content/names/ko.json)", () => {
+  it("파일이 스키마를 통과하고 예시 두 명만 있다", async () => {
+    const { loadNameOverrides } = await import("../../scripts/lib/importContent");
+    const list = await loadNameOverrides(ROOT);
+    expect(Object.fromEntries(list.map((e) => [e.playerSlug, e.nameKo]))).toEqual({
+      "milos-kerkez": "밀로시 케르케즈",
+      "gabriel-magalhaes": "가브리엘 마갈량이스",
+    });
+  });
+  it("한글 없음·중복 slug·모르는 필드는 거부", async () => {
+    const { nameOverridesFileSchema } = await import("./content");
+    const ok = { entries: [{ playerSlug: "a", nameKo: "가" }] };
+    expect(nameOverridesFileSchema.safeParse(ok).success).toBe(true);
+    expect(nameOverridesFileSchema.safeParse({ entries: [{ playerSlug: "a", nameKo: "Kerkez" }] }).success).toBe(false);
+    expect(nameOverridesFileSchema.safeParse({ entries: [ok.entries[0], ok.entries[0]] }).success).toBe(false);
+    expect(nameOverridesFileSchema.safeParse({ entries: [{ playerSlug: "a", nameKo: "가", source: "x" }] }).success).toBe(false);
   });
 });

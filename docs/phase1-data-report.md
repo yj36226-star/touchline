@@ -1,6 +1,6 @@
 # Phase 1 data 보고서
 
-브랜치: `phase-1/data` (main 미병합). 작성: data 에이전트, 2026-12-05.
+브랜치: `phase-1/data` → main 병합됨(4762ec9). 작성: data 에이전트, 2026-12-05. 후속 작업은 `docs/phase1b-data-report.md`.
 
 ## 시드 결과 (`npm run seed`, 빈 DB 에서 한 번에 성공)
 

@@ -250,3 +250,16 @@ function redactUrl(url: string): string {
     return url;
   }
 }
+
+/**
+ * 같은 소스로 가는 실제 네트워크 호출 사이에 최소 간격을 둔다 (캐시 적중은 기다리지 않음).
+ * HttpOptions.beforeNetwork 에 넘겨 쓴다. 공식 개방 API 가 아닌 FPL·요청 제한이 있는 위키데이터용.
+ */
+export function createThrottle(cfg: Pick<HttpClientConfig, "now" | "sleep">, minIntervalMs: number) {
+  let last = Number.NEGATIVE_INFINITY;
+  return async () => {
+    const wait = last + minIntervalMs - cfg.now();
+    if (wait > 0) await cfg.sleep(wait);
+    last = cfg.now();
+  };
+}

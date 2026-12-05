@@ -71,3 +71,22 @@ describe("FPL 클라이언트", () => {
     await expect(createFplClient(h.cfg).bootstrap()).rejects.toThrow();
   });
 });
+
+describe("FPL 호출 간격 (QA 5번)", () => {
+  it("실제 호출 사이에는 최소 간격만큼 기다리고, 캐시 적중은 기다리지 않는다", async () => {
+    const h = fakeHttp(() => ({ body: fixture("fpl-element-summary.json") }));
+    const waits: number[] = [];
+    h.cfg.sleep = async (ms) => {
+      waits.push(ms);
+      h.advance(ms);
+    };
+    const fpl = createFplClient(h.cfg, 1500);
+    await fpl.elementSummary(1);
+    await fpl.elementSummary(2);
+    h.advance(400);
+    await fpl.elementSummary(3);
+    await fpl.elementSummary(1); // 캐시 적중
+    expect(h.calls).toHaveLength(3);
+    expect(waits).toEqual([1500, 1100]);
+  });
+});

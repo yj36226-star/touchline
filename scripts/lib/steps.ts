@@ -21,7 +21,7 @@ import {
   findPeopleByWikidata,
   findTeamApiFootballIds,
 } from "../../lib/sources/reep";
-import { positionLabelKo, type WikidataCandidate } from "../../lib/sources/wikidata";
+import { positionLabelKo, seniorNationalTeam, type WikidataCandidate } from "../../lib/sources/wikidata";
 import type { Ctx } from "./context";
 import { deriveShortName, parseIsoDate, slugify } from "./select";
 
@@ -283,6 +283,9 @@ export async function syncWikidataProfiles(ctx: Ctx, opts: { force?: boolean; pl
       ctx.log.warn("wikidata", `${p.slug}: 생년월일 불일치 FPL ${p.birthDate.toISOString().slice(0, 10)} / 위키데이터 ${d.birthDate.toISOString().slice(0, 10)} → FPL 값 유지`);
     }
     const nationality = d.nationalities.map((n) => n.ko ?? n.en).filter(Boolean).join(", ") || null;
+    // 대표팀 기준 국적: 성인 국가대표팀(P54). 없으면 null → 화면은 시민권 nationality 로 대체
+    const nt = seniorNationalTeam(careers.get(p.wikidataQid!) ?? []);
+    if (!nt) ctx.log.count("noSeniorNationalTeam");
     const positionDetail = [...new Set(d.positions.map(positionLabelKo).filter(Boolean))].join(", ") || null;
     await ctx.db.player.update({
       where: { id: p.id },
@@ -291,6 +294,8 @@ export async function syncWikidataProfiles(ctx: Ctx, opts: { force?: boolean; pl
         nameEn: d.labelEn ?? p.nameEn,
         birthDate: p.birthDate ?? d.birthDate,
         nationality: nationality ?? p.nationality,
+        nationalTeam: nt ? (nt.nameKo ?? nt.nameEn) : null,
+        nationalTeamQid: nt?.qid ?? null,
         positionDetail: positionDetail ?? p.positionDetail,
         foot: d.foot ?? p.foot,
       },
