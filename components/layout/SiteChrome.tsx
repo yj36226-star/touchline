@@ -45,7 +45,8 @@ export function SiteHeader() {
 }
 
 // 꼬리: 여러 칸 안내(2026-12-05 사용자 요청, 다른 사이트를 그대로 따르지 않고 우리 구성으로).
-// 문의 메일·이용약관·개인정보처리방침은 사용자 결정 전이라 넣지 않는다(개인 메일 금지).
+// 문의는 메일 주소 대신 사이트 안 양식(/contact)으로 받는다(2026-12-05 사용자 결정, 개인 메일 금지).
+// 이용약관·개인정보처리방침은 사용자 결정 전이라 넣지 않는다.
 const FOOTER_COLUMNS: {
   title: string;
   links: { href: string; label: string }[];
@@ -79,7 +80,7 @@ const PRINCIPLES = [
 export function SiteFooter() {
   return (
     <footer className="mt-6 border-t border-white/10 bg-[#070C17]">
-      <div className="mx-auto grid max-w-[1680px] grid-cols-2 gap-x-6 gap-y-6 px-4 pb-6 pt-10 lg:gap-8 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] sm:px-8">
+      <div className="mx-auto grid max-w-[1680px] grid-cols-2 gap-x-6 gap-y-6 px-4 pb-6 pt-10 lg:gap-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr] sm:px-8">
         <div className="col-span-2 flex flex-col gap-3 lg:col-span-1">
           <Link
             href="/"
@@ -125,6 +126,21 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+        </div>
+        {/* 문의 칸 (시안 B 꼬리: 설명 한 줄 + "문의하기 →" 테두리 버튼) */}
+        <div className="col-span-2 flex flex-col gap-1 lg:col-span-1">
+          <h2 className="m-0 mb-1 text-[12px] font-bold tracking-[0.08em] text-ink-muted">
+            문의
+          </h2>
+          <p className="m-0 mb-3 text-[14px] leading-relaxed text-ink-muted">
+            오류 제보·데이터 정정·엠블럼/사진 삭제 요청을 받습니다.
+          </p>
+          <Link
+            href="/contact"
+            className="inline-flex min-h-11 w-fit items-center gap-2 border border-accent px-4 text-[14px] font-bold text-accent no-underline hover:bg-accent-soft"
+          >
+            문의하기 <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </div>
       <div className="mx-auto flex max-w-[1680px] flex-col gap-1 border-t border-white/10 px-4 py-5 text-[12px] leading-relaxed text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
