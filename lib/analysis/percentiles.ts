@@ -1,5 +1,5 @@
 // 같은 포지션 + 최소 출전시간 비교군 안에서의 백분위 (CLAUDE.md 9장).
-import { MIN_POOL_SIZE, minMinutesForPool, reportMetrics, KEY_METRICS, RADAR_METRICS } from "./config";
+import { MIN_POOL_SIZE, minMinutesForPool, ratingMinMinutes, reportMetrics, KEY_METRICS, RADAR_METRICS } from "./config";
 import { METRICS, formatMetric, formatMinutes, metricValue, seasonTotals } from "./metrics";
 import type { MetricGroup, MetricKey, Position, SampleInfo, SeasonContext, SeasonStatLine } from "./types";
 
@@ -48,6 +48,14 @@ export interface PlayerPercentiles {
   pool: ComparisonPool;
   /** 비교군 인원이 MIN_POOL_SIZE 미만 */
   poolTooSmall: boolean;
+  /**
+   * 평가 보류: 출전시간이 ratingMinMinutes 미만(0분 포함).
+   * true 면 모든 지표의 percentile 이 null 이고, 해석·리포트·추정가치가 평가 문장을 만들지 않는다.
+   * 값(90분당 수치)은 그대로 둔다.
+   */
+  ratingWithheld: boolean;
+  /** 평가 보류 기준 (분) */
+  ratingMinMinutes: number;
   metrics: MetricPercentile[];
 }
 
@@ -100,6 +108,8 @@ export function computePercentiles(
   const sample = sampleInfo(player.minutes, ctx);
   const poolLines = comparisonPool(league, player.position, sample.minMinutes, player.fplId);
   const poolTooSmall = poolLines.length < MIN_POOL_SIZE;
+  const ratingMin = ratingMinMinutes(ctx.gameweeksPlayed);
+  const ratingWithheld = player.minutes < ratingMin;
   const playerTotals = seasonTotals(player);
 
   const metrics = keys.map((key): MetricPercentile => {
@@ -120,7 +130,7 @@ export function computePercentiles(
       glossarySlug: def.glossarySlug,
       value,
       display: formatMetric(key, value),
-      percentile: value !== null && enough ? percentileRank(value, poolValues, def.higherIsBetter) : null,
+      percentile: value !== null && enough && !ratingWithheld ? percentileRank(value, poolValues, def.higherIsBetter) : null,
       poolSize: poolValues.length,
       poolMean,
       poolMeanDisplay: formatMetric(key, poolMean),
@@ -140,6 +150,8 @@ export function computePercentiles(
       description: describePool(player.position, sample.minMinutes, poolLines.length),
     },
     poolTooSmall,
+    ratingWithheld,
+    ratingMinMinutes: ratingMin,
     metrics,
   };
 }

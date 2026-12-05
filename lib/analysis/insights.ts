@@ -56,6 +56,27 @@ export function metricEvidence(m: MetricPercentile, pp: PlayerPercentiles): Evid
   };
 }
 
+/**
+ * 평가 보류 사유 문장 (출전 0분 / 기준 미만). 평가 대신 이 문장만 보여 준다.
+ * @param what 보류하는 대상 (예: "평가", "백분위 해석")
+ */
+export function withheldReason(pp: PlayerPercentiles, what: string): string {
+  const m = pp.sample.minutes;
+  if (m <= 0) return `이번 시즌 출전 기록이 없어 ${josa(what, "을/를")} 하지 않는다.`;
+  return `출전 ${formatMinutes(m)}은 평가 기준(${formatMinutes(pp.ratingMinMinutes)})에 못 미쳐 ${josa(what, "을/를")} 하지 않는다.`;
+}
+
+/** 평가 보류 근거: 출전시간 + 평가 기준 */
+export function withheldEvidence(pp: PlayerPercentiles): Evidence {
+  return {
+    key: "minutes",
+    label: "출전시간",
+    value: pp.sample.minutes,
+    display: formatMinutes(pp.sample.minutes),
+    context: `평가 기준 ${formatMinutes(pp.ratingMinMinutes)} 이상 · 표본 기준 ${formatMinutes(pp.sample.minMinutes)} 이상`,
+  };
+}
+
 function lowSamplePrefix(sample: SampleInfo): string {
   return `출전 ${formatMinutes(sample.minutes)}으로 표본이 적어 단정하기 이르다.`;
 }
@@ -66,6 +87,16 @@ export function metricInsight(m: MetricPercentile, pp: PlayerPercentiles): Insig
   const evidence = [metricEvidence(m, pp), minutesEvidence(sample)];
   const id = `metric.${m.key}`;
 
+  if (pp.ratingWithheld) {
+    return {
+      id: `${id}.withheld`,
+      text: withheldReason(pp, "백분위 해석"),
+      evidence: [metricEvidence(m, pp), withheldEvidence(pp)],
+      confidence: "low",
+      tone: "neutral",
+      lowSample: true,
+    };
+  }
   if (m.value === null) {
     return {
       id: `${id}.missing`,
@@ -199,6 +230,16 @@ export function headlineInsight(pp: PlayerPercentiles): Insight {
     .sort((a, b) => b.percentile - a.percentile);
   const evidenceFor = (ms: MetricPercentile[]) => [...ms.map((m) => metricEvidence(m, pp)), minutesEvidence(pp.sample)];
 
+  if (pp.ratingWithheld) {
+    return {
+      id: pp.sample.minutes <= 0 ? "headline.no-minutes" : "headline.withheld",
+      text: withheldReason(pp, "평가"),
+      evidence: [withheldEvidence(pp)],
+      confidence: "low",
+      tone: "neutral",
+      lowSample: true,
+    };
+  }
   if (pp.sample.lowSample) {
     return {
       id: "headline.low-sample",
@@ -263,9 +304,10 @@ export interface PlayerInsights {
 }
 
 export function buildInsights(player: SeasonStatLine, pp: PlayerPercentiles): PlayerInsights {
-  const extra = [finishingInsight(player, pp.sample), creationInsight(player, pp.sample)].filter(
-    (i): i is Insight => i !== null,
-  );
+  // 평가 보류 선수에게는 결정력·창출 보조 해석도 붙이지 않는다
+  const extra = pp.ratingWithheld
+    ? []
+    : [finishingInsight(player, pp.sample), creationInsight(player, pp.sample)].filter((i): i is Insight => i !== null);
   return {
     headline: headlineInsight(pp),
     keyMetrics: keyMetricPercentiles(pp).map((metric) => ({ metric, insight: metricInsight(metric, pp) })),

@@ -4,7 +4,7 @@ import { buildInsights, type PlayerInsights } from "./insights";
 import { computePercentiles, keyMetricPercentiles, type MetricPercentile, type PlayerPercentiles } from "./percentiles";
 import { buildRadar, type RadarData } from "./radar";
 import { buildScoutingReport, type ScoutingReport } from "./scoutingReport";
-import type { Insight, MatchLine, SeasonContext, SeasonStatLine, SplitEvent, TransferRecord } from "./types";
+import type { Insight, MatchLine, PastSeasonLine, SeasonContext, SeasonStatLine, SplitEvent, TransferRecord } from "./types";
 import { estimateValue, type ValuationResult } from "./valuation";
 import { computeValueMetrics, type ValueMetrics } from "./valueMetrics";
 
@@ -17,6 +17,7 @@ export * from "./radar";
 export * from "./scoutingReport";
 export * from "./form";
 export * from "./valuation";
+export * from "./pastSeason";
 export * from "./valueMetrics";
 export * from "./adapters";
 export * from "./glossary";
@@ -34,6 +35,10 @@ export interface AnalyzePlayerInput {
   contractEnd?: string | null;
   /** 감독 교체·부상 등 폼 비교 기준 사건 */
   events?: SplitEvent[];
+  /** 선수의 지난 시즌 프리미어리그 합계 (PlayerSeasonHistory). 추정가치 성과 계수에 섞는다 */
+  pastSeasons?: PastSeasonLine[];
+  /** 지난 시즌 리그 전체 합계 (있으면 지난 시즌 비교군. 없으면 이번 시즌 비교군에 대입) */
+  pastLeague?: SeasonStatLine[];
 }
 
 export interface PlayerAnalysis {
@@ -61,6 +66,9 @@ export function analyzePlayer(input: AnalyzePlayerInput): PlayerAnalysis {
     birthDate: input.birthDate,
     contractEnd: input.contractEnd ?? null,
     transfers,
+    pastSeasons: input.pastSeasons,
+    league,
+    pastLeague: input.pastLeague,
   });
   return {
     percentiles,

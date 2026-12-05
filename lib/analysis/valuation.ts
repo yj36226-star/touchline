@@ -1,4 +1,4 @@
-// 플레이어 렌즈 추정가치 v0 (CLAUDE.md 9장). 공식은 docs/valuation.md 에 공개한다.
+// 플레이어 렌즈 추정가치 v0.1 (CLAUDE.md 9장). v0 + 지난 시즌 혼합. 공식은 docs/valuation.md 에 공개한다.
 // - 결과는 항상 범위(하한–상한)이고 "추정치" 라벨을 단다. 실제 시세처럼 보이게 하지 않는다.
 // - 사용자 승인 전까지 VALUATION_STATUS = "draft" → 화면에 "시안" 표시.
 import {
@@ -16,8 +16,9 @@ import {
   VALUATION_VERSION,
 } from "./config";
 import { formatEurM, formatMinutes, formatNumber } from "./metrics";
+import { pastSeasonWeight, scorePastSeason, type PastSeasonResult } from "./pastSeason";
 import { keyMetricPercentiles, type PlayerPercentiles } from "./percentiles";
-import type { Evidence, SeasonContext, SeasonStatLine, TransferRecord } from "./types";
+import type { Evidence, PastSeasonLine, SeasonContext, SeasonStatLine, TransferRecord } from "./types";
 
 export const VALUATION_LABEL = "추정치";
 export const VALUATION_STATUS_LABEL: Record<"draft" | "approved", string> = { draft: "시안", approved: "확정" };
@@ -25,7 +26,7 @@ export const VALUATION_STATUS_LABEL: Record<"draft" | "approved", string> = { dr
 export const VALUATION_METHOD_DOC = "docs/valuation.md";
 
 export interface ValuationFactor {
-  key: "base" | "performance" | "playing_time" | "age" | "contract" | "fee_anchor";
+  key: "base" | "performance" | "past_season" | "playing_time" | "age" | "contract" | "fee_anchor";
   label: string;
   value: number;
   display: string;
@@ -59,6 +60,19 @@ export interface ValuationEstimate extends ValuationCommon {
   missingInputs: string[];
   /** DB Valuation.calcVersion 에 넣을 값 (시안이면 "-draft" 가 붙는다) */
   calcVersion: string;
+  /** 성과 점수 혼합 내역 (이번 시즌 + 지난 시즌) */
+  blend: ValuationBlend;
+}
+
+export interface ValuationBlend {
+  /** 이번 시즌 핵심 지표 백분위 평균. null = 평가 보류(출전 극소)라 쓰지 않음 */
+  currentScore: number | null;
+  /** 지난 시즌 반영 결과 (쓰지 않았으면 사유) */
+  past: PastSeasonResult;
+  /** 지난 시즌 비중 0–1 */
+  pastWeight: number;
+  /** 혼합 백분위 평균 = 성과 계수 입력 */
+  score: number;
 }
 
 export interface ValuationUnavailable extends ValuationCommon {
@@ -78,6 +92,12 @@ export interface ValuationInput {
   contractEnd?: string | null;
   transfers?: TransferRecord[];
   fx?: Record<string, number>;
+  /** 선수의 지난 시즌들 프리미어리그 합계 (바로 앞 시즌만 쓴다). 없으면 이번 시즌만 */
+  pastSeasons?: PastSeasonLine[];
+  /** 이번 시즌 리그 전체 (지난 시즌 값을 대입할 비교군). analyzePlayer 가 넘긴다 */
+  league?: SeasonStatLine[];
+  /** 지난 시즌 리그 전체 (있으면 지난 시즌 비교군으로 우선 사용) */
+  pastLeague?: SeasonStatLine[];
 }
 
 const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;
@@ -158,12 +178,29 @@ export function estimateValue(input: ValuationInput): ValuationResult {
   if (player.minutes <= 0) {
     return { ...common, available: false, reason: "이번 시즌 출전 기록이 없어 추정하지 않는다." };
   }
+  // 평가 보류(출전 극소)면 percentile 이 모두 null → 이번 시즌 점수 없음
   const cardPercentiles = keyMetricPercentiles(percentiles)
     .map((m) => m.percentile)
     .filter((p): p is number => p !== null);
-  if (cardPercentiles.length === 0) {
-    return { ...common, available: false, reason: "같은 포지션 비교 백분위가 없어 추정하지 않는다." };
+  const currentScore =
+    cardPercentiles.length > 0 ? cardPercentiles.reduce((a, b) => a + b, 0) / cardPercentiles.length : null;
+  const past = scorePastSeason({
+    fplId: player.fplId,
+    position: player.position,
+    currentSeason: ctx.season,
+    gameweeksPlayed: ctx.gameweeksPlayed,
+    pastSeasons: input.pastSeasons,
+    league: input.league,
+    pastLeague: input.pastLeague,
+  });
+  if (currentScore === null && !past.used) {
+    const why = percentiles.ratingWithheld
+      ? `이번 시즌 출전 ${formatMinutes(player.minutes)}은 평가 기준(${formatMinutes(percentiles.ratingMinMinutes)})에 못 미치고`
+      : "같은 포지션 비교 백분위가 없고";
+    return { ...common, available: false, reason: `${why} 반영할 지난 시즌 기록도 없어 추정하지 않는다 (${past.reason}).` };
   }
+  const pastWeight = past.used ? pastSeasonWeight(player.minutes, past.past.minutes, currentScore !== null) : 0;
+  const score = (1 - pastWeight) * (currentScore ?? 0) + (past.used ? pastWeight * past.past.score : 0);
 
   const missingInputs: string[] = [];
   const factors: ValuationFactor[] = [];
@@ -171,14 +208,27 @@ export function estimateValue(input: ValuationInput): ValuationResult {
   const base = VALUATION_POSITION_BASE_EUR_M[player.position];
   factors.push({ key: "base", label: "포지션 기본값", value: base, display: `€${base}M`, defaulted: false });
 
-  const score = cardPercentiles.reduce((a, b) => a + b, 0) / cardPercentiles.length;
   const perf = performanceFactor(score);
+  const pct = (w: number) => `${Math.round(w * 100)}%`;
+  const scoreParts: string[] = [];
+  if (currentScore !== null) scoreParts.push(`이번 시즌 ${Math.round(currentScore)} × ${pct(1 - pastWeight)}`);
+  if (past.used) scoreParts.push(`지난 시즌 ${Math.round(past.past.score)} × ${pct(pastWeight)}`);
   factors.push({
     key: "performance",
-    label: `성과 계수 (핵심 지표 백분위 평균 ${Math.round(score)})`,
+    label: `성과 계수 (핵심 지표 백분위 평균 ${Math.round(score)}${past.used ? ` = ${scoreParts.join(" + ")}` : ""})`,
     value: perf,
     display: `×${formatNumber(perf, 2)}`,
     defaulted: false,
+  });
+  if (!past.used) missingInputs.push("지난 시즌 기록");
+  factors.push({
+    key: "past_season",
+    label: past.used
+      ? `지난 시즌(${past.past.season}) 반영 ${pct(pastWeight)} (출전 ${formatMinutes(past.past.minutes)}${currentScore === null ? ", 이번 시즌 출전이 적어 지난 시즌만 사용" : ""})`
+      : `지난 시즌 반영 없음 (${past.reason})`,
+    value: pastWeight,
+    display: pct(pastWeight),
+    defaulted: !past.used,
   });
 
   const time = playingTimeFactor(player.minutes, ctx.gameweeksPlayed);
@@ -238,7 +288,9 @@ export function estimateValue(input: ValuationInput): ValuationResult {
   const midEurM = anchorEurM !== null && anchorWeight > 0 ? (1 - anchorWeight) * modelEurM + anchorWeight * anchorEurM : modelEurM;
 
   let spread: number = VALUATION_SPREAD.base;
-  if (percentiles.sample.lowSample) spread += VALUATION_SPREAD.lowSample;
+  if (percentiles.sample.lowSample)
+    spread += past.used ? VALUATION_SPREAD.lowSampleWithPast : VALUATION_SPREAD.lowSample;
+  if (!past.used) spread += VALUATION_SPREAD.noPastSeason;
   if (yearsLeft === null) spread += VALUATION_SPREAD.noContract;
   if (age === null) spread += VALUATION_SPREAD.noAge;
   if (anchorWeight === 0) spread += VALUATION_SPREAD.noFeeAnchor;
@@ -251,10 +303,10 @@ export function estimateValue(input: ValuationInput): ValuationResult {
   const evidence: Evidence[] = [
     {
       key: "key_metric_percentile_mean",
-      label: "핵심 지표 백분위 평균",
+      label: past.used ? "핵심 지표 백분위 평균 (지난 시즌 혼합)" : "핵심 지표 백분위 평균",
       value: Math.round(score),
       display: `${Math.round(score)}`,
-      context: percentiles.pool.description,
+      context: past.used ? scoreParts.join(" + ") : percentiles.pool.description,
     },
     {
       key: "minutes",
@@ -267,6 +319,41 @@ export function estimateValue(input: ValuationInput): ValuationResult {
     { key: "assists", label: "도움", value: player.assists, display: `${player.assists}` },
     { key: "xgi", label: "xGI", value: player.xg + player.xa, display: formatNumber(player.xg + player.xa, 2) },
   ];
+  if (past.used && currentScore !== null)
+    evidence.push({
+      key: "current_key_metric_percentile_mean",
+      label: "이번 시즌 핵심 지표 백분위 평균",
+      value: Math.round(currentScore),
+      display: `${Math.round(currentScore)}`,
+      context: percentiles.pool.description,
+    });
+  if (past.used) {
+    evidence.push(
+      {
+        key: "past_key_metric_percentile_mean",
+        label: `지난 시즌(${past.past.season}) 핵심 지표 백분위 평균`,
+        value: Math.round(past.past.score),
+        display: `${Math.round(past.past.score)}`,
+        context: past.past.poolDescription,
+      },
+      {
+        key: "past_minutes",
+        label: `지난 시즌(${past.past.season}) 출전시간`,
+        value: past.past.minutes,
+        display: formatMinutes(past.past.minutes),
+      },
+      ...past.past.metrics.map(
+        (m): Evidence => ({
+          key: `past_${m.key}`,
+          label: `지난 시즌 ${m.label}`,
+          value: m.value,
+          display: m.display,
+          percentile: m.percentile,
+          context: m.percentile === null ? "그 시즌 미집계 또는 비교 불가" : past.past.poolDescription,
+        }),
+      ),
+    );
+  }
   if (age !== null) evidence.push({ key: "age", label: "나이", value: age, display: `만 ${age}세` });
   if (anchor && anchorWeight > 0)
     evidence.push({
@@ -290,5 +377,6 @@ export function estimateValue(input: ValuationInput): ValuationResult {
     evidence,
     missingInputs,
     calcVersion: VALUATION_STATUS === "draft" ? `${VALUATION_VERSION}-draft` : VALUATION_VERSION,
+    blend: { currentScore, past, pastWeight, score },
   };
 }

@@ -24,6 +24,19 @@ export function minMinutesForPool(gameweeksPlayed: number): number {
   return Math.min(MIN_MINUTES_CAP, Math.max(MIN_MINUTES_FLOOR, scaled));
 }
 
+/**
+ * 평가 보류 기준 = 표본 기준(minMinutesForPool)의 이 비율, 최소 RATING_MIN_MINUTES_FLOOR 분.
+ * 이 미만이면 90분당 수치가 몇 번의 장면에 크게 흔들리므로(예: 12분 1골 → 90분당 7.5골)
+ * 백분위·강점·약점·한 줄 평가를 아예 내지 않는다. 기준~표본 기준 사이는 "표본 부족"으로 완화해서 말한다.
+ */
+export const RATING_MIN_RATIO = 0.5;
+export const RATING_MIN_MINUTES_FLOOR = 180;
+
+/** 치른 라운드 수에 맞춘 평가 보류 기준 (이 미만이면 백분위·평가 문장을 내지 않는다) */
+export function ratingMinMinutes(gameweeksPlayed: number): number {
+  return Math.max(RATING_MIN_MINUTES_FLOOR, Math.round(minMinutesForPool(gameweeksPlayed) * RATING_MIN_RATIO));
+}
+
 /** 비교군 인원이 이보다 적으면 백분위를 내지 않는다 ("비교군 부족") */
 export const MIN_POOL_SIZE = 10;
 
@@ -87,7 +100,7 @@ export function reportMetrics(position: Position): MetricKey[] {
 
 /** "draft" = 시안 (사용자 미승인). 승인되면 "approved" 로 바꾼다. */
 export const VALUATION_STATUS: "draft" | "approved" = "draft";
-export const VALUATION_VERSION = "v0";
+export const VALUATION_VERSION = "v0.1";
 
 /** 포지션 기본값 (€M, 성과·나이·출전 보정 전). 보정 계수 1.0 기준 "평범한 주전" 수준 */
 export const VALUATION_POSITION_BASE_EUR_M: Record<Position, number> = {
@@ -128,10 +141,25 @@ export const VALUATION_FEE_ANCHOR: ReadonlyArray<readonly [maxYears: number, wei
   [4, 0.3],
 ];
 
+/**
+ * 지난 시즌 혼합 (v0.1, 2026-12-05 사용자 결정: 지난 시즌 기록도 섞는다).
+ * - 바로 앞 시즌 1개만 쓴다 (예: 2026/27 → 2025/26). 그 이전 시즌은 쓰지 않는다.
+ * - 지난 시즌 출전이 minMinutes 미만이면 쓰지 않는다 (10경기 풀타임 분량).
+ * - 비중 = (minuteWeight × 지난 시즌 출전) ÷ (minuteWeight × 지난 시즌 출전 + 이번 시즌 출전), 최대 maxWeight.
+ *   지난 시즌 1분은 이번 시즌 1분의 절반만큼 믿는다 → 시즌이 진행될수록 지난 시즌 비중이 줄어든다.
+ * - 이번 시즌이 평가 보류(출전 극소)면 지난 시즌만 쓴다 (비중 100%).
+ * - 핵심 지표 4개 중 minMetrics 개 이상의 백분위가 나와야 쓴다 (옛 시즌은 xG·수비 기여가 없을 수 있다).
+ */
+export const VALUATION_PAST = { minMinutes: 900, minuteWeight: 0.5, maxWeight: 0.8, minMetrics: 2 } as const;
+
 /** 범위 폭 (중앙값 대비 ±) */
 export const VALUATION_SPREAD = {
   base: 0.15,
+  /** 이번 시즌 표본 부족 + 지난 시즌 반영 없음 */
   lowSample: 0.15,
+  /** 이번 시즌 표본 부족이지만 지난 시즌으로 보완 */
+  lowSampleWithPast: 0.05,
+  noPastSeason: 0.05,
   noContract: 0.1,
   noAge: 0.1,
   noFeeAnchor: 0.05,

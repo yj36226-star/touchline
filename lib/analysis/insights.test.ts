@@ -75,7 +75,7 @@ describe("metricInsight", () => {
     expect(i.tone).toBe("neutral");
   });
   it("표본 부족: 단정 표현 없이 완화, 확신도 low", () => {
-    const p = statLine({ fplId: 1, minutes: 200, goals: 5 });
+    const p = statLine({ fplId: 1, minutes: 300, goals: 5 });
     const pp = computePercentiles(p, league, CTX);
     const i = metricInsight(pick(pp, "goals_p90"), pp);
     expect(i.lowSample).toBe(true);
@@ -168,7 +168,7 @@ describe("headlineInsight", () => {
     expect(h.tone).toBe("negative");
   });
   it("표본 부족이면 평가를 미룬다", () => {
-    const pp = computePercentiles(statLine({ fplId: 1, minutes: 100 }), league, CTX);
+    const pp = computePercentiles(statLine({ fplId: 1, minutes: 300 }), league, CTX);
     const h = headlineInsight(pp);
     expect(h.id).toBe("headline.low-sample");
     expect(h.confidence).toBe("low");

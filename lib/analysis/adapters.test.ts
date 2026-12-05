@@ -92,7 +92,7 @@ describe("analyzePlayer (통합)", () => {
     expect(a.valuation.available).toBe(true);
     if (a.valuation.available) {
       const input = estimateToValuationInput(42, a.valuation);
-      expect(input).toMatchObject({ playerId: 42, type: "estimate", calcVersion: "v0-draft" });
+      expect(input).toMatchObject({ playerId: 42, type: "estimate", calcVersion: "v0.1-draft" });
       expect(input.amountLow).toBeLessThanOrEqual(input.amountHigh);
     }
     expect(a.value.pointsPerMillion).toBeNull();

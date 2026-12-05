@@ -1,5 +1,5 @@
 // 지표 정의 한곳 모음. 라벨·방향·계산식·지표 사전 연결을 여기서만 정한다.
-import type { MatchLine, MetricGroup, MetricKey, SeasonStatLine } from "./types";
+import type { MatchLine, MetricGroup, MetricKey, PastSeasonLine, SeasonStatLine } from "./types";
 
 /** 합계 계산에 필요한 공통 모양 (시즌 합계 또는 경기 묶음 합계) */
 export interface StatTotals {
@@ -241,7 +241,8 @@ export function metricValue(key: MetricKey, totals: StatTotals): number | null {
   return per90(v, totals.minutes);
 }
 
-export function seasonTotals(s: SeasonStatLine): StatTotals {
+/** 시즌 합계 → 지표 계산용 합계. 지난 시즌 줄(PastSeasonLine)은 xG 등이 null 일 수 있다 */
+export function seasonTotals(s: SeasonStatLine | PastSeasonLine): StatTotals {
   return {
     minutes: s.minutes,
     goals: s.goals,

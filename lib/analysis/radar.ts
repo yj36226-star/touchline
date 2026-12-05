@@ -1,7 +1,7 @@
 // 포지션 맞춤 레이더: 선수 vs 비교군 평균 (CLAUDE.md 8장 5번).
 // 축 값은 백분위(0–100). 원래 수치는 표기용으로 함께 넘긴다.
 import { PERCENTILE_BANDS } from "./config";
-import { confidenceFor, metricEvidence, minutesEvidence } from "./insights";
+import { confidenceFor, metricEvidence, minutesEvidence, withheldEvidence, withheldReason } from "./insights";
 import { formatPercentile, josa } from "./metrics";
 import { radarMetricPercentiles, type ComparisonPool, type MetricPercentile, type PlayerPercentiles } from "./percentiles";
 import type { Insight, MetricKey, Position } from "./types";
@@ -62,7 +62,10 @@ export function buildRadar(pp: PlayerPercentiles): RadarData {
   const names = (ms: MetricPercentile[]) => ms.map((m) => m.shortLabel).join("·");
   let text: string;
   let id: string;
-  if (ranked.length === 0) {
+  if (pp.ratingWithheld) {
+    id = "radar.withheld";
+    text = withheldReason(pp, "레이더 해석");
+  } else if (ranked.length === 0) {
     id = "radar.no-data";
     text = "비교할 데이터가 부족해 레이더를 해석하지 않는다.";
   } else if (strengths.length > 0 && weaknesses.length > 0) {
@@ -92,7 +95,9 @@ export function buildRadar(pp: PlayerPercentiles): RadarData {
     summary: {
       id,
       text,
-      evidence: [...[...strengths, ...weaknesses].map((m) => metricEvidence(m, pp)), minutesEvidence(pp.sample)],
+      evidence: pp.ratingWithheld
+        ? [withheldEvidence(pp)]
+        : [...[...strengths, ...weaknesses].map((m) => metricEvidence(m, pp)), minutesEvidence(pp.sample)],
       confidence: ranked.length === 0 ? "low" : confidenceFor(pp.sample),
       tone: "neutral",
       lowSample: pp.sample.lowSample,
