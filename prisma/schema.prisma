@@ -61,6 +61,7 @@ model Club {
   color      String // 색상 칩 HEX. 엠블럼 이미지 사용 금지 (CLAUDE.md 3장)
   fplTeamId  Int?    @unique
   wikidataQid String? @unique
+  apiFootballTeamId Int? @unique
 
   players         Player[]       @relation("CurrentClub")
   stints          CareerStint[]
@@ -109,8 +110,11 @@ model CareerStint {
   clubId    Int
   club      Club      @relation(fields: [clubId], references: [id])
   startDate DateTime?
+  startPrecision Int? // 위키데이터 날짜 정밀도: 9 = 연, 10 = 월, 11 = 일. 연 정밀도면 "2019년"처럼만 표시
   endDate   DateTime? // null = 현재 소속
+  endPrecision Int?
   type      StintType
+  source    String   @default("wikidata")
 
   @@index([playerId])
 }
@@ -153,6 +157,7 @@ model Valuation {
 model Match {
   id         Int      @id @default(autoincrement())
   fplFixtureId Int?   @unique
+  apiFootballFixtureId Int? @unique
   date       DateTime
   gameweek   Int? // 라운드
   homeClubId Int
@@ -211,6 +216,8 @@ model Photo {
   imageUrl    String
   author      String // 촬영자
   license     String // CC0 | CC BY x.x | CC BY-SA x.x 만 허용
+  licenseUrl  String?
+  fileName    String // 커먼즈 파일명
   sourcePageUrl String // 커먼즈 원본 페이지
   checkedAt   DateTime // 라이선스 확인일
 }
