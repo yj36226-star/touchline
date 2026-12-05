@@ -78,3 +78,21 @@ describe("위키데이터 보조 함수", () => {
     expect(positionLabelKo({ en: "unknown role", ko: null })).toBe("unknown role");
   });
 });
+
+describe("커먼즈 카테고리 P373 (Phase 8)", () => {
+  it("질의에 P373 과 QID 가 들어간다", async () => {
+    const { buildCommonsCategoryQuery } = await import("./wikidata");
+    const q = buildCommonsCategoryQuery(["Q1", "Q2"]);
+    expect(q).toContain("wdt:P373");
+    expect(q).toContain("wd:Q1 wd:Q2");
+    expect(() => buildCommonsCategoryQuery(["Q1; DROP"])).toThrow();
+  });
+
+  it("값이 여러 개면 이름 순 첫 값", async () => {
+    const { parseCommonsCategories } = await import("./wikidata");
+    const { fixture: fx } = await import("./__fixtures__/load");
+    const m = parseCommonsCategories(fx("wikidata-commons-categories.json"));
+    expect(m.get("Q56682390")).toBe("Bukayo Saka");
+    expect(m.get("Q1000")).toBe("Alpha Player");
+  });
+});

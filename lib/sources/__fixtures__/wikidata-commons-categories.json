@@ -1,0 +1,10 @@
+{
+  "head": { "vars": ["p", "cat"] },
+  "results": {
+    "bindings": [
+      { "p": { "type": "uri", "value": "http://www.wikidata.org/entity/Q56682390" }, "cat": { "type": "literal", "value": "Bukayo Saka" } },
+      { "p": { "type": "uri", "value": "http://www.wikidata.org/entity/Q1000" }, "cat": { "type": "literal", "value": "Zeta Player" } },
+      { "p": { "type": "uri", "value": "http://www.wikidata.org/entity/Q1000" }, "cat": { "type": "literal", "value": "Alpha Player" } }
+    ]
+  }
+}

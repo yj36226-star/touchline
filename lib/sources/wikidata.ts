@@ -114,6 +114,28 @@ export function buildDetailsQuery(qids: string[]): string {
 }`;
 }
 
+/** 커먼즈 카테고리(P373) 질의 (Phase 8 사진 후보). 값은 "Bukayo Saka" 처럼 "Category:" 없이 온다 */
+export function buildCommonsCategoryQuery(qids: string[]): string {
+  assertQids(qids);
+  return `SELECT ?p ?cat WHERE {
+  VALUES ?p { ${qids.map((q) => `wd:${q}`).join(" ")} }
+  ?p wdt:P373 ?cat .
+}`;
+}
+
+/** P373 이 여러 개면 이름 순 첫 값 (실행마다 같도록) */
+export function parseCommonsCategories(data: unknown): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const r of rows(data)) {
+    const qid = qidOf(r.p);
+    const cat = r.cat?.trim();
+    if (!qid || !cat) continue;
+    const prev = out.get(qid);
+    if (!prev || cat < prev) out.set(qid, cat);
+  }
+  return out;
+}
+
 export function buildCareerQuery(qids: string[]): string {
   assertQids(qids);
   return `SELECT ?p ?st ?club ?clubLabelEn ?clubLabelKo ?start ?startPrec ?end ?endPrec ?acqLabel ?isNat WHERE {
@@ -444,6 +466,14 @@ export function createWikidataClient(cfg: HttpClientConfig, minIntervalMs = WIKI
       const result = new Map<string, string>();
       for (const part of chunk([...new Set(qids)].sort(), 50)) {
         for (const [k, v] of parseClubLogos(await query(buildClubLogoQuery(part), opts))) result.set(k, v);
+      }
+      return result;
+    },
+    /** 선수별 커먼즈 카테고리 이름(P373) */
+    async commonsCategories(qids: string[], opts: { force?: boolean } = {}) {
+      const result = new Map<string, string>();
+      for (const part of chunk([...new Set(qids)].sort(), 100)) {
+        for (const [k, v] of parseCommonsCategories(await query(buildCommonsCategoryQuery(part), opts))) result.set(k, v);
       }
       return result;
     },
