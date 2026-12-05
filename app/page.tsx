@@ -91,7 +91,7 @@ export default function Home() {
           프리미어리그 선수 한 명을 깊게 읽는 스카우팅 리포트. 숫자마다 출처와 근거를 붙이고, 추정치는 추정치라고 밝힙니다.
         </p>
         <PlayerSearchForm variant="hero" />
-        <p className="m-0 mt-4 text-[13px] text-ink-muted">FPL 공개 데이터 기준 · 광고 없음 · 실시간 중계 없음, 경기 후 분석</p>
+        <p className="m-0 mt-4 text-[13px] text-ink-muted">FPL 공개 데이터 기준 · 배팅 광고 없음 · 실시간 중계 없음, 경기 후 분석</p>
       </section>
 
       <SectionCard id="today" title="오늘 경기" className="col-span-12 board:col-span-4">

@@ -1,4 +1,4 @@
-// 공통 머리(내비·검색)와 꼬리(데이터 출처 페이지 링크 한 줄, 전체 목록은 /sources). 광고 영역 없음 (CLAUDE.md 1·2장).
+// 공통 머리(내비·검색)와 꼬리(데이터 출처 페이지 링크 한 줄, 전체 목록은 /sources). 배팅 광고 금지, 일반 광고 자리는 나중에 (CLAUDE.md 1·2장).
 import Link from "next/link";
 import { Suspense } from "react";
 import { NavLinks, NavList } from "./NavLinks";
@@ -70,7 +70,7 @@ const FOOTER_COLUMNS: {
 ];
 
 const PRINCIPLES = [
-  "광고·배팅 광고 없음",
+  "배팅 광고 없음",
   "공식 발표와 확인된 사실만",
   "숫자마다 근거 표시",
   "경기 후 분석 (실시간 중계 없음)",

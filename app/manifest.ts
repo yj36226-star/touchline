@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Touchline — 프리미어리그 선수 스카우팅 리포트",
     short_name: "Touchline",
-    description: "프리미어리그 선수 한 명을 깊게 이해하는 한국어 분석 사이트. 광고 없음.",
+    description: "프리미어리그 선수 한 명을 깊게 이해하는 한국어 분석 사이트. 배팅 광고 없음.",
     lang: "ko",
     start_url: "/",
     scope: "/",

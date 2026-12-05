@@ -18,7 +18,7 @@ export default function SourcesPage() {
       <section className="card text-[14px] leading-relaxed text-ink-muted">
         <SourcesList />
         <p className="m-0 mt-4">
-          Touchline은 광고 없이 운영합니다. 실시간 중계는 하지 않으며 경기 후
+          Touchline은 배팅 광고를 싣지 않습니다. 실시간 중계는 하지 않으며 경기 후
           분석에 집중합니다.
         </p>
       </section>
