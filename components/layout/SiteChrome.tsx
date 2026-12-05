@@ -44,19 +44,96 @@ export function SiteHeader() {
   );
 }
 
+// 꼬리: 여러 칸 안내(2026-12-05 사용자 요청, 다른 사이트를 그대로 따르지 않고 우리 구성으로).
+// 문의 메일·이용약관·개인정보처리방침은 사용자 결정 전이라 넣지 않는다(개인 메일 금지).
+const FOOTER_COLUMNS: {
+  title: string;
+  links: { href: string; label: string }[];
+}[] = [
+  {
+    title: "둘러보기",
+    links: [
+      { href: "/clubs", label: "구단" },
+      { href: "/players", label: "선수" },
+      { href: "/issues", label: "이슈 모음" },
+      { href: "/compare", label: "선수 비교" },
+    ],
+  },
+  {
+    title: "분석 기준",
+    links: [
+      { href: "/glossary", label: "지표 사전" },
+      { href: "/value/method", label: "추정가치 계산 방법" },
+      { href: "/sources", label: "데이터 출처·라이선스" },
+    ],
+  },
+];
+
+const PRINCIPLES = [
+  "광고·배팅 광고 없음",
+  "공식 발표와 확인된 사실만",
+  "숫자마다 근거 표시",
+  "경기 후 분석 (실시간 중계 없음)",
+];
+
 export function SiteFooter() {
   return (
-    <footer>
-      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-10 pt-6 text-[13px] leading-relaxed text-ink-muted">
-        <Link
-          href="/sources"
-          className="inline-flex min-h-11 items-center text-ink underline underline-offset-2 hover:text-accent"
-        >
-          데이터 출처·라이선스
-        </Link>
-        <span>
-          광고 없음 · 경기 후 분석 · 구단 엠블럼의 권리는 각 구단에 있습니다
-        </span>
+    <footer className="mt-6 border-t border-white/10 bg-[#070C17]">
+      <div className="mx-auto grid max-w-[1680px] grid-cols-2 gap-x-6 gap-y-6 px-4 pb-6 pt-10 lg:gap-8 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] sm:px-8">
+        <div className="col-span-2 flex flex-col gap-3 lg:col-span-1">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 w-fit items-center no-underline"
+          >
+            <span className="font-logo text-[26px] font-black uppercase leading-none tracking-[0.04em] text-ink">
+              Touchline
+            </span>
+          </Link>
+          <p className="m-0 max-w-[34ch] text-[14px] leading-relaxed text-ink-muted">
+            프리미어리그 선수 한 명을 깊게 읽는 한국어 스카우팅 리포트.
+          </p>
+        </div>
+        {FOOTER_COLUMNS.map((col) => (
+          <nav
+            key={col.title}
+            aria-label={col.title}
+            className="flex flex-col gap-1"
+          >
+            <h2 className="m-0 mb-1 text-[12px] font-bold tracking-[0.08em] text-ink-muted">
+              {col.title}
+            </h2>
+            {col.links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="inline-flex min-h-11 w-fit items-center text-[14px] text-ink no-underline hover:text-accent hover:underline"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+        ))}
+        <div className="col-span-2 flex flex-col gap-1 lg:col-span-1">
+          <h2 className="m-0 mb-1 text-[12px] font-bold tracking-[0.08em] text-ink-muted">
+            운영 원칙
+          </h2>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[14px] text-ink">
+            {PRINCIPLES.map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-px w-3 bg-ink-muted" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="mx-auto flex max-w-[1680px] flex-col gap-1 border-t border-white/10 px-4 py-5 text-[12px] leading-relaxed text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p className="m-0">
+          기록: FPL 공개 데이터 · 인물 정보: 위키데이터 · 사진: Wikimedia
+          Commons 자유 라이선스 · 구단 엠블럼의 권리는 각 구단에 있습니다.
+          Touchline은 프리미어리그·각 구단과 관계가 없습니다.
+        </p>
+        <p className="m-0 shrink-0">© 2026 Touchline</p>
       </div>
     </footer>
   );
