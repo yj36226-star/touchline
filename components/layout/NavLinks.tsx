@@ -5,13 +5,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+// 순서: 구단 → 선수 → 이슈 모음 → 지표 사전 (2026-12-05 사용자 요청). 모바일 가로 스크롤 메뉴도 같은 목록을 쓴다.
+// "선수 비교"는 사용자가 순서에 넣지 않아 일단 맨 뒤에 둔다 (사용자 답 대기).
 export const NAV_ITEMS = [
-  { href: "/players", label: "선수" },
   { href: "/clubs", label: "구단" },
-  { href: "/compare", label: "선수 비교" },
+  { href: "/players", label: "선수" },
   { href: "/issues", label: "이슈 모음" },
-  { href: "/value", label: "가성비 순위" },
   { href: "/glossary", label: "지표 사전" },
+  { href: "/compare", label: "선수 비교" },
 ] as const;
 
 export function NavList({ pathname }: { pathname: string | null }) {

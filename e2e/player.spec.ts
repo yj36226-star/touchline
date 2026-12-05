@@ -120,7 +120,6 @@ test("주요 메뉴 페이지가 열린다", async ({ page }) => {
     ["/clubs", "구단"],
     ["/compare", "선수 비교"],
     ["/issues", "이슈 모음"],
-    ["/value", "가성비 순위"],
     ["/value/method", "추정가치 계산 방법"],
     ["/glossary", "지표 사전"],
   ] as const) {
@@ -135,22 +134,33 @@ test("홈의 오늘 경기에는 네이버 중계 링크가 있다", async ({ pa
   await expect(page.getByRole("link", { name: /네이버 스포츠/ })).toHaveAttribute("href", /naver\.com/);
 });
 
-test("홈의 주목할 선수·가성비 상위 10명 은 선정 기준과 함께 나온다", async ({ page }) => {
+test("홈 순서: 검색 → 구단별 선수 둘러보기 → 이번 주 주목할 선수 → 오늘 경기", async ({ page }) => {
   await page.goto("/");
-  for (const [id, text] of [
-    ["featured", "선정 기준"],
-    ["value-top", "기준"],
-  ] as const) {
-    const section = page.locator(`section#${id}`);
-    await expect(section.getByText(text).first()).toBeVisible();
-    await expect(section.getByText("분석 준비 중")).toHaveCount(0);
-  }
+  await expect(page.locator("section#featured").getByText("선정 기준").first()).toBeVisible();
+  await expect(page.locator("section#featured").getByText("분석 준비 중")).toHaveCount(0);
+  const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((el) => el.id));
+  expect(ids.filter((id) => ["browse", "featured", "today"].includes(id))).toEqual(["browse", "featured", "today"]);
+  // 검색창은 첫 카드보다 위에 있다
+  const searchY = (await page.locator("main").getByRole("searchbox").first().boundingBox())!.y;
+  const browseY = (await page.locator("section#browse").boundingBox())!.y;
+  expect(searchY).toBeLessThan(browseY);
 });
 
-test("가성비 순위 페이지의 추정가치는 추정치 라벨과 함께", async ({ page }) => {
-  await page.goto("/value");
-  const estimates = page.locator("section#estimates");
-  await expect(estimates.getByRole("heading", { level: 2, name: "선수별 추정가치" })).toBeVisible();
-  await expect(estimates.getByText("추정치", { exact: true }).first()).toBeVisible();
-  await expect(estimates.getByRole("link", { name: "계산 방법" })).toHaveAttribute("href", "/value/method");
+test("가성비 순위는 삭제됐다: 메뉴·홈·사이트 안 링크가 없고 /value 는 찾을 수 없음", async ({ page }) => {
+  for (const path of ["/", "/value/method", "/glossary"]) {
+    await page.goto(path);
+    await expect(page.locator('a[href="/value"]'), path).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link", { name: "가성비 순위" })).toHaveCount(0);
+  }
+  await page.goto("/");
+  await expect(page.locator("section#value-top")).toHaveCount(0);
+  const res = await page.goto("/value");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "페이지를 찾을 수 없습니다" })).toBeVisible();
+});
+
+test("상단 메뉴 순서: 구단 → 선수 → 이슈 모음 → 지표 사전 (선수 비교는 맨 뒤)", async ({ page }) => {
+  await page.goto("/glossary");
+  const labels = await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link").allTextContents();
+  expect(labels.map((t) => t.trim())).toEqual(["구단", "선수", "이슈 모음", "지표 사전", "선수 비교"]);
 });

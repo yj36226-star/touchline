@@ -1,7 +1,6 @@
 // 추정가치 계산 방법 공개 페이지. docs/valuation.md(analysis 담당)를 그대로 보여 준다 (CLAUDE.md 9장: 공식 공개).
 // 마크다운은 HTML 로 바꾸지 않고 블록 해석 → React 글자로만 그린다 (HTML 주입 차단).
 import type { Metadata } from "next";
-import Link from "next/link";
 import { VALUATION_STATUS } from "@/lib/analysis";
 import { getValuationDoc } from "@/lib/db/queries/valuation-doc";
 import { Markdown } from "@/components/ui/Markdown";
@@ -19,12 +18,6 @@ export default async function ValuationMethodPage() {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <p className="m-0 text-[14px]">
-          <Link href="/value" className="text-accent underline underline-offset-2">
-            가성비 순위
-          </Link>{" "}
-          › 계산 방법
-        </p>
         <h1 className="flex flex-wrap items-center gap-2 text-[32px] font-black">
           추정가치 계산 방법 <EstimateBadge />
           {VALUATION_STATUS === "draft" ? <DraftBadge /> : null}

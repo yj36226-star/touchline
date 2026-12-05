@@ -1,5 +1,6 @@
-// 홈: 선수 검색, 이번 주 주목할 선수, 가성비 순위 상위 10명, 오늘 경기, 구단별 선수 둘러보기(빅4 구단 카드, 사용자 결정 Q6).
-// 주목할 선수·가성비 순위는 시드 선수 전원의 분석 요약(lib/db/queries/analysis, 캐시)에서 고른다.
+// 홈: 선수 검색 → 구단별 선수 둘러보기(빅4 구단 카드, 사용자 결정 Q6) → 이번 주 주목할 선수 → 오늘 경기.
+// 순서는 design Q7 권장안. 가성비 순위 상위 10명 칸은 2026-12-05 사용자 결정으로 삭제.
+// 주목할 선수는 시드 선수 전원의 분석 요약(lib/db/queries/analysis, 캐시)에서 고른다.
 import { Suspense } from "react";
 import Link from "next/link";
 import { getLeagueClubData, listBig4Managers } from "@/lib/db/queries/clubs";
@@ -7,7 +8,7 @@ import { buildClubCards } from "@/lib/view-models/club";
 import { PlayerSearchForm } from "@/components/layout/PlayerSearchForm";
 import { ClubCardGrid } from "@/components/club/ClubCard";
 import { TodayMatches } from "@/components/home/TodayMatches";
-import { FeaturedPlayers, ValueTop10 } from "@/components/home/AnalysisHighlights";
+import { FeaturedPlayers } from "@/components/home/AnalysisHighlights";
 import { SectionCard } from "@/components/ui/primitives";
 
 async function BrowseClubs() {
@@ -28,25 +29,6 @@ export default function Home() {
         <PlayerSearchForm />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <SectionCard id="featured" title="이번 주 주목할 선수">
-          <Suspense fallback={<p className="m-0 text-ink-muted">분석을 불러오는 중…</p>}>
-            <FeaturedPlayers />
-          </Suspense>
-        </SectionCard>
-        <SectionCard id="value-top" title="가성비 순위 상위 10명" aside={<Link href="/value" className="text-accent hover:underline">순위 페이지</Link>}>
-          <Suspense fallback={<p className="m-0 text-ink-muted">분석을 불러오는 중…</p>}>
-            <ValueTop10 />
-          </Suspense>
-        </SectionCard>
-      </div>
-
-      <SectionCard id="today" title="오늘 경기">
-        <Suspense fallback={<p className="m-0 text-ink-muted">오늘 경기를 불러오는 중…</p>}>
-          <TodayMatches />
-        </Suspense>
-      </SectionCard>
-
       <SectionCard
         id="browse"
         title="구단별 선수 둘러보기"
@@ -58,6 +40,18 @@ export default function Home() {
       >
         <Suspense fallback={<p className="m-0 text-ink-muted">구단 정보를 불러오는 중…</p>}>
           <BrowseClubs />
+        </Suspense>
+      </SectionCard>
+
+      <SectionCard id="featured" title="이번 주 주목할 선수">
+        <Suspense fallback={<p className="m-0 text-ink-muted">분석을 불러오는 중…</p>}>
+          <FeaturedPlayers />
+        </Suspense>
+      </SectionCard>
+
+      <SectionCard id="today" title="오늘 경기">
+        <Suspense fallback={<p className="m-0 text-ink-muted">오늘 경기를 불러오는 중…</p>}>
+          <TodayMatches />
         </Suspense>
       </SectionCard>
     </>
