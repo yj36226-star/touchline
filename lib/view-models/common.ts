@@ -58,4 +58,6 @@ export interface ClubChip {
   nameKo: string;
   shortName: string;
   color: string;
+  /** 구단 페이지 주소 (빅4만). 없으면 링크 없이 글자만 */
+  href?: string | null;
 }

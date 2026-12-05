@@ -17,6 +17,7 @@ import {
 } from "./build-analysis";
 import { empty, ready, type ClubChip, type Insight } from "./common";
 import { commonsImageSrc } from "./photo";
+import { clubHref } from "./club-slugs";
 import {
   FOOT_LABEL,
   POSITION_LABEL,
@@ -50,7 +51,7 @@ import type {
 
 export function clubChip(club: ClubRecord | null): ClubChip | null {
   if (!club) return null;
-  return { nameKo: club.nameKo, shortName: club.shortName, color: club.color };
+  return { nameKo: club.nameKo, shortName: club.shortName, color: club.color, href: clubHref(club.shortName) };
 }
 
 export function buildPlayerSummary(p: PlayerRecord): PlayerSummaryView {
