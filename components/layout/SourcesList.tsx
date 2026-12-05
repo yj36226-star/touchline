@@ -1,4 +1,5 @@
 // 데이터 출처 전체 목록. /sources 페이지에서 보여 준다 (2026-12-05 사용자 요청: 모든 페이지 꼬리에서 빼고 한 줄 링크로).
+import Link from "next/link";
 import {
   FX_AS_OF,
   FX_SOURCE_NAME,
@@ -67,7 +68,14 @@ export function SourcesList() {
       <li>이슈·논란: 구단·리그 공식 발표와 확인된 사실만</li>
       <li>
         구단 엠블럼: 프리미어리그가 공개 제공하는 구단 배지 이미지 (확인일
-        2026-12-05). 엠블럼의 권리는 각 구단에 있습니다.
+        2026-12-05). 엠블럼의 권리는 각 구단에 있습니다. 권리자의 삭제 요청은{" "}
+        <Link
+          className="text-ink underline underline-offset-2 hover:text-accent"
+          href="/contact?kind=takedown"
+        >
+          문의 양식(삭제 요청)
+        </Link>
+        으로 받고, 확인 즉시 내립니다.
       </li>
     </ul>
   );

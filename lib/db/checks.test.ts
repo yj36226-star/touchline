@@ -223,3 +223,29 @@ describe("DB CHECK 제약 (Phase 4d 구단 엠블럼)", () => {
     expect(() => insertCrest({})).toThrow();
   });
 });
+
+describe("DB CHECK 제약: ContactMessage (Phase 7 문의)", () => {
+  const H = "a".repeat(64);
+  const insertContact = (v: { kind?: string; body?: string; subject?: string | null; replyEmail?: string | null; ipHash?: string; status?: string }) =>
+    db
+      .prepare(`INSERT INTO ContactMessage (kind, subject, body, pageUrl, replyEmail, ipHash, status) VALUES (?, ?, ?, NULL, ?, ?, ?)`)
+      .run(v.kind ?? "error", v.subject ?? null, v.body ?? "숫자가 이상해요", v.replyEmail ?? null, v.ipHash ?? H, v.status ?? "received");
+
+  it("정상 문의는 저장", () => {
+    expect(() => insertContact({ replyEmail: "you@example.com" })).not.toThrow();
+  });
+  it("모르는 종류·상태, 빈 내용, 2,001자, 제목 101자는 막는다", () => {
+    expect(() => insertContact({ kind: "rumor" })).toThrow();
+    expect(() => insertContact({ status: "deleted" })).toThrow();
+    expect(() => insertContact({ body: "   " })).toThrow();
+    expect(() => insertContact({ body: "가".repeat(2001) })).toThrow();
+    expect(() => insertContact({ subject: "a".repeat(101) })).toThrow();
+  });
+  it("IP 는 64자 해시만 (원문 IP 는 못 넣는다)", () => {
+    expect(() => insertContact({ ipHash: "127.0.0.1" })).toThrow();
+  });
+  it("처리 완료 상태면 답장 메일이 남아 있으면 안 된다", () => {
+    expect(() => insertContact({ status: "done", replyEmail: "you@example.com" })).toThrow();
+    expect(() => insertContact({ status: "done" })).not.toThrow();
+  });
+});
