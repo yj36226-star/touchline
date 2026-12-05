@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/client";
 import { BIG6_CLUBS, big6BySlug } from "@/lib/view-models/club-slugs";
 import type { ClubPageRecord, LeagueClubData } from "@/lib/view-models/club";
 import { latestSeason } from "./players";
+import { PHOTO_TAKEDOWN_FIELDS, withVisiblePhoto } from "@/lib/db/takedowns";
 
 /** PL 구단 20개 + 이번 시즌 경기 전부 + 선수 시즌 합계 (리그 전체) */
 export async function getLeagueClubData(): Promise<LeagueClubData> {
@@ -112,7 +113,7 @@ export async function getClubPageRecord(slug: string): Promise<ClubPageRecord | 
   });
   if (!club) return null;
 
-  const [profile, managerEvent, players, league] = await Promise.all([
+  const [profile, managerEvent, playerRows, league] = await Promise.all([
     prisma.clubProfile.findUnique({
       where: { clubId: club.id },
       select: {
@@ -149,12 +150,14 @@ export async function getClubPageRecord(slug: string): Promise<ClubPageRecord | 
         positionDetail: true,
         fplId: true,
         fplStatus: true,
-        photo: { select: { imageUrl: true } },
+        photo: { select: { imageUrl: true, ...PHOTO_TAKEDOWN_FIELDS } },
       },
     }),
     getLeagueClubData(),
   ]);
 
+  // 내린 사진은 null (이니셜 아바타)
+  const players = playerRows.map(withVisiblePhoto);
   const ids = players.map((p) => p.id);
   const [otherClubRows, issues] = await Promise.all([
     // 이번 시즌 다른 구단 소속으로 뛴 경기 (FPL 시즌 합계에 이전 구단 기록이 들어 있는 선수)
@@ -189,4 +192,16 @@ export async function getClubPageRecord(slug: string): Promise<ClubPageRecord | 
     issues,
     league,
   };
+}
+
+/**
+ * 운영자가 DB 에서 "먼저 내린" 엠블럼의 구단 약칭 (Phase 9 보충). 화면은 crestPath(약칭, 이 목록) 으로 색상 칩을 쓴다.
+ * 내리기·되돌리기 서버 액션은 revalidateTag("clubs") 를 부른다.
+ */
+export async function listTakenDownCrestShortNames(): Promise<string[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("clubs", "crests");
+  const rows = await prisma.club.findMany({ where: { crestTakenDownAt: { not: null } }, select: { shortName: true } });
+  return rows.map((r) => r.shortName);
 }
