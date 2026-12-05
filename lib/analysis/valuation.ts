@@ -24,6 +24,10 @@ export const VALUATION_LABEL = "추정치";
 export const VALUATION_STATUS_LABEL: Record<"draft" | "approved", string> = { draft: "시안", approved: "확정" };
 /** 계산 방법 문서 (화면의 "계산 방법" 링크 대상) */
 export const VALUATION_METHOD_DOC = "docs/valuation.md";
+/** 이번 시즌 출전 0분 → 추정하지 않음 (사용자 결정 A1) */
+export const NO_MINUTES_REASON = "이번 시즌 출전 기록이 없어 추정하지 않는다.";
+export const NO_MINUTES_WITH_PAST_REASON =
+  "이번 시즌 출전 기록이 없어 추정하지 않는다. 지난 시즌 기록만으로는 추정하지 않는다.";
 
 export interface ValuationFactor {
   key: "base" | "performance" | "past_season" | "playing_time" | "age" | "contract" | "fee_anchor";
@@ -175,8 +179,11 @@ export function estimateValue(input: ValuationInput): ValuationResult {
     methodDoc: VALUATION_METHOD_DOC,
   };
 
-  if (player.minutes <= 0) {
-    return { ...common, available: false, reason: "이번 시즌 출전 기록이 없어 추정하지 않는다." };
+  // 사용자 결정 (2026-12-05 A1): 이번 시즌 0분이면 지난 시즌 기록이 있어도 추정하지 않는다.
+  // 뛰지 않는 이유(부상·전력 외)를 공개 데이터로 알 수 없어서다. NaN·음수도 같은 처리.
+  if (!(player.minutes > 0)) {
+    const hasPast = (input.pastSeasons ?? []).some((s) => s.minutes > 0);
+    return { ...common, available: false, reason: hasPast ? NO_MINUTES_WITH_PAST_REASON : NO_MINUTES_REASON };
   }
   // 평가 보류(출전 극소)면 percentile 이 모두 null → 이번 시즌 점수 없음
   const cardPercentiles = keyMetricPercentiles(percentiles)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CTX, pool, statLine } from "./__fixtures__/factories";
-import { VALUATION_SPREAD } from "./config";
+import { VALUATION_PAST, VALUATION_SPREAD, ratingMinMinutes } from "./config";
 import { computePercentiles } from "./percentiles";
 import {
   ageFactor,
@@ -9,6 +9,8 @@ import {
   estimateValue,
   feeAnchorWeight,
   latestPaidTransfer,
+  NO_MINUTES_REASON,
+  NO_MINUTES_WITH_PAST_REASON,
   performanceFactor,
   playingTimeFactor,
   roundToStep,
@@ -289,5 +291,83 @@ describe("지난 시즌 혼합 (v0.1)", () => {
       pastSeasons: [past()],
     });
     expect(r.available).toBe(false);
+  });
+});
+
+describe("이번 시즌 출전 0분 경계 (사용자 결정 A1)", () => {
+  const RATING_MIN = ratingMinMinutes(CTX.gameweeksPlayed); // 13라운드 → 205분
+  const run = (minutes: number, pastSeasons?: PastSeasonLine[]) => {
+    const p = { ...player, minutes, goals: minutes > 0 ? 1 : 0 };
+    return estimateValue({ ...base, player: p, percentiles: computePercentiles(p, league, CTX), league, pastSeasons });
+  };
+
+  it("0분 + 지난 시즌 주전 → 추정하지 않고, 지난 시즌만으로는 추정하지 않는다고 밝힌다", () => {
+    const r = run(0, [past()]);
+    expect(r.available).toBe(false);
+    if (!r.available) {
+      expect(r.reason).toBe(NO_MINUTES_WITH_PAST_REASON);
+      expect(r.label).toBe("추정치");
+      expect(r.statusLabel).toBe("시안");
+    }
+  });
+
+  it("0분 + 지난 시즌 없음 → 추정하지 않음 (기본 사유)", () => {
+    for (const ps of [undefined, [], [past({ minutes: 0 })]]) {
+      const r = run(0, ps);
+      expect(r.available).toBe(false);
+      if (!r.available) expect(r.reason).toBe(NO_MINUTES_REASON);
+    }
+  });
+
+  it("NaN·음수 출전시간도 0분과 같이 추정하지 않는다", () => {
+    for (const m of [Number.NaN, -1]) expect(run(m, [past()]).available).toBe(false);
+  });
+
+  it("1분 + 지난 시즌 주전 → 지난 시즌만으로 추정 (출전 계수는 바닥 근처)", () => {
+    const r = run(1, [past()]);
+    expect(r.available).toBe(true);
+    if (r.available) {
+      expect(r.blend.currentScore).toBeNull();
+      expect(r.blend.pastWeight).toBe(1);
+      expect(r.factors.find((f) => f.key === "playing_time")!.value).toBeLessThan(0.51);
+      expect(r.low).toBeLessThanOrEqual(r.mid);
+      expect(r.mid).toBeLessThanOrEqual(r.high);
+    }
+  });
+
+  it("1분 + 지난 시즌 없음 → 추정하지 않음 (평가 기준 사유)", () => {
+    const r = run(1);
+    expect(r.available).toBe(false);
+    if (!r.available) expect(r.reason).toContain(`평가 기준(${RATING_MIN}분)`);
+  });
+
+  it("평가 기준 직전(204분): 지난 시즌 있으면 지난 시즌만, 없으면 추정 안 함", () => {
+    const withPast = run(RATING_MIN - 1, [past()]);
+    expect(withPast.available).toBe(true);
+    if (withPast.available) {
+      expect(withPast.blend.currentScore).toBeNull();
+      expect(withPast.blend.pastWeight).toBe(1);
+    }
+    expect(run(RATING_MIN - 1).available).toBe(false);
+  });
+
+  it("평가 기준 직후(205분): 이번 시즌 점수를 쓰고, 지난 시즌 비중은 최대 80%", () => {
+    const withPast = run(RATING_MIN, [past()]);
+    expect(withPast.available).toBe(true);
+    if (withPast.available) {
+      expect(withPast.blend.currentScore).not.toBeNull();
+      expect(withPast.blend.pastWeight).toBeCloseTo(VALUATION_PAST.maxWeight, 5); // 1500 / (1500 + 205) > 80%
+    }
+    const alone = run(RATING_MIN);
+    expect(alone.available).toBe(true);
+    if (alone.available) {
+      expect(alone.blend.pastWeight).toBe(0);
+      expect(alone.missingInputs).toContain("지난 시즌 기록");
+    }
+  });
+
+  it("지난 시즌 900분 미만은 없는 것과 같다 (평가 보류면 추정 안 함)", () => {
+    expect(run(RATING_MIN - 1, [past({ minutes: 899 })]).available).toBe(false);
+    expect(run(RATING_MIN - 1, [past({ minutes: 900 })]).available).toBe(true);
   });
 });

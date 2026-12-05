@@ -43,6 +43,10 @@
 - `evidence[]` 추가 키: `current_key_metric_percentile_mean`, `past_key_metric_percentile_mean`, `past_minutes`, `past_<지표 키>` (지난 시즌 지표별 값·백분위).
 - `missingInputs[]` 에 `"지난 시즌 기록"` 이 들어갈 수 있다.
 - 평가 보류(`PlayerPercentiles.ratingWithheld`)인데 지난 시즌도 없으면 `available: false`.
+- 이번 시즌 0분(`!(minutes > 0)`, NaN·음수 포함)이면 `pastSeasons` 가 있어도 `available: false` (사용자 결정 2026-12-05 A1). 사유 상수:
+  - `NO_MINUTES_REASON` = "이번 시즌 출전 기록이 없어 추정하지 않는다."
+  - `NO_MINUTES_WITH_PAST_REASON` = 위 문장 + "지난 시즌 기록만으로는 추정하지 않는다." (`pastSeasons` 에 출전 > 0 시즌이 있을 때)
+- 1분 이상 ~ 평가 기준 미만 + 지난 시즌 900분 이상 → 지난 시즌만으로 추정(`blend.currentScore: null`, `pastWeight: 1`). 경계 테스트: `valuation.test.ts` "이번 시즌 출전 0분 경계".
 
 ## 4. 입력 연결 (data 테이블 병합 후 메인이 지시)
 
@@ -84,5 +88,6 @@
 
 | 버전 | 날짜 | 변경 |
 |---|---|---|
+| v0.1 | 2026-12-05 | Phase 4a: 사용자 결정 A1(0분 선수 추정 안 함) 코드·문서 확정, `NO_MINUTES_*_REASON` 상수, NaN·음수 출전 방어, 경계 테스트. A2(섞는 비율) 현재 값 유지 → `VALUATION_PAST` 변경 없음. 공식 변화 없어 버전 그대로. |
 | v0.1 | 2026-12-05 | 사용자 결정(지난 시즌 섞기) 반영. `pastSeason.ts` 추가, `VALUATION_PAST`, 범위 폭 `lowSampleWithPast`·`noPastSeason`, 평가 보류(`ratingMinMinutes`) 선수는 지난 시즌만 사용. 공개 문서와 개발 메모 분리 (frontend 질문 A1). |
 | v0 | 2026-12-05 | 최초 공식 (analysis 에이전트 초안) |
