@@ -1,9 +1,9 @@
-// 홈: 선수 검색 → 구단별 선수 둘러보기(빅4 구단 카드, 사용자 결정 Q6) → 이번 주 주목할 선수 → 오늘 경기.
+// 홈: 선수 검색 → 구단별 선수 둘러보기(빅6 구단 카드, 사용자 결정 Q6) → 이번 주 주목할 선수 → 오늘 경기.
 // 순서는 design Q7 권장안. 가성비 순위 상위 10명 칸은 2026-12-05 사용자 결정으로 삭제.
 // 주목할 선수는 시드 선수 전원의 분석 요약(lib/db/queries/analysis, 캐시)에서 고른다.
 import { Suspense } from "react";
 import Link from "next/link";
-import { getLeagueClubData, listBig4Managers } from "@/lib/db/queries/clubs";
+import { getLeagueClubData, listBig6Managers } from "@/lib/db/queries/clubs";
 import { buildClubCards } from "@/lib/view-models/club";
 import { PlayerSearchForm } from "@/components/layout/PlayerSearchForm";
 import { ClubCardGrid } from "@/components/club/ClubCard";
@@ -12,7 +12,7 @@ import { FeaturedPlayers } from "@/components/home/AnalysisHighlights";
 import { SectionCard } from "@/components/ui/primitives";
 
 async function BrowseClubs() {
-  const [league, managers] = await Promise.all([getLeagueClubData(), listBig4Managers()]);
+  const [league, managers] = await Promise.all([getLeagueClubData(), listBig6Managers()]);
   return <ClubCardGrid clubs={buildClubCards(league, managers)} />;
 }
 

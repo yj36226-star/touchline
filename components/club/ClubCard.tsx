@@ -1,4 +1,4 @@
-// 빅4 구단 카드 (/clubs 목록, 홈 "구단 둘러보기"). 카드 전체가 구단 페이지 링크.
+// 빅6 구단 카드 (/clubs 목록, 홈 "구단 둘러보기"). 카드 전체가 구단 페이지 링크.
 // 위쪽 6px 구단색 띠 + 이름 왼쪽 엠블럼(40px, 모바일 32px, docs/design/crest.md 1-2). 엠블럼이 없으면 색상 칩.
 import Link from "next/link";
 import type { ClubCardView } from "@/lib/view-models/club";

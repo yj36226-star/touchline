@@ -4,7 +4,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/db/client";
-import { BIG4_CLUBS, big4BySlug } from "@/lib/view-models/club-slugs";
+import { BIG6_CLUBS, big6BySlug } from "@/lib/view-models/club-slugs";
 import type { ClubPageRecord, LeagueClubData } from "@/lib/view-models/club";
 import { latestSeason } from "./players";
 
@@ -79,12 +79,12 @@ export async function getLeagueClubData(): Promise<LeagueClubData> {
   };
 }
 
-/** 빅4 구단 위키데이터 감독 이름 (구단 목록·홈 카드). 공식 발표 감독 교체가 있으면 그 제목 */
-export async function listBig4Managers(): Promise<{ wikidataQid: string; managerName: string | null }[]> {
+/** 빅6 구단 위키데이터 감독 이름 (구단 목록·홈 카드). 공식 발표 감독 교체가 있으면 그 제목 */
+export async function listBig6Managers(): Promise<{ wikidataQid: string; managerName: string | null }[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("clubs");
-  const qids = BIG4_CLUBS.map((c) => c.wikidataQid);
+  const qids = BIG6_CLUBS.map((c) => c.wikidataQid);
   const clubs = await prisma.club.findMany({
     where: { wikidataQid: { in: qids } },
     select: {
@@ -104,10 +104,10 @@ export async function getClubPageRecord(slug: string): Promise<ClubPageRecord | 
   cacheLife("hours");
   cacheTag("players", "matches", "clubs", `club:${slug}`);
 
-  const big4 = big4BySlug(slug);
-  if (!big4) return null;
+  const big6 = big6BySlug(slug);
+  if (!big6) return null;
   const club = await prisma.club.findUnique({
-    where: { wikidataQid: big4.wikidataQid },
+    where: { wikidataQid: big6.wikidataQid },
     select: { id: true, nameKo: true, nameEn: true, shortName: true, color: true, fplTeamId: true, wikidataQid: true },
   });
   if (!club) return null;
@@ -180,7 +180,7 @@ export async function getClubPageRecord(slug: string): Promise<ClubPageRecord | 
   ]);
 
   return {
-    big4,
+    big6,
     club,
     profile,
     managerEvent,

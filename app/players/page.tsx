@@ -31,7 +31,7 @@ async function PlayerResults({ searchParams }: { searchParams: PageProps<"/playe
       </p>
       {found.length === 0 ? (
         <p className="card m-0">
-          <NoData>찾는 선수가 없습니다. 지금은 빅4(아스널·첼시·리버풀·맨체스터 유나이티드) 1군 선수를 다룹니다.</NoData>
+          <NoData>찾는 선수가 없습니다. 지금은 빅6(아스널·첼시·리버풀·맨체스터 시티·맨체스터 유나이티드·토트넘 홋스퍼) 1군 선수를 다룹니다.</NoData>
         </p>
       ) : (
         groupByClub(found).map((g) => (
@@ -63,7 +63,7 @@ export default function PlayersPage(props: PageProps<"/players">) {
     <>
       <div>
         <h1 className="text-[32px] font-black">선수</h1>
-        <p className="mt-1 text-[15px] text-ink-muted">지금은 빅4(아스널·첼시·리버풀·맨체스터 유나이티드) 1군 선수를 다룹니다. 다른 구단은 순서대로 넓힐 예정입니다.</p>
+        <p className="mt-1 text-[15px] text-ink-muted">지금은 빅6(아스널·첼시·리버풀·맨체스터 시티·맨체스터 유나이티드·토트넘 홋스퍼) 1군 선수를 다룹니다. 다른 구단은 순서대로 넓힐 예정입니다.</p>
       </div>
       <Suspense fallback={<p className="text-ink-muted">선수 목록을 불러오는 중…</p>}>
         <PlayerResults searchParams={props.searchParams} />
