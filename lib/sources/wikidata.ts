@@ -1,10 +1,12 @@
 // 위키데이터 SPARQL 클라이언트 (CC0). 커뮤니티 편집이라 오류가 있을 수 있다.
 // User-Agent 필수 (http.ts 가 HTTP_USER_AGENT 를 붙인다). 갱신 주기: 주 1회 (CLAUDE.md 10장).
 import { z } from "zod";
-import { fetchJson, type HttpClientConfig } from "./http";
+import { createThrottle, fetchJson, type HttpClientConfig } from "./http";
 
 export const WIKIDATA_SPARQL = "https://query.wikidata.org/sparql";
 export const WIKIDATA_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** 위키데이터 질의 사이 최소 간격. 연속 질의에 HTTP 429 를 받은 적이 있다 (2026-12-05). */
+export const WIKIDATA_MIN_INTERVAL_MS = 2000;
 
 /** 위키데이터 날짜 정밀도: 9 = 연, 10 = 월, 11 = 일 */
 export type DatePrecision = 9 | 10 | 11;
@@ -236,7 +238,8 @@ function chunk<T>(list: T[], size: number): T[][] {
   return out;
 }
 
-export function createWikidataClient(cfg: HttpClientConfig) {
+export function createWikidataClient(cfg: HttpClientConfig, minIntervalMs = WIKIDATA_MIN_INTERVAL_MS) {
+  const beforeNetwork = createThrottle(cfg, minIntervalMs);
   async function query(sparql: string, opts: { force?: boolean }): Promise<unknown> {
     const r = await fetchJson(cfg, "wikidata", WIKIDATA_SPARQL, {
       method: "POST",
@@ -250,6 +253,7 @@ export function createWikidataClient(cfg: HttpClientConfig) {
       force: opts.force,
       timeoutMs: 60_000,
       retries: 2,
+      beforeNetwork,
     });
     return r.data;
   }

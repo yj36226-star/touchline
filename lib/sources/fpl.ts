@@ -1,7 +1,7 @@
 // FPL 공개 데이터 클라이언트 (CLAUDE.md 4장).
 // 공식 개방 API가 아니므로 요청은 최소화하고 캐싱한다. 수익화 전 이용조건 확인 필요.
 import { z } from "zod";
-import { fetchJson, type HttpClientConfig } from "./http";
+import { createThrottle, fetchJson, type HttpClientConfig } from "./http";
 
 export const FPL_BASE = "https://fantasy.premierleague.com/api";
 
@@ -14,6 +14,12 @@ export const FPL_TTL = {
   fixtures: 1 * HOUR,
   eventLive: 30 * 60 * 1000,
 } as const;
+
+/**
+ * FPL 실제 호출 사이 최소 간격 (QA 5번). element-summary 를 선수마다 연속으로 부르지 않도록.
+ * 100명이면 첫 시드에 약 2.5분. 캐시 적중은 기다리지 않는다.
+ */
+export const FPL_MIN_INTERVAL_MS = 1500;
 
 // FPL 은 xG 같은 소수 값을 문자열("0.45")로 준다.
 const decimal = z.union([z.string(), z.number()]).transform((v) => {
@@ -170,13 +176,15 @@ export function currentGameweek(b: Pick<FplBootstrap, "events">): number | null 
   return b.events.find((e) => e.is_current)?.id ?? null;
 }
 
-export function createFplClient(cfg: HttpClientConfig) {
+export function createFplClient(cfg: HttpClientConfig, minIntervalMs = FPL_MIN_INTERVAL_MS) {
+  const beforeNetwork = createThrottle(cfg, minIntervalMs);
   return {
     async bootstrap(opts: { force?: boolean } = {}) {
       const r = await fetchJson(cfg, "fpl", `${FPL_BASE}/bootstrap-static/`, {
         ttlMs: FPL_TTL.bootstrap,
         force: opts.force,
         timeoutMs: 30_000,
+        beforeNetwork,
       });
       return { data: bootstrapSchema.parse(r.data), cached: r.cached, fetchedAt: new Date(r.fetchedAt) };
     },
@@ -184,17 +192,19 @@ export function createFplClient(cfg: HttpClientConfig) {
       const r = await fetchJson(cfg, "fpl", `${FPL_BASE}/element-summary/${id}/`, {
         ttlMs: FPL_TTL.elementSummary,
         force: opts.force,
+        beforeNetwork,
       });
       return { data: elementSummarySchema.parse(r.data), cached: r.cached };
     },
     async fixtures(opts: { force?: boolean } = {}) {
-      const r = await fetchJson(cfg, "fpl", `${FPL_BASE}/fixtures/`, { ttlMs: FPL_TTL.fixtures, force: opts.force });
+      const r = await fetchJson(cfg, "fpl", `${FPL_BASE}/fixtures/`, { ttlMs: FPL_TTL.fixtures, force: opts.force, beforeNetwork });
       return { data: z.array(fplFixtureSchema).parse(r.data), cached: r.cached };
     },
     async eventLive(gw: number, opts: { force?: boolean } = {}) {
       const r = await fetchJson(cfg, "fpl", `${FPL_BASE}/event/${gw}/live/`, {
         ttlMs: FPL_TTL.eventLive,
         force: opts.force,
+        beforeNetwork,
       });
       return { data: eventLiveSchema.parse(r.data), cached: r.cached };
     },
