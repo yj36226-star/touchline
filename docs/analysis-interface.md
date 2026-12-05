@@ -120,8 +120,10 @@ MetricPercentile = {
   status: "draft" | "approved", statusLabel: "시안" | "확정",
   asOf, methodDoc: "docs/valuation.md" }
 // available: true
-{ available: true, currency: "EUR", low, mid, high,   // EUR 단위
-  display: "€38M – €70M", spread,
+{ available: true, currency: "EUR", low, mid, high,   // EUR 단위 (계산·정렬·DB용, 화면에 직접 쓰지 않음)
+  lowKrw, midKrw, highKrw,                            // 원 (억 원 단위로 반올림)
+  display: "540억~1,000억 원", midDisplay: "약 770억 원",
+  fxNote: "환산 · ECB 기준환율 2026-12-04", spread,
   factors: { key, label, value, display, defaulted }[],  // "계산 방법" 펼침
   evidence: Evidence[], missingInputs: string[], calcVersion: "v0.1-draft",
   blend: { currentScore: number | null, past: PastSeasonResult, pastWeight, score } }  // 지난 시즌 혼합 내역
@@ -129,22 +131,25 @@ MetricPercentile = {
 { available: false, reason: string }                  // reason 을 "정보 없음" 대신 표시
 ```
 
-화면 규칙: 항상 `label`("추정치") 배지 + `status === "draft"`면 `statusLabel`("시안") 배지 + `methodDoc` 계산 방법 링크. 중앙값(`mid`)만 단독으로 크게 보여 주지 말고 `display`(범위)를 쓴다.
+화면 규칙: 항상 `label`("추정치") 배지 + `status === "draft"`면 `statusLabel`("시안") 배지 + `methodDoc` 계산 방법 링크. 중앙값(`mid`)만 단독으로 크게 보여 주지 말고 `display`(범위)를 쓴다. 금액은 원으로만 보여 주고(2026-12-05 사용자 결정) 옆에 `fxNote` 를 단다.
 
 ## 6. 가성비 `computeValueMetrics(input)` → `ValueMetrics`
 
 ```ts
 {
   attackingPoints: number,
-  fee: { date, amount, currency, eur, converted, display, sourceUrl, sourceName } | null,
-  pointsPerMillion: number | null, pointsPerMillionDisplay: string,   // null → "정보 없음"
+  fee: { date, amount, currency, eur, krw, converted, display /* "약 710억 원" */, fxNote, sourceUrl, sourceName } | null,
+  pointsPer10BillionKrw: number | null, pointsPer10BillionKrwDisplay: string,   // 100억 원당 공격포인트. null → "정보 없음"
+  pointsPerMillion, pointsPerMillionDisplay,   // @deprecated €1M당 (화면 이전 끝나면 삭제)
   feeVsEstimate: { low, high, display, label: "추정치", statusLabel } | null,
   reasons: string[],          // 값이 없는 이유 (예: "최근 이적이 자유 이적이라 …")
   insight: Insight,
 }
 ```
 
-랭킹 페이지(/value): `rankByPointsPerMillion(rows, 10)` — 값 없음·표본 부족 제외.
+랭킹 페이지(/value): `rankByPointsPer10BillionKrw(rows, 10)` — 값 없음·표본 부족 제외. (`rankByPointsPerMillion` 은 @deprecated, 순서는 같다)
+
+금액 표기 (`money.ts`): `formatKrw(krw, { approx })` "약 1,140억 원", `formatKrwRange(low, high)` "860억~1,430억 원", `formatEurAsKrw(eur)`, `toKrw(amount, currency)`. 반올림: 100억 원 미만 1억 단위, 이상 10억 단위, 0.5억 미만 "1억 원 미만", 1조 이상 "1조 2,350억 원". 상수: `KRW_PER_EUR`, `FX_AS_OF`, `FX_NOTE`, `FX_SOURCE_NAME`, `FX_SOURCE_SHORT`, `FX_SOURCE_URL`, `VALUE_KRW_UNIT`, `VALUE_KRW_UNIT_LABEL`, `VALUE_METRIC_LABEL`.
 
 ## 7. 폼 `compareRecentForm(matches, position)` / `compareAroundEvent(matches, position, event)`
 

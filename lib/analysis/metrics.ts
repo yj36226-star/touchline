@@ -322,6 +322,7 @@ export function formatPercentile(p: number | null): string {
   return `하위 ${Math.max(1, p)}%`;
 }
 
+/** 개발·검증용 유로 표기. 화면 금액은 원으로만 보여 준다 (money.ts formatKrw·formatKrwRange) */
 export function formatEurM(valueEur: number): string {
   const m = valueEur / 1_000_000;
   const rounded = Math.round(m * 10) / 10;
