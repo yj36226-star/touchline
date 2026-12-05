@@ -1,0 +1,14 @@
+{
+  "example": true,
+  "note": "EXAMPLE — 입력 형식 예시일 뿐 실제 사실이 아니다. 언론·해외 사이트가 보도한 시장가치를 선수별로 출처·기준일과 함께 수동 등록한다 (대량·자동 수집 금지).",
+  "entries": [
+    {
+      "playerSlug": "example-player",
+      "asOf": "2000-01-01",
+      "amount": 1000000,
+      "currency": "EUR",
+      "sourceUrl": "https://example.com/EXAMPLE-market-value-report",
+      "sourceName": "EXAMPLE 보도 매체"
+    }
+  ]
+}

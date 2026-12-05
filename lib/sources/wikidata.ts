@@ -279,3 +279,35 @@ export function createWikidataClient(cfg: HttpClientConfig) {
   };
 }
 export type WikidataClient = ReturnType<typeof createWikidataClient>;
+
+/**
+ * 위키데이터 포지션(P413) 영어 라벨 → 한국어 축구 용어. 한국어 라벨이 없거나 들쭉날쭉해서 직접 맞춘다.
+ * 사전에 없으면 위키데이터 한국어 라벨, 그것도 없으면 영어 라벨을 그대로 쓴다.
+ */
+export const POSITION_KO: Record<string, string> = {
+  goalkeeper: "골키퍼",
+  defender: "수비수",
+  "centre-back": "센터백",
+  "center-back": "센터백",
+  "full-back": "풀백",
+  "left-back": "레프트백",
+  "right-back": "라이트백",
+  "wing-back": "윙백",
+  sweeper: "스위퍼",
+  midfielder: "미드필더",
+  "defensive midfielder": "수비형 미드필더",
+  "central midfielder": "중앙 미드필더",
+  "attacking midfielder": "공격형 미드필더",
+  "wide midfielder": "측면 미드필더",
+  winger: "윙어",
+  forward: "공격수",
+  striker: "스트라이커",
+  "centre-forward": "센터 포워드",
+  "center forward": "센터 포워드",
+  "second striker": "세컨드 스트라이커",
+};
+
+export function positionLabelKo(p: { ko: string | null; en: string | null }): string | null {
+  const key = p.en?.toLowerCase().trim();
+  return (key && POSITION_KO[key]) || p.ko || p.en;
+}
