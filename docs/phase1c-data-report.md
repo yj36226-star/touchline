@@ -1,6 +1,6 @@
 # Phase 1c data 완료 보고
 
-> 브랜치 `phase-1c/data` (main 병합 안 함). 확인: `npm run lint` · `typecheck` · `test`(367개 + Phase 1c 추가분 통과) · `seed` 두 번 실행(두 번째는 캐시만 사용, 결과 같음).
+> 브랜치 `phase-1c/data` (main 병합 안 함). 확인: `npm run lint` · `typecheck` · `test`(369개 통과) · `seed` 두 번 실행(두 번째는 캐시만 사용, 결과 같음).
 
 ## 된 것
 
