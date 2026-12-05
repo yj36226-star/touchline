@@ -13,6 +13,8 @@ export const NAV_ITEMS = [
   { href: "/issues", label: "이슈 모음" },
   { href: "/glossary", label: "지표 사전" },
   { href: "/compare", label: "선수 비교" },
+  // 게시판은 맨 뒤 (2026-12-05 게시판 결정, 시안 board/*.html)
+  { href: "/board", label: "게시판" },
 ] as const;
 
 export function NavList({ pathname }: { pathname: string | null }) {
