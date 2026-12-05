@@ -1,4 +1,5 @@
 // 선수 목록·검색·홈에서 쓰는 작은 카드 (사진 썸네일 또는 이니셜)
+import Image from "next/image";
 import Link from "next/link";
 import type { PlayerSummaryView } from "@/lib/view-models/player";
 import { ClubChip } from "@/components/ui/primitives";
@@ -11,14 +12,12 @@ export function PlayerCard({ player }: { player: PlayerSummaryView }) {
       className="card flex min-h-11 items-center gap-3 !p-3 no-underline transition-colors hover:border-accent"
     >
       {player.photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={player.photoUrl}
           alt=""
           width={48}
           height={56}
-          loading="lazy"
-          referrerPolicy="no-referrer"
+          sizes="48px"
           className="h-14 w-12 shrink-0 rounded-md bg-[#E8EBE4] object-cover object-top"
         />
       ) : (
