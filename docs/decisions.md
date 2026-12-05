@@ -33,3 +33,18 @@
 ## 2026-12-05 Phase 1 시작
 
 - 시드 범위 축소 (사용자 결정): 약 100명 → 빅4(맨유·아스널·첼시·리버풀) 주전급만. CLAUDE.md 2장 반영. 구단 목록과 구단별 인원은 스크립트 상수로 두어 나중에 100명으로 넓힌다.
+
+## 2026-12-05 Phase 1 data
+
+- 스키마: `FplSeasonStat` 테이블 추가. bootstrap-static 응답(추가 호출 없음)의 리그 전체 선수 시즌 합계를 저장해 analysis 에이전트가 "같은 포지션 + 최소 출전시간" 백분위를 리그 전체 기준으로 계산하게 한다. 시드 대상 외 선수도 들어가므로 Player FK 없이 `fplId`로 연결한다.
+- 스키마: `Player.fplCode`(FPL `code` = Opta 숫자 ID) 추가. reep `key_opta_numeric`과 같은 값이라 FPL ↔ 위키데이터 ↔ API-Football 을 이름 추측 없이 연결할 수 있다. `Player.positionDetail`(위키데이터 P413 세부 포지션) 추가.
+- 출처 강제: Transfer·Valuation·Issue 에 마이그레이션 CHECK 제약 추가(SQLite 는 테이블 재생성). 빈 문자열·http(s) 아닌 URL 도 막는다. Valuation 은 press → 출처 URL·이름·금액, estimate → 계산 버전·범위(하한 ≤ 상한) 필수. zod(`lib/db/validation.ts`)와 두 겹. Prisma 는 CHECK 를 모르므로 이후 이 테이블들을 재생성하는 마이그레이션은 CHECK 를 다시 넣어야 한다(`lib/db/checks.test.ts`가 감시).
+- 선수 ID 매칭: reep 공개 CSV(CC0, v0 2026.25 동결본)의 `key_opta_numeric` = FPL `code` 로 FPL → 위키데이터 QID·API-Football ID 를 연결한다(1순위, 생년월일 대조). reep 에 없으면 위키데이터 생년월일 + 이름 + 소속 구단(P54)으로 대체 매칭(2순위). 확신할 수 없으면 비워 두고 `docs/unmatched.md` 에 남긴다.
+- 새 npm 의존성 없음. CSV 파서는 직접 작성(reep 파일 형식이 단순), CHECK 제약 테스트는 Node 내장 `node:sqlite` 로 빈 DB 에 마이그레이션을 적용해 검증(better-sqlite3 직접 의존 추가를 피함).
+- HTTP 캐시: `.cache/http/<소스>/` 파일 캐시(git 제외). TTL: bootstrap 20시간, element-summary 12시간, fixtures 1시간, 위키데이터·커먼즈 7일, reep 30일, API-Football 경기별 선수 기록 30일. 시드를 반복 실행해도 캐시가 유효하면 외부 호출 0회.
+- `CareerStint.startPrecision/endPrecision` 추가: 위키데이터 소속 날짜는 연 단위만 있는 경우가 많아(예: 2014-01-01 = "2014년") 정밀도 없이 날짜만 저장하면 화면이 가짜 정확도를 보여 준다.
+- `Photo.licenseUrl/fileName` 추가 + Photo CHECK(허용 라이선스·촬영자·커먼즈 원본 링크). 위키데이터 P18 이 "Public domain" 표기인 사진은 규칙(CC0·CC BY·CC BY-SA 만)대로 거부한다.
+- API-Football 은 경기 단위 `/fixtures/players`(경기당 1회, 양 팀 전원 기록)로 보충한다. 빅4 경기 목록 4회 + 끝난 경기당 1회라 하루 100회 예산에 여유가 크다. 키가 없으면 시드는 이 단계를 건너뛴다.
+- 포지션 세부 라벨은 위키데이터 한국어 라벨이 비거나 들쭉날쭉해서 `lib/sources/wikidata.ts` 의 영어 → 한국어 사전(POSITION_KO)을 먼저 쓴다.
+- Valuation CHECK NULL 버그 수정(마이그레이션 `20261205110000`): SQLite CHECK 는 결과가 NULL 이면 통과시키므로 press 행이 `sourceUrl` NULL 로 저장될 수 있었다. coalesce 로 고침. CHECK 를 새로 쓸 때는 NULL 이 섞이는 조건을 coalesce 로 감싼다.
+- GitHub Actions 데이터 워크플로(daily·after-match·weekly)는 저장소 변수 `DATA_PIPELINE_ENABLED='true'` 일 때만 돈다. 지금 DB 는 로컬 SQLite 라 Actions 에서 결과가 남지 않기 때문. 배포용 Postgres 연결 후 켠다.

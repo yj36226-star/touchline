@@ -1,0 +1,221 @@
+{
+ "head": {
+  "vars": [
+   "p",
+   "dob",
+   "labelEn",
+   "clubs"
+  ]
+ },
+ "results": {
+  "bindings": [
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q141865456"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "clubs": {
+     "type": "literal",
+     "value": "http://www.wikidata.org/entity/Q668243 http://www.wikidata.org/entity/Q754699 http://www.wikidata.org/entity/Q770740 http://www.wikidata.org/entity/Q61365664 http://www.wikidata.org/entity/Q110588701"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q114757282"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "clubs": {
+     "type": "literal",
+     "value": "http://www.wikidata.org/entity/Q11198999"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Hikaru Umakoshi"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q123999654"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Karlijn Woons"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q124179501"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Aboubacar Bassinga"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q124283398"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "clubs": {
+     "type": "literal",
+     "value": "http://www.wikidata.org/entity/Q1130849"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Jérémy Jacquet"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q124750336"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Martin Polniš"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q128145064"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Mory Keïta"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q135287344"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "clubs": {
+     "type": "literal",
+     "value": "http://www.wikidata.org/entity/Q2829355 http://www.wikidata.org/entity/Q3174223"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Mohammad Taha"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q135700265"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Moamen Al-Saket"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q136198716"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Franco Ratotti"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q136591869"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "clubs": {
+     "type": "literal",
+     "value": "http://www.wikidata.org/entity/Q136566639"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Halil Koçyiğit"
+    }
+   },
+   {
+    "p": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q139891029"
+    },
+    "dob": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+     "type": "literal",
+     "value": "2005-07-13T00:00:00Z"
+    },
+    "labelEn": {
+     "xml:lang": "en",
+     "type": "literal",
+     "value": "Petar Petrović"
+    }
+   }
+  ]
+ }
+}

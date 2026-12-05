@@ -1,0 +1,49 @@
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { loadContentFiles } from "../../scripts/lib/importContent";
+import { contentKinds, issueEntrySchema, pressValuationEntrySchema, transferEntrySchema } from "./content";
+
+const ROOT = path.resolve(__dirname, "../../content");
+
+describe("content/ EXAMPLE 파일", () => {
+  it.each(Object.keys(contentKinds) as (keyof typeof contentKinds)[])("%s/EXAMPLE.json 은 스키마를 통과하고 example 로 표시돼 있다", async (kind) => {
+    const files = await loadContentFiles(ROOT, kind);
+    const ex = files.find((f) => f.file.endsWith("EXAMPLE.json"))!;
+    expect(ex.example).toBe(true);
+    expect(JSON.stringify(ex.entries)).toContain("EXAMPLE");
+  });
+});
+
+describe("content 스키마: 출처·날짜 강제", () => {
+  const t = {
+    playerSlug: "cole-palmer",
+    date: "2023-09-01",
+    fromClubQid: "Q50602",
+    toClubQid: "Q9616",
+    fee: 47_000_000,
+    currency: "EUR",
+    type: "PERMANENT",
+    sourceUrl: "https://example.com",
+    sourceName: "공식",
+  };
+  it("이적: 출처 URL·날짜 없으면 거부", () => {
+    expect(transferEntrySchema.safeParse(t).success).toBe(true);
+    expect(transferEntrySchema.safeParse({ ...t, sourceUrl: undefined }).success).toBe(false);
+    expect(transferEntrySchema.safeParse({ ...t, date: "2023/09/01" }).success).toBe(false);
+    expect(transferEntrySchema.safeParse({ ...t, toClubQid: "Chelsea" }).success).toBe(false);
+  });
+  it("모르는 필드는 거부 (오타로 출처가 빠지는 것 방지)", () => {
+    expect(transferEntrySchema.safeParse({ ...t, source_url: "https://x" }).success).toBe(false);
+  });
+  it("시장가치: 보도 출처 필수, 추정치는 수동 입력 불가", () => {
+    const v = { playerSlug: "p", asOf: "2026-11-01", amount: 1, currency: "EUR", sourceUrl: "https://e.com", sourceName: "매체" };
+    expect(pressValuationEntrySchema.safeParse(v).success).toBe(true);
+    expect(pressValuationEntrySchema.safeParse({ ...v, sourceUrl: undefined }).success).toBe(false);
+    expect(pressValuationEntrySchema.safeParse({ ...v, type: "estimate" }).success).toBe(false);
+  });
+  it("이슈: 출처·상태 필수", () => {
+    const i = { playerSlug: "p", date: "2026-01-01", title: "t", summary: "s", status: "closed", outcome: null, sourceUrl: "https://e.com", sourceName: "공식" };
+    expect(issueEntrySchema.safeParse(i).success).toBe(true);
+    expect(issueEntrySchema.safeParse({ ...i, sourceName: "" }).success).toBe(false);
+  });
+});

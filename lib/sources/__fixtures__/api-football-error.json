@@ -1,0 +1,8 @@
+{
+  "_note": "API-Football 이 HTTP 200 으로 돌려주는 오류 형식 예시 (손으로 만든 픽스처).",
+  "get": "fixtures/players",
+  "parameters": { "fixture": "1" },
+  "errors": { "plan": "Free plans do not have access to this season." },
+  "results": 0,
+  "response": []
+}

@@ -1,0 +1,44 @@
+{
+  "_note": "API-Football v3 /fixtures/players 응답 형식을 문서 기준으로 손으로 만든 테스트 픽스처 (API 키가 없어 실제 응답 아님). 값은 가상.",
+  "get": "fixtures/players",
+  "parameters": { "fixture": "1000001" },
+  "errors": [],
+  "results": 1,
+  "response": [
+    {
+      "team": { "id": 42, "name": "Arsenal" },
+      "players": [
+        {
+          "player": { "id": 37127, "name": "M. Ødegaard" },
+          "statistics": [
+            {
+              "games": { "minutes": 90, "substitute": false },
+              "goals": { "total": 1, "assists": 0 },
+              "shots": { "total": 3, "on": 2 },
+              "passes": { "total": 60, "key": 4, "accuracy": "52" },
+              "dribbles": { "attempts": 2, "success": 1 },
+              "tackles": { "total": 1, "interceptions": 0 },
+              "duels": { "total": 8, "won": 5 },
+              "cards": { "yellow": 0, "red": 0 }
+            }
+          ]
+        },
+        {
+          "player": { "id": 999, "name": "Unused Sub" },
+          "statistics": [
+            {
+              "games": { "minutes": null, "substitute": true },
+              "goals": { "total": null, "assists": null },
+              "shots": { "total": null, "on": null },
+              "passes": { "total": null, "key": null, "accuracy": null },
+              "dribbles": { "attempts": null, "success": null },
+              "tackles": { "total": null, "interceptions": null },
+              "duels": { "total": null, "won": null },
+              "cards": { "yellow": 0, "red": 0 }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

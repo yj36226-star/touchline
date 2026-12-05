@@ -1,0 +1,17 @@
+{
+  "example": true,
+  "note": "EXAMPLE — 입력 형식 예시일 뿐 실제 사실이 아니다. example: true 인 파일은 DB 로 가져오지 않는다. 실제 입력은 구단 공식 발표 URL 과 날짜를 반드시 단다.",
+  "entries": [
+    {
+      "playerSlug": "example-player",
+      "date": "2000-01-01",
+      "fromClubQid": null,
+      "toClubQid": null,
+      "fee": 1000000,
+      "currency": "EUR",
+      "type": "PERMANENT",
+      "sourceUrl": "https://example.com/EXAMPLE-transfer-announcement",
+      "sourceName": "EXAMPLE 구단 공식 발표"
+    }
+  ]
+}

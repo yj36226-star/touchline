@@ -1,0 +1,16 @@
+{
+  "example": true,
+  "note": "EXAMPLE — 입력 형식 예시일 뿐 실제 사실이 아니다. 구단·리그 공식 발표나 확인된 사실만, 요약은 직접 쓰고(기사 본문 복사 금지) 원문 링크를 단다. 루머 금지.",
+  "entries": [
+    {
+      "playerSlug": "example-player",
+      "date": "2000-01-01",
+      "title": "EXAMPLE 이슈 제목",
+      "summary": "EXAMPLE 자체 작성 요약 문장.",
+      "status": "closed",
+      "outcome": "EXAMPLE 결과",
+      "sourceUrl": "https://example.com/EXAMPLE-official-statement",
+      "sourceName": "EXAMPLE 공식 발표"
+    }
+  ]
+}
