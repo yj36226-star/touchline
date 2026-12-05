@@ -14,21 +14,44 @@ export function dedupeEvidence(items: EvidenceItem[]): EvidenceItem[] {
   });
 }
 
+/** 비교 기준 조각 하나를 꼬리표 색으로: 상위 N% 는 초록, 하위 N% 는 주황, 나머지는 회색 */
+function chipTone(part: string): string {
+  if (/^상위\s/.test(part)) return "bg-up-soft text-up";
+  if (/^하위\s/.test(part)) return "bg-warn-soft text-warn-ink";
+  return "bg-[#F1F2EE] text-ink-muted";
+}
+
+/**
+ * 근거 목록: 항목마다 작은 카드 — 위 지표 이름, 가운데 큰 값, 아래 비교 기준 꼬리표.
+ * (이전 2열 표는 좁은 화면에서 오른쪽 칸이 한 글자씩 끊겨 읽기 어려웠다. 2026-12-05 사용자 요청)
+ */
 export function EvidenceList({ items }: { items: EvidenceItem[] }) {
   const list = dedupeEvidence(items);
   if (list.length === 0) return <p className="text-sm text-ink-muted">연결된 근거 수치가 없습니다.</p>;
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-      {list.map((e, i) => (
-        <div key={`${e.metric}-${e.label}-${i}`} className="contents">
-          <dt className="text-ink-muted">{e.label}</dt>
-          <dd className="m-0">
-            <span className="font-num font-bold">{e.value}</span>
-            {e.context ? <span className="text-ink-muted"> · {e.context}</span> : null}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2 p-0">
+      {list.map((e, i) => {
+        const parts = (e.context ?? "")
+          .split(" · ")
+          .map((x) => x.trim())
+          .filter(Boolean);
+        return (
+          <li key={`${e.metric}-${e.label}-${i}`} className="flex flex-col gap-1.5 rounded-[10px] bg-[#F7F8F5] px-3.5 py-3">
+            <span className="text-[13px] text-ink-muted">{e.label}</span>
+            <span className="font-num text-[22px] font-bold leading-none text-ink">{e.value}</span>
+            {parts.length > 0 ? (
+              <span className="flex flex-wrap gap-1">
+                {parts.map((part, j) => (
+                  <span key={`${part}-${j}`} className={`max-w-full break-keep rounded-full px-2 py-0.5 text-[12px] font-medium ${chipTone(part)}`}>
+                    {part}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
