@@ -400,3 +400,35 @@ model CareerEvent {
   @@index([playerId, date])
   @@index([clubId, date])
 }
+
+// 문의 종류 (Phase 7, 사이트 안 문의 양식). 메일 주소를 공개하지 않고 양식으로 받는다 (2026-12-05 사용자 결정).
+enum ContactKind {
+  error // 오류 제보
+  correction // 데이터 정정
+  takedown // 엠블럼·사진 삭제 요청 (권리자)
+  partnership // 제휴·협업·광고 문의 (배팅 광고 제외)
+  other // 기타
+}
+
+enum ContactStatus {
+  received // 접수
+  done // 처리 완료 (답장 메일은 지운다)
+}
+
+// 문의 (Phase 7). 저장은 서버 액션만(app/contact/actions.ts), 읽기는 npm run contact:list.
+// 받은 내용은 화면에 다시 HTML 로 그리지 않는다. IP 는 원문을 저장하지 않고 해시만(같은 출처 연속 제출 제한용).
+model ContactMessage {
+  id         Int           @id @default(autoincrement())
+  kind       ContactKind
+  subject    String? // 제목 (선택, 100자 이하)
+  body       String // 내용 (필수, 2,000자 이하)
+  pageUrl    String? // 문제가 있는 화면 주소 (선택)
+  replyEmail String? // 답장 받을 메일 (선택). 처리 완료(contact:done) 때 지운다
+  ipHash     String // HMAC-SHA256(IP). 원문 IP 는 저장하지 않는다
+  status     ContactStatus @default(received)
+  createdAt  DateTime      @default(now())
+  handledAt  DateTime?
+
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
+}
