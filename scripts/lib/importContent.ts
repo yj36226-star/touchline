@@ -2,8 +2,16 @@
 // 같은 (선수, 날짜, 출처 URL) 레코드가 이미 있으면 다시 넣지 않는다.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { contentKinds, NAME_OVERRIDES_FILE, nameOverridesFileSchema, type ContentKind, type NameOverrideEntry } from "../../lib/db/content";
-import { createIssue, createTransfer, createValuation } from "../../lib/db/writes";
+import {
+  contentKinds,
+  NAME_OVERRIDES_FILE,
+  nameOverridesFileSchema,
+  type CareerEventEntry,
+  type ContentKind,
+  type ContractEntry,
+  type NameOverrideEntry,
+} from "../../lib/db/content";
+import { createCareerEvent, createIssue, createTransfer, createValuation, setPlayerContract } from "../../lib/db/writes";
 import type { Ctx } from "./context";
 import { parseIsoDate } from "./select";
 
@@ -70,7 +78,7 @@ export async function importContent(ctx: Ctx, root = path.resolve(process.cwd(),
   );
   await applyNameOverrides(ctx, root);
   let imported = 0;
-  for (const kind of Object.keys(contentKinds) as ContentKind[]) {
+  for (const kind of ["transfers", "valuations", "issues"] as const) {
     let files;
     try {
       files = await loadContentFiles(root, kind);
@@ -144,6 +152,116 @@ export async function importContent(ctx: Ctx, root = path.resolve(process.cwd(),
       }
     }
   }
+  imported += await importContracts(ctx, root, playerBySlug);
+  imported += await importEvents(ctx, root, playerBySlug, clubByQid);
   ctx.log.info("content", `수동 입력 ${imported}건 가져옴`);
   ctx.log.count("contentImported", imported);
+}
+
+async function realEntries<T>(ctx: Ctx, root: string, kind: ContentKind): Promise<{ file: string; entry: T }[] | null> {
+  let files;
+  try {
+    files = await loadContentFiles(root, kind);
+  } catch (err) {
+    ctx.log.error("content", `${kind} 검증 실패: ${err instanceof Error ? err.message : String(err)}`);
+    ctx.log.count("contentErrors");
+    return null;
+  }
+  const out: { file: string; entry: T }[] = [];
+  for (const f of files) {
+    if (f.example) {
+      ctx.log.info("content", `${f.file}: EXAMPLE 파일 → 가져오지 않음`);
+      continue;
+    }
+    for (const e of f.entries) out.push({ file: f.file, entry: e as T });
+  }
+  return out;
+}
+
+/** "2028" → { 2028-01-01, 정밀도 9 }, "2028-06-30" → { 그 날짜, 11 } */
+export function contractUntilValue(s: string): { date: Date; precision: 9 | 11 } {
+  if (/^\d{4}$/.test(s)) return { date: new Date(`${s}-01-01T00:00:00Z`), precision: 9 };
+  return { date: requireDate(s, "contractUntil"), precision: 11 };
+}
+
+/**
+ * content/contracts → Player.contractUntil. 같은 선수가 여러 번 나오면 발표일이 가장 늦은 항목.
+ * 파일에서 빠진 선수의 기존 계약 정보는 지우지 않는다 (수동 입력은 지울 때도 사람이 한다).
+ */
+async function importContracts(ctx: Ctx, root: string, playerBySlug: Map<string, number>): Promise<number> {
+  const list = await realEntries<ContractEntry>(ctx, root, "contracts");
+  if (!list) return 0;
+  const latest = new Map<string, { file: string; entry: ContractEntry }>();
+  for (const x of list) {
+    const prev = latest.get(x.entry.playerSlug);
+    if (!prev || x.entry.announcedDate > prev.entry.announcedDate) latest.set(x.entry.playerSlug, x);
+  }
+  let n = 0;
+  for (const [slug, { file, entry: e }] of latest) {
+    const playerId = playerBySlug.get(slug);
+    if (!playerId) {
+      ctx.log.error("content", `${file}: 선수 slug 없음 ${slug}`);
+      ctx.log.count("contentErrors");
+      continue;
+    }
+    try {
+      const until = contractUntilValue(e.contractUntil);
+      await setPlayerContract(ctx.db, {
+        playerId,
+        contractUntil: until.date,
+        contractUntilPrecision: until.precision,
+        contractAnnouncedAt: requireDate(e.announcedDate, "announcedDate"),
+        contractSourceUrl: e.sourceUrl,
+        contractSourceName: e.sourceName,
+      });
+      n++;
+    } catch (err) {
+      ctx.log.error("content", `${file} (${slug}) 계약 저장 실패: ${err instanceof Error ? err.message : String(err)}`);
+      ctx.log.count("contentErrors");
+    }
+  }
+  if (n) ctx.log.info("content", `계약 만료일 ${n}명 반영`);
+  return n;
+}
+
+/** content/events → CareerEvent. 같은 (대상, 종류, 날짜, 출처 URL) 이 이미 있으면 다시 넣지 않는다. */
+async function importEvents(
+  ctx: Ctx,
+  root: string,
+  playerBySlug: Map<string, number>,
+  clubByQid: Map<string, number>,
+): Promise<number> {
+  const list = await realEntries<CareerEventEntry>(ctx, root, "events");
+  if (!list) return 0;
+  let n = 0;
+  for (const { file, entry: e } of list) {
+    const playerId = e.playerSlug ? (playerBySlug.get(e.playerSlug) ?? null) : null;
+    const clubId = e.clubQid ? (clubByQid.get(e.clubQid) ?? null) : null;
+    if ((e.playerSlug && !playerId) || (e.clubQid && !clubId)) {
+      ctx.log.error("content", `${file}: ${e.playerSlug && !playerId ? `선수 slug 없음 ${e.playerSlug}` : `구단 ${e.clubQid} 없음`}`);
+      ctx.log.count("contentErrors");
+      continue;
+    }
+    try {
+      const date = requireDate(e.date, "date");
+      if (await ctx.db.careerEvent.findFirst({ where: { playerId, clubId, kind: e.kind, date, sourceUrl: e.sourceUrl } })) continue;
+      await createCareerEvent(ctx.db, {
+        playerId,
+        clubId,
+        kind: e.kind,
+        date,
+        endDate: e.endDate ? requireDate(e.endDate, "endDate") : null,
+        title: e.title,
+        summary: e.summary ?? null,
+        sourceUrl: e.sourceUrl,
+        sourceName: e.sourceName,
+      });
+      n++;
+    } catch (err) {
+      ctx.log.error("content", `${file} 사건 저장 실패: ${err instanceof Error ? err.message : String(err)}`);
+      ctx.log.count("contentErrors");
+    }
+  }
+  if (n) ctx.log.info("content", `커리어 사건 ${n}건 가져옴`);
+  return n;
 }
