@@ -1,0 +1,52 @@
+# 주 1회 (한국 시간 월요일 04:00 = UTC 일요일 19:00): 위키데이터·커먼즈 프로필·사진 라이선스 재확인 (CLAUDE.md 10장)
+# 실행 조건: 저장소 변수 DATA_PIPELINE_ENABLED = 'true' 일 때만 돈다.
+#   지금 DB 는 로컬 SQLite 라 Actions 에서 돌리면 결과가 남지 않는다. 배포용 무료 Postgres 를 붙이고
+#   DATABASE_URL 시크릿을 넣은 뒤 변수를 켠다. (Prisma 어댑터 전환은 배포 단계 작업)
+name: data-weekly
+
+on:
+  schedule:
+    - cron: "0 19 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: vars.DATA_PIPELINE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # 외부 API 호출을 줄이기 위해 HTTP 캐시를 실행 사이에 보존한다
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: data-cache-${{ github.run_id }}
+          restore-keys: data-cache-
+      - run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - run: npm run update:weekly
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          HTTP_USER_AGENT: ${{ secrets.HTTP_USER_AGENT }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      - name: 실행 로그 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-weekly-logs-${{ github.run_id }}
+          path: logs/
+          retention-days: 14
+          if-no-files-found: ignore
