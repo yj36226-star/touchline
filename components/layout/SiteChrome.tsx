@@ -4,10 +4,11 @@ import { Suspense } from "react";
 import { NavLinks, NavList } from "./NavLinks";
 import { PlayerSearchForm } from "./PlayerSearchForm";
 import { ExpandAllEvidence } from "./ExpandAllEvidence";
+import { MemberMenu, MemberMenuFallback } from "./MemberMenu";
 
 export function SiteHeader() {
   return (
-    <header className="bg-bg">
+    <header className="site-header bg-bg">
       {/* 넓은 화면: 로고 · 메뉴 · 근거 모두 펼치기 · 검색 한 줄 (높이 60px, 시안 B). 좁은 화면: 로고+버튼 / 메뉴(가로 스크롤) / 검색 */}
       <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-4 gap-y-1 px-2 py-2 lg:min-h-[60px] lg:flex-nowrap lg:px-4 lg:py-1">
         <Link
@@ -31,9 +32,13 @@ export function SiteHeader() {
             <NavLinks />
           </Suspense>
         </nav>
-        <div className="order-2 ml-auto lg:order-3 lg:ml-0">
+        <div className="order-2 ml-auto flex items-center gap-1 lg:order-3 lg:ml-0">
           <Suspense fallback={null}>
             <ExpandAllEvidence />
+          </Suspense>
+          {/* 로그인/닉네임 (Phase 9). 쿠키를 읽는 부분만 요청 때 그린다 */}
+          <Suspense fallback={<MemberMenuFallback />}>
+            <MemberMenu />
           </Suspense>
         </div>
         <div className="order-4 w-full lg:w-[280px] lg:shrink-0">
@@ -79,7 +84,7 @@ const PRINCIPLES = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-6 border-t border-white/10 bg-[#070C17]">
+    <footer className="site-footer mt-6 border-t border-white/10 bg-[#070C17]">
       <div className="mx-auto grid max-w-[1680px] grid-cols-2 gap-x-6 gap-y-6 px-4 pb-6 pt-10 lg:gap-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr] sm:px-8">
         <div className="col-span-2 flex flex-col gap-3 lg:col-span-1">
           <Link
