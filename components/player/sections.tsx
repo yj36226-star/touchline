@@ -216,7 +216,7 @@ export function RadarSection({ radar, positionLabel, compareHref }: { radar: Ana
           </dl>
           <InsightText insight={r.summary} label="요약" />
           <Link href={compareHref} className="inline-flex min-h-11 items-center font-bold text-accent hover:underline">
-            성장곡선 비교 보기 →
+            같은 포지션 선수와 비교하기 →
           </Link>
         </div>
       </div>
