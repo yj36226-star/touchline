@@ -210,10 +210,11 @@ export function moderateText(input: ModerationInput, kind: ModerationKind): Mode
  * 서로 다른 신고자 3명 이상이면 reports_threshold, 개인정보 노출 신고가 1건이라도 있으면 personal_info_report.
  */
 export function shouldAutoHide(
-  openReports: { reporterId: number; reason: string }[],
+  openReports: { reporterId: number | null; reason: string }[],
 ): null | "reports_threshold" | "personal_info_report" {
   if (openReports.some((r) => (REPORT_IMMEDIATE_REASONS as readonly string[]).includes(r.reason))) return "personal_info_report";
-  const reporters = new Set(openReports.map((r) => r.reporterId));
+  // 탈퇴한 신고자(null)는 서로 다른 사람으로 센다 (한 사람 한 번은 신고 때 이미 막았다)
+  const reporters = new Set(openReports.map((r, i) => r.reporterId ?? `gone:${i}`));
   if (reporters.size >= REPORT_AUTO_HIDE_COUNT) return "reports_threshold";
   return null;
 }

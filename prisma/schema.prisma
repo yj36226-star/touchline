@@ -70,6 +70,11 @@ model Club {
   fplTeamId  Int?    @unique
   wikidataQid String? @unique
   apiFootballTeamId Int? @unique
+  // Phase 9 엠블럼 "먼저 내리기" (운영자 문의 함 버튼). 배포 뒤에는 서버가 파일을 못 바꿀 수 있어 DB 에 표시한다.
+  // 값이 있으면 화면은 엠블럼 대신 색상 칩. crests 스크립트는 이 칸을 건드리지 않고, 내린 구단은 ClubCrest 행을 만들지 않는다.
+  crestTakenDownAt    DateTime?
+  crestTakedownReason String?
+  crestTakedownBy     String? // 처리한 운영자 이름 (ADMIN_NAME) 또는 "터미널"
 
   players         Player[]       @relation("CurrentClub")
   stints          CareerStint[]
@@ -300,6 +305,11 @@ model Photo {
   fileName    String // 커먼즈 파일명
   sourcePageUrl String // 커먼즈 원본 페이지
   checkedAt   DateTime // 라이선스 확인일
+  // Phase 9 사진 "먼저 내리기" (삭제 요청 대응). 값이 있으면 화면 조회 함수는 사진 대신 null(이니셜 아바타)을 돌려준다.
+  // 주간 사진 갱신·사진 고르기 스크립트는 내린 선수의 행을 고치거나 지우지 않는다 (되돌리기는 운영자만).
+  takenDownAt    DateTime?
+  takedownReason String?
+  takedownBy     String?
 }
 
 model SourceLog {
@@ -452,7 +462,7 @@ model ContactMessage {
 enum UserStatus {
   active
   suspended // 글쓰기 정지 (suspendedUntil 까지)
-  withdrawn // 탈퇴 (나중 기능 자리)
+  withdrawn // 쓰지 않음: 탈퇴는 회원 행을 바로 지운다 (withdraw, 개인정보처리방침 "탈퇴 시 바로 삭제")
 }
 
 // 회원. 화면에는 닉네임만 보인다. 메일은 로그인에만 쓰고 어떤 화면 함수도 돌려주지 않는다.
@@ -461,6 +471,7 @@ model User {
   email           String     @unique // 소문자로 저장
   passwordHash    String // argon2id (@node-rs/argon2). 원문 비밀번호는 저장·기록하지 않는다
   nickname        String     @unique
+  nicknameChangedAt DateTime? // 마지막으로 닉네임을 바꾼 시각 (30일에 1번, 메인 기본값)
   ageConfirmedAt  DateTime // 가입 때 "만 14세 이상입니다" 확인 시각 (만 14세 미만 가입 막음)
   termsAgreedAt   DateTime // 이용약관 동의 시각
   privacyAgreedAt DateTime // 개인정보처리방침 동의 시각
@@ -539,7 +550,8 @@ model Post {
   hiddenReason      String? // transfer_rumor_unverified | reports_threshold | personal_info_report | admin
   label             PostLabel     @default(opinion)
   isNotice          Boolean       @default(false)
-  authorId          Int? // null = 운영자 공지
+  authorId          Int? // null = 운영자 글 또는 탈퇴 회원 (byAdmin 으로 구분)
+  byAdmin           Boolean       @default(false) // 운영자 공지 글 (Phase 9 보충: 탈퇴로 authorId 가 비는 글과 구분)
   author            User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
   officialLinks     String? // 공식 출처 링크 JSON 배열 (최대 3개, 공식 도메인만)
   acceptedCommentId Int? // 질문 답변 채택
@@ -670,8 +682,8 @@ model MatchRating {
   match               Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
   playerId            Int
   player              Player        @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  userId              Int
-  user                User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId              Int? // 탈퇴하면 비운다 (평점·한 줄 평은 "탈퇴 회원"으로 남김)
+  user                User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   score               Int // 1~10
   comment             String? // 한 줄 평 (60자 이하)
   commentStatus       ContentStatus @default(public)
@@ -701,8 +713,8 @@ model Report {
   id         Int          @id @default(autoincrement())
   targetType ModTarget
   targetId   Int
-  reporterId Int
-  reporter   User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reporterId Int? // 신고자가 탈퇴하면 비운다 (신고 기록·자동 가림 근거는 남김)
+  reporter   User?        @relation(fields: [reporterId], references: [id], onDelete: SetNull)
   reason     ReportReason
   detail     String? // 기타 사유 (200자 이하)
   status     ReportStatus @default(open)

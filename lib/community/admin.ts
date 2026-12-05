@@ -219,6 +219,7 @@ export async function createNoticePost(
       body: mod.text.body,
       isNotice: true,
       authorId: null,
+      byAdmin: true,
       similarityKey: similarityKey(`${title}\n${body}`),
       createdAt: now,
     },
@@ -260,7 +261,7 @@ export async function listAdminPosts(
       orderBy: [{ isNotice: "desc" }, { createdAt: "desc" }],
       skip,
       take,
-      select: { id: true, kind: true, title: true, isNotice: true, status: true, hiddenReason: true, createdAt: true, authorId: true, author: { select: { nickname: true } } },
+      select: { id: true, kind: true, title: true, isNotice: true, status: true, hiddenReason: true, createdAt: true, authorId: true, byAdmin: true, author: { select: { nickname: true } } },
     }),
   ]);
   const ids = rows.map((r) => r.id);
@@ -277,7 +278,7 @@ export async function listAdminPosts(
       isNotice: r.isNotice,
       status: r.status,
       hiddenReasonLabel: hiddenReasonLabel(r.hiddenReason),
-      author: r.authorId === null ? "운영자" : (r.author?.nickname ?? "탈퇴 회원"),
+      author: r.byAdmin ? "운영자" : (r.author?.nickname ?? "탈퇴 회원"),
       openReports: rc.get(r.id) ?? 0,
       createdAt: r.createdAt,
     })),
