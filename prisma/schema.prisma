@@ -1,0 +1,225 @@
+// Player Lens DB 스키마 초안 (Phase 0)
+// 기준: CLAUDE.md 7장 데이터 모델.
+// 개발: SQLite / 배포: 무료 Postgres(Supabase·Neon) — provider만 바꿔서 같은 스키마를 쓴다.
+//
+// 출처 강제 규칙 (CLAUDE.md 2·3장):
+// - Transfer.sourceUrl, Issue.sourceUrl 은 NOT NULL (필수).
+// - Valuation 은 type 에 따라 조건부 필수:
+//     press    → sourceUrl 필수
+//     estimate → calcVersion 필수
+//   Prisma 스키마로는 조건부 필수를 표현할 수 없으므로
+//   (1) 마이그레이션 SQL 의 CHECK 제약, (2) lib/db 저장 함수의 zod 검증 두 겹으로 강제한다. (data 에이전트 담당)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/db/generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Position {
+  GK
+  DEF
+  MID
+  FWD
+}
+
+enum Foot {
+  LEFT
+  RIGHT
+  BOTH
+}
+
+enum StintType {
+  PERMANENT // 소속
+  LOAN // 임대
+}
+
+enum TransferType {
+  PERMANENT // 완전
+  LOAN // 임대
+  FREE // 자유
+}
+
+enum ValuationType {
+  press // 언론·해외 사이트 보도
+  estimate // 플레이어 렌즈 자체 추정 ("추정치" 라벨 필수)
+}
+
+enum IssueStatus {
+  ongoing
+  closed
+}
+
+model Club {
+  id         Int     @id @default(autoincrement())
+  nameKo     String
+  nameEn     String
+  shortName  String // 약칭 (예: ARS)
+  color      String // 색상 칩 HEX. 엠블럼 이미지 사용 금지 (CLAUDE.md 3장)
+  fplTeamId  Int?    @unique
+  wikidataQid String? @unique
+
+  players         Player[]       @relation("CurrentClub")
+  stints          CareerStint[]
+  transfersFrom   Transfer[]     @relation("TransferFrom")
+  transfersTo     Transfer[]     @relation("TransferTo")
+  homeMatches     Match[]        @relation("HomeClub")
+  awayMatches     Match[]        @relation("AwayClub")
+}
+
+model Player {
+  id            Int       @id @default(autoincrement())
+  slug          String    @unique
+  nameKo        String?
+  nameEn        String
+  birthDate     DateTime?
+  nationality   String?
+  position      Position
+  foot          Foot?
+  currentClubId Int?
+  currentClub   Club?     @relation("CurrentClub", fields: [currentClubId], references: [id])
+
+  fplId         Int?      @unique
+  wikidataQid   String?   @unique
+  apiFootballId Int?      @unique
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  stints      CareerStint[]
+  transfers   Transfer[]
+  valuations  Valuation[]
+  matchStats  PlayerMatchStat[]
+  issues      Issue[]
+  photo       Photo?
+
+  @@index([currentClubId])
+  @@index([position])
+}
+
+model CareerStint {
+  id        Int       @id @default(autoincrement())
+  playerId  Int
+  player    Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  clubId    Int
+  club      Club      @relation(fields: [clubId], references: [id])
+  startDate DateTime?
+  endDate   DateTime? // null = 현재 소속
+  type      StintType
+
+  @@index([playerId])
+}
+
+model Transfer {
+  id          Int          @id @default(autoincrement())
+  playerId    Int
+  player      Player       @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  fromClubId  Int?
+  fromClub    Club?        @relation("TransferFrom", fields: [fromClubId], references: [id])
+  toClubId    Int?
+  toClub      Club?        @relation("TransferTo", fields: [toClubId], references: [id])
+  date        DateTime
+  fee         Float? // null = 비공개·정보 없음
+  currency    String? // 예: EUR, GBP
+  type        TransferType
+  sourceUrl   String // 필수: 구단 공식 발표 등
+  sourceName  String
+
+  @@index([playerId])
+}
+
+model Valuation {
+  id          Int           @id @default(autoincrement())
+  playerId    Int
+  player      Player        @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  amount      Float? // estimate 는 범위 중앙값, 범위는 amountLow/amountHigh
+  amountLow   Float?
+  amountHigh  Float?
+  currency    String        @default("EUR")
+  asOf        DateTime // 기준일
+  type        ValuationType
+  sourceUrl   String? // press 면 필수 (CHECK + zod)
+  sourceName  String?
+  calcVersion String? // estimate 면 필수 (CHECK + zod)
+
+  @@index([playerId, type])
+}
+
+model Match {
+  id         Int      @id @default(autoincrement())
+  fplFixtureId Int?   @unique
+  date       DateTime
+  gameweek   Int? // 라운드
+  homeClubId Int
+  homeClub   Club     @relation("HomeClub", fields: [homeClubId], references: [id])
+  awayClubId Int
+  awayClub   Club     @relation("AwayClub", fields: [awayClubId], references: [id])
+  homeScore  Int?
+  awayScore  Int?
+  finished   Boolean  @default(false)
+
+  stats PlayerMatchStat[]
+
+  @@index([date])
+}
+
+model PlayerMatchStat {
+  id            Int     @id @default(autoincrement())
+  playerId      Int
+  player        Player  @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  matchId       Int
+  match         Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  source        String // fpl | api-football
+  minutes       Int     @default(0)
+  goals         Int     @default(0)
+  assists       Int     @default(0)
+  shots         Int?
+  xg            Float?
+  xa            Float?
+  yellowCards   Int     @default(0)
+  redCards      Int     @default(0)
+  extra         String? // 소스별 추가 필드 JSON 문자열 (SQLite 호환)
+
+  @@unique([playerId, matchId, source])
+  @@index([matchId])
+}
+
+model Issue {
+  id         Int         @id @default(autoincrement())
+  playerId   Int
+  player     Player      @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  date       DateTime
+  title      String
+  summary    String // 자체 작성 요약. 기사 본문 복사 금지
+  status     IssueStatus
+  outcome    String? // 결과
+  sourceUrl  String // 필수: 구단·리그 공식 발표 또는 확인된 사실
+  sourceName String
+
+  @@index([playerId])
+}
+
+model Photo {
+  id          Int      @id @default(autoincrement())
+  playerId    Int      @unique
+  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  imageUrl    String
+  author      String // 촬영자
+  license     String // CC0 | CC BY x.x | CC BY-SA x.x 만 허용
+  sourcePageUrl String // 커먼즈 원본 페이지
+  checkedAt   DateTime // 라이선스 확인일
+}
+
+model SourceLog {
+  id         Int      @id @default(autoincrement())
+  source     String // fpl | wikidata | commons | api-football | football-data
+  endpoint   String
+  calledAt   DateTime @default(now())
+  status     Int // HTTP 상태 코드 (네트워크 오류는 0)
+  cached     Boolean  @default(false)
+
+  @@index([source, calledAt])
+}

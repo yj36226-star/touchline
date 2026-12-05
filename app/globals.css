@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* 디자인 토큰 — CLAUDE.md 11장 (시안 기준) */
+@theme {
+  --color-bg: #f5f6f2;
+  --color-card: #ffffff;
+  --color-ink: #0e1726;
+  --color-ink-muted: #4a5565;
+  --color-line: #e2e5de;
+  --color-accent: #1d4ed8;
+  --color-warn: #c2410c;
+  --color-up: #15803d;
+
+  --radius-card: 14px;
+
+  --font-sans: var(--font-noto-sans-kr), system-ui, sans-serif;
+  --font-num: var(--font-space-grotesk), var(--font-noto-sans-kr), sans-serif;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
