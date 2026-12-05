@@ -109,7 +109,7 @@ describe("syncCrests: 출처 우선순위와 저장", () => {
     expect(tot).toMatchObject({ file: "/crests/TOT.png", imageUrl: "https://resources.premierleague.com/premierleague/badges/100/t6.png", license: null, upstreamVersion: 'etag:"tot1"' });
     expect(existsSync(path.join(publicDir, "crests/TOT.svg"))).toBe(false); // 위험한 SVG 는 저장하지 않음
     // 모든 요청에 User-Agent
-    expect(h.calls.every((c) => (c.init?.headers as Record<string, string>)["User-Agent"] === "PlayerLens-test/0")).toBe(true);
+    expect(h.calls.every((c) => (c.init?.headers as Record<string, string>)["User-Agent"] === "Touchline-test/0")).toBe(true);
   });
 
   it("두 번째 실행: 커먼즈 sha1 같음·프리미어리그 304 → 다시 받지 않고 확인일만 갱신", async () => {

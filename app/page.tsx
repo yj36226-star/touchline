@@ -21,7 +21,7 @@ export default function Home() {
     <>
       <section aria-labelledby="home-title" className="flex flex-col gap-4 py-2">
         <h1 id="home-title" className="text-[34px] font-black sm:text-[40px]">
-          플레이어 렌즈
+          터치라인
         </h1>
         <p className="m-0 max-w-[640px] text-[16px] leading-relaxed text-[#2A3444]">
           프리미어리그 선수 한 명을 깊게 읽는 스카우팅 리포트. 숫자마다 출처와 근거를 붙이고, 추정치는 추정치라고 밝힙니다. 광고는 없습니다.

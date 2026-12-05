@@ -58,7 +58,7 @@ export interface HttpClientConfig {
   sleep: (ms: number) => Promise<void>;
 }
 
-const DEFAULT_UA = "PlayerLens/0.1 (contact: SET_ME)";
+const DEFAULT_UA = "Touchline/0.1 (contact: SET_ME)";
 let uaWarned = false;
 
 /** HTTP_USER_AGENT 를 읽는다. 연락처가 SET_ME 면 경고만 남기고 계속한다 (메인 지시 D). */

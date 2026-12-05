@@ -20,7 +20,7 @@ export default async function ClubsPage() {
       </div>
       <ClubCardGrid clubs={cards} />
       <p className="m-0 text-[13px] text-ink-muted">
-        순위는 FPL 경기 결과로 플레이어 렌즈가 계산했습니다(공식 순위와 다를 수 있음). 감독은 위키데이터 기준입니다. 다른 프리미어리그 구단은 아직 다루지 않습니다.
+        순위는 FPL 경기 결과로 터치라인이 계산했습니다(공식 순위와 다를 수 있음). 감독은 위키데이터 기준입니다. 다른 프리미어리그 구단은 아직 다루지 않습니다.
       </p>
     </>
   );

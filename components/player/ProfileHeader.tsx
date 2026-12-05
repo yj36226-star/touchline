@@ -139,7 +139,7 @@ export function ValuePanel({ value, compareHref }: { value: ValueSectionView; co
       <ValueBlock
         title={
           <>
-            플레이어 렌즈 <TermTooltip termKey="estimated-value">추정가치</TermTooltip> <EstimateBadge />
+            터치라인 <TermTooltip termKey="estimated-value">추정가치</TermTooltip> <EstimateBadge />
             {value.estimateDraft ? <DraftBadge /> : null}
           </>
         }

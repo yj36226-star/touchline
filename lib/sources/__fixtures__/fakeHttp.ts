@@ -13,7 +13,7 @@ export function fakeHttp(replies: FakeReply[] | ((url: string, init?: RequestIni
   const queue = Array.isArray(replies) ? [...replies] : null;
   const cfg: HttpClientConfig = defaultHttpConfig({
     cacheDir: mkdtempSync(path.join(tmpdir(), "pl-http-")),
-    userAgent: "PlayerLens-test/0",
+    userAgent: "Touchline-test/0",
     logger: { log: (e) => void logs.push(e) },
     backoffMs: () => 0,
     sleep: async () => {},

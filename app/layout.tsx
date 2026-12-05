@@ -17,12 +17,12 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: {
-    default: "플레이어 렌즈 — 프리미어리그 선수 스카우팅 리포트",
-    template: "%s · 플레이어 렌즈",
+    default: "터치라인 — 프리미어리그 선수 스카우팅 리포트",
+    template: "%s · 터치라인",
   },
   description: "프리미어리그 선수 한 명을 깊게 이해하는 한국어 분석 사이트. 광고 없음.",
-  applicationName: "플레이어 렌즈",
-  appleWebApp: { capable: true, title: "플레이어 렌즈", statusBarStyle: "default" },
+  applicationName: "터치라인",
+  appleWebApp: { capable: true, title: "터치라인", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

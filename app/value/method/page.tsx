@@ -8,7 +8,7 @@ import { DraftBadge, EstimateBadge, NoData } from "@/components/ui/primitives";
 
 export const metadata: Metadata = {
   title: "추정가치 계산 방법",
-  description: "플레이어 렌즈 추정가치(추정치)의 입력, 공식, 계수, 한계를 공개합니다.",
+  description: "터치라인 추정가치(추정치)의 입력, 공식, 계수, 한계를 공개합니다.",
 };
 
 export default async function ValuationMethodPage() {
@@ -23,7 +23,7 @@ export default async function ValuationMethodPage() {
           {VALUATION_STATUS === "draft" ? <DraftBadge /> : null}
         </h1>
         <p className="m-0 text-[15px] text-ink-muted">
-          플레이어 렌즈 추정가치는 실제 이적료나 시장 시세가 아닙니다. 아래 공식에 공개 데이터를 넣어 계산한 범위입니다.
+          터치라인 추정가치는 실제 이적료나 시장 시세가 아닙니다. 아래 공식에 공개 데이터를 넣어 계산한 범위입니다.
         </p>
       </div>
       <article className="card">

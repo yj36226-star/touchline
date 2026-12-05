@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "플레이어 렌즈 — 프리미어리그 선수 스카우팅 리포트",
-    short_name: "플레이어 렌즈",
+    name: "터치라인 — 프리미어리그 선수 스카우팅 리포트",
+    short_name: "터치라인",
     description: "프리미어리그 선수 한 명을 깊게 이해하는 한국어 분석 사이트. 광고 없음.",
     lang: "ko",
     start_url: "/",

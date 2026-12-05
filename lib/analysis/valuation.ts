@@ -1,4 +1,4 @@
-// 플레이어 렌즈 추정가치 v0.1 (CLAUDE.md 9장). v0 + 지난 시즌 혼합. 공식은 docs/valuation.md 에 공개한다.
+// 터치라인 추정가치 v0.1 (CLAUDE.md 9장). v0 + 지난 시즌 혼합. 공식은 docs/valuation.md 에 공개한다.
 // - 결과는 항상 범위(하한–상한)이고 "추정치" 라벨을 단다. 실제 시세처럼 보이게 하지 않는다.
 // - 사용자 승인 전까지 VALUATION_STATUS = "draft" → 화면에 "시안" 표시.
 import {

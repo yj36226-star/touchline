@@ -775,7 +775,7 @@ export function buildClubPage(rec: ClubPageRecord): ClubPageView {
       })),
     basis: [
       `경기 결과·선수 기록: FPL 공개 데이터${asOfText ? `, ${asOfText} 기준` : ""}`,
-      "순위: FPL 경기 결과로 플레이어 렌즈가 계산. 승점 → 득실차 → 다득점 → 동률 팀끼리 맞대결 승점 → 맞대결 원정 다득점 순. 공식 순위와 다를 수 있음",
+      "순위: FPL 경기 결과로 터치라인이 계산. 승점 → 득실차 → 다득점 → 동률 팀끼리 맞대결 승점 → 맞대결 원정 다득점 순. 공식 순위와 다를 수 있음",
       `표본 부족: 이번 시즌 ${formatInt(squad.minMinutes)}분 미만 출전 (${gw}라운드 × 90분 × ${Math.round(MIN_MINUTES_RATIO * 100)}%, 최소 ${MIN_MINUTES_FLOOR}분)`,
       `경기장·창단·감독: 위키데이터 (커뮤니티 편집${rec.profile ? `, ${formatDate(rec.profile.checkedAt)} 확인` : ""}). 구단 공식 발표로 등록된 감독 교체가 있으면 그것을 우선`,
       "구단은 엠블럼 대신 색상과 이름으로 표시합니다.",

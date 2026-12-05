@@ -10,8 +10,7 @@ export function SiteHeader() {
     <header className="bg-ink text-white">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
         <Link href="/" className="inline-flex min-h-11 items-baseline gap-2 text-white no-underline">
-          <span className="font-num text-[22px] font-bold tracking-wide">Player Lens</span>
-          <span className="text-[13px] text-[#B8C0CC]">플레이어 렌즈</span>
+          <span className="text-[22px] font-bold tracking-tight">터치라인</span>
         </Link>
         <nav aria-label="주요 메뉴" className="-mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:flex-1 sm:basis-auto sm:overflow-visible sm:px-0">
           <Suspense fallback={<NavList pathname={null} />}>
@@ -41,7 +40,7 @@ export function SiteFooter() {
           </li>
           <li>세부 기록 보충: API-Football (무료 플랜) · 일정 보조: football-data.org</li>
           <li>이적료: 구단 공식 발표 등 출처 링크 · 언론 보도 시장가치: 보도 출처와 날짜 표기</li>
-          <li>추정가치: 플레이어 렌즈 자체 계산 (항상 &lsquo;추정치&rsquo; 표시)</li>
+          <li>추정가치: 터치라인 자체 계산 (항상 &lsquo;추정치&rsquo; 표시)</li>
           <li>
             금액 원화 환산:{" "}
             <a className="text-accent underline underline-offset-2" href={FX_SOURCE_URL} rel="noopener noreferrer" target="_blank">
@@ -52,7 +51,7 @@ export function SiteFooter() {
           <li>이슈·논란: 구단·리그 공식 발표와 확인된 사실만</li>
           <li>구단 엠블럼: 프리미어리그가 공개 제공하는 구단 배지 이미지 (확인일 2026-12-05). 엠블럼의 권리는 각 구단에 있습니다.</li>
         </ul>
-        <p className="m-0">플레이어 렌즈는 광고 없이 운영합니다. 실시간 중계는 하지 않으며 경기 후 분석에 집중합니다.</p>
+        <p className="m-0">터치라인은 광고 없이 운영합니다. 실시간 중계는 하지 않으며 경기 후 분석에 집중합니다.</p>
       </div>
     </footer>
   );

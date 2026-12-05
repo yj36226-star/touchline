@@ -1,6 +1,6 @@
 # Phase 2b frontend 완료 보고 (분석 연결)
 
-브랜치: `phase-2b/frontend` (worktree `player-lens-worktrees/frontend`, main `b763e01` 기준). main 병합은 하지 않았다.
+브랜치: `phase-2b/frontend` (worktree `touchline-worktrees/frontend`, main `b763e01` 기준). main 병합은 하지 않았다.
 작성: frontend 에이전트, 2026-12-05.
 
 ## 된 것

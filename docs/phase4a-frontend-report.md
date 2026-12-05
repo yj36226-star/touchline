@@ -1,6 +1,6 @@
 # Phase 4a frontend 완료 보고 (빅4 구단 페이지 + 화면 정리)
 
-브랜치: `phase-4a/frontend` (worktree `player-lens-worktrees/frontend`, main `477f7d9` 기준). main 병합은 하지 않았다.
+브랜치: `phase-4a/frontend` (worktree `touchline-worktrees/frontend`, main `477f7d9` 기준). main 병합은 하지 않았다.
 작성: frontend 에이전트, 2026-12-05.
 
 ## 된 것

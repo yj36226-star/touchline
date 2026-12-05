@@ -17,7 +17,7 @@ export const glossaryTermSchema = z
     body: z.array(z.string().trim().min(1)).min(1),
     /** 읽는 법·예시 (선택) */
     example: z.string().trim().min(1).nullable(),
-    /** 플레이어 렌즈에서 이 수치를 지금 보여 주는가. false 면 "현재 데이터 미제공" 표시 */
+    /** 터치라인에서 이 수치를 지금 보여 주는가. false 면 "현재 데이터 미제공" 표시 */
     available: z.boolean(),
     /** 수치 출처 설명 (예: "FPL 공개 데이터") */
     source: z.string().trim().min(1).nullable(),

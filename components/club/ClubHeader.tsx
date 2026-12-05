@@ -93,7 +93,7 @@ export function ClubHeader({ view }: { view: ClubPageView }) {
             <SummaryNumber
               label="순위"
               value={summary.rankText ?? "–"}
-              title="FPL 경기 결과로 플레이어 렌즈가 계산한 순위. 공식 순위표와 동점 처리 방식이 다를 수 있음"
+              title="FPL 경기 결과로 터치라인이 계산한 순위. 공식 순위표와 동점 처리 방식이 다를 수 있음"
             />
             <SummaryNumber label="승점" value={summary.pointsText} />
             <SummaryNumber label="전적" value={summary.recordText} small />

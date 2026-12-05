@@ -14,7 +14,7 @@ export const TERM_NAMES: Record<string, { label: string; ko: string }> = {
   "clean-sheet": { label: "무실점 경기", ko: "실점하지 않은 경기" },
   "per-90": { label: "90분당", ko: "90분 기준 환산" },
   percentile: { label: "백분위", ko: "같은 포지션 비교 순위" },
-  "estimated-value": { label: "추정가치", ko: "플레이어 렌즈 자체 추정 몸값" },
+  "estimated-value": { label: "추정가치", ko: "터치라인 자체 추정 몸값" },
 };
 
 export function TermTooltip({

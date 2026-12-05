@@ -124,7 +124,7 @@ describe("fetchBinary: 조건부 요청·재시도·크기 제한", () => {
     const headers = h.calls[0].init?.headers as Record<string, string>;
     expect(headers["If-None-Match"]).toBe('"a"');
     expect(headers["If-Modified-Since"]).toBe("Mon, 01 Jul 2024 13:29:00 GMT");
-    expect(headers["User-Agent"]).toBe("PlayerLens-test/0");
+    expect(headers["User-Agent"]).toBe("Touchline-test/0");
     expect(h.logs).toEqual([{ source: "premierleague", endpoint: "x.test/t3.svg", status: 304, cached: false }]);
   });
   it("503 이면 재시도 후 200 내용·etag", async () => {

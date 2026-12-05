@@ -3,7 +3,7 @@
 data 에이전트가 정하지 않고 남긴 결정들. 질문과 무관한 작업은 모두 끝냈다.
 
 1. **User-Agent 연락처 (사용자 결정 필요, 급함)**
-   `.env.local` 의 `HTTP_USER_AGENT` 가 아직 `PlayerLens/0.1 (contact: SET_ME)` 다. 시드는 이 값으로 동작했지만,
+   `.env.local` 의 `HTTP_USER_AGENT` 가 아직 `Touchline/0.1 (contact: SET_ME)` 다. 시드는 이 값으로 동작했지만,
    테스트 픽스처를 만들 때 연락처 없는 User-Agent 로 위키데이터를 연속 호출하자 HTTP 429(요청 제한)를 받았다.
    위키데이터·커먼즈 정책상 공개 가능한 연락처(프로젝트용 이메일이나 저장소 URL)가 필요하다. 어떤 값을 쓸지 정해 달라.
 

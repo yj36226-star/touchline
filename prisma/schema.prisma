@@ -1,4 +1,4 @@
-// Player Lens DB 스키마 초안 (Phase 0)
+// 터치라인 DB 스키마 초안 (Phase 0)
 // 기준: CLAUDE.md 7장 데이터 모델.
 // 개발: SQLite / 배포: 무료 Postgres(Supabase·Neon) — provider만 바꿔서 같은 스키마를 쓴다.
 //
@@ -45,7 +45,7 @@ enum TransferType {
 
 enum ValuationType {
   press // 언론·해외 사이트 보도
-  estimate // 플레이어 렌즈 자체 추정 ("추정치" 라벨 필수)
+  estimate // 터치라인 자체 추정 ("추정치" 라벨 필수)
 }
 
 enum IssueStatus {

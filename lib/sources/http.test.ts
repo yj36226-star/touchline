@@ -28,7 +28,7 @@ describe("fetchText / fetchJson", () => {
   it("User-Agent 헤더를 붙인다", async () => {
     const h = fakeHttp([{ body: {} }]);
     await fetchJson(h.cfg, "fpl", URL_A, { ttlMs: 0 });
-    expect((h.calls[0].init?.headers as Record<string, string>)["User-Agent"]).toBe("PlayerLens-test/0");
+    expect((h.calls[0].init?.headers as Record<string, string>)["User-Agent"]).toBe("Touchline-test/0");
   });
 
   it("5xx·429·네트워크 오류는 재시도한다", async () => {
@@ -84,12 +84,12 @@ describe("fetchText / fetchJson", () => {
 describe("resolveUserAgent", () => {
   it("연락처가 SET_ME 면 경고한다 (값은 그대로 쓴다)", () => {
     const warn = vi.fn();
-    expect(resolveUserAgent({ HTTP_USER_AGENT: "PlayerLens/0.1 (contact: SET_ME)" }, warn)).toContain("SET_ME");
+    expect(resolveUserAgent({ HTTP_USER_AGENT: "Touchline/0.1 (contact: SET_ME)" }, warn)).toContain("SET_ME");
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it("값이 없으면 기본값(SET_ME)을 쓴다", () => {
-    expect(resolveUserAgent({}, () => {})).toContain("PlayerLens");
+    expect(resolveUserAgent({}, () => {})).toContain("Touchline");
   });
 });
 
