@@ -1,0 +1,24 @@
+{
+  "example": true,
+  "note": "EXAMPLE — 입력 형식 예시일 뿐 실제 사실이 아니다. example: true 인 파일은 DB 로 가져오지 않는다. 감독 교체·부상·징계 등 구단 공식 발표로 확인된 사건만 넣는다(루머 금지). 요약은 직접 쓰고 원문 링크를 단다. 감독 교체는 clubQid, 선수 사건은 playerSlug.",
+  "entries": [
+    {
+      "kind": "manager_change",
+      "clubQid": "Q1",
+      "date": "2000-01-01",
+      "title": "EXAMPLE 감독 교체",
+      "summary": "EXAMPLE 자체 작성 요약 문장.",
+      "sourceUrl": "https://example.com/EXAMPLE-manager-announcement",
+      "sourceName": "EXAMPLE 구단 공식 발표"
+    },
+    {
+      "kind": "injury",
+      "playerSlug": "example-player",
+      "date": "2000-01-01",
+      "endDate": null,
+      "title": "EXAMPLE 부상",
+      "sourceUrl": "https://example.com/EXAMPLE-injury-update",
+      "sourceName": "EXAMPLE 구단 공식 발표"
+    }
+  ]
+}

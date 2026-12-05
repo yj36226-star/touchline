@@ -107,3 +107,30 @@ describe("Photo", () => {
     expect(photoInputSchema.safeParse({ ...photo, ...over }).success).toBe(false);
   });
 });
+
+describe("Phase 1c: 계약·커리어 사건 입력 검증", () => {
+  it("계약: 출처·정밀도 필수", async () => {
+    const { contractInputSchema } = await import("./validation");
+    const ok = {
+      playerId: 1,
+      contractUntil: "2028-06-30",
+      contractUntilPrecision: 11,
+      contractAnnouncedAt: "2025-07-01",
+      contractSourceUrl: "https://arsenal.com/news",
+      contractSourceName: "구단 공식 발표",
+    };
+    expect(contractInputSchema.safeParse(ok).success).toBe(true);
+    expect(contractInputSchema.safeParse({ ...ok, contractSourceUrl: "" }).success).toBe(false);
+    expect(contractInputSchema.safeParse({ ...ok, contractUntilPrecision: 10 }).success).toBe(false);
+    expect(contractInputSchema.safeParse({ ...ok, contractUntil: null }).success).toBe(false);
+  });
+  it("사건: 대상·출처 필수, 감독 교체는 구단", async () => {
+    const { careerEventInputSchema } = await import("./validation");
+    const ok = { playerId: 1, clubId: null, kind: "injury", date: "2026-10-01", title: "부상", sourceUrl: "https://a.com/x", sourceName: "공식" };
+    expect(careerEventInputSchema.safeParse(ok).success).toBe(true);
+    expect(careerEventInputSchema.safeParse({ ...ok, playerId: null }).success).toBe(false);
+    expect(careerEventInputSchema.safeParse({ ...ok, kind: "manager_change" }).success).toBe(false);
+    expect(careerEventInputSchema.safeParse({ ...ok, sourceUrl: "x" }).success).toBe(false);
+    expect(careerEventInputSchema.safeParse({ ...ok, endDate: "2026-09-30" }).success).toBe(false);
+  });
+});

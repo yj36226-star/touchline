@@ -98,3 +98,16 @@
 - `/value/method`: `docs/valuation.md` 를 새 의존성 없이 작은 마크다운 해석기(`lib/view-models/markdown.ts`)로 블록 → React 글자로만 그린다. HTML 문자열을 만들지 않아 문서 안 HTML 은 글자로 보이고, 링크는 http(s)·사이트 내부 경로만 허용.
 - `next.config.ts` `images.remotePatterns`: `upload.wikimedia.org`·`thumb.wikimedia.org` 의 `/wikipedia/commons/**` 만 허용 (사진은 커먼즈만 쓰는 규칙과 같게). 다른 호스트는 이미지 최적화가 400 으로 거절.
 - 용어 툴팁 풀이는 `content/glossary/terms.json`(analysis 스키마)을 빌드 때 읽는다(`lib/view-models/terms.ts`). 툴팁 숨김은 `display:none` — `visibility:hidden` 은 모바일에서 화면 끝 툴팁이 가로 넘침을 만들었다.
+## 2026-12-05 Phase 1c data
+
+- 시드 범위: 빅4 1군 스쿼드 전원 (사용자 결정). `scripts/config.ts` 의 `SEED_MODE = "all"`. 이전 기준(골키퍼 1 + 필드 상위 4)은 `SEED_MODE = "top"` 으로 남겨 두었다. `MIN_FORWARDS_PER_CLUB` 는 의미가 없어져 지웠다.
+- 팀을 떠난 선수 처리 기준: FPL status `u`(이적·임대로 떠남)·`n`(출전 자격 없음)은 1군 스쿼드에서 뺀다. 부상 `i`·징계 `s`·불확실 `d` 는 포함한다. 출전 0분 선수도 포함한다(화면에서 표본 부족·정보 없음 처리). 기준 상수는 `lib/league/squad.ts`(`SQUAD_EXCLUDED_FPL_STATUS`, `isSquadMember`) 한 곳에 두고 시드·화면이 같이 쓴다. 이미 시드된 선수가 팀을 떠나면 지우지 않고 `Player.fplStatus` 만 갱신한다 → 구단 페이지 스쿼드는 `currentClubId` + `isSquadMember(fplStatus)` 로 거른다.
+- 새 폴더 `lib/league/`: DB·외부 호출과 무관한 리그 단위 순수 함수(스쿼드 판별, 순위표). `lib/analysis`(선수 분석, analysis 담당)와 섞지 않으려고 따로 둔다.
+- 순위표: `lib/league/standings.ts` `computeStandings`. 이미 받은 fixtures(Match) 결과만 쓴다(추가 호출 없음). 확정(finished) 경기만 센다. 순위 기준은 프리미어리그 규정 순서: 승점 → 득실차 → 다득점 → 동률 팀끼리 맞대결 승점 → 맞대결 원정 다득점. 그래도 같으면 규정상 플레이오프라 같은 순위 + `tiedWith`, 표시는 이름순.
+- 구단 정보: `ClubProfile` 테이블. 위키데이터 질의 1회(UNION)로 창단(P571)·홈 경기장(P115)·수용 인원(경기장 P1083, 기준 시점 P585 가 가장 늦은 값)·현재 감독(P286)·공식 사이트(P856)를 받고 값마다 QID 를 남긴다. 감독은 종료일이 없거나 미래인 진술만 고른다(끝난 감독을 현재 감독으로 보이지 않게). 폐기 순위 진술은 뺀다. 갱신: seed·weekly. 라벨 OPTIONAL 을 UNION 밖에 두면 전체 라벨을 훑어 시간 초과가 나서 분기 안에 둔다.
+- 지난 시즌 기록: `PlayerSeasonHistory` 테이블. element-summary 의 `history_past`(이미 받는 응답, 추가 호출 없음). FPL 이 그 시즌에 집계하지 않은 지표는 0 으로 오므로 null 로 저장한다(`FPL_METRIC_FIRST_SEASON`): xG·xA·xGI·선발 2022/23 부터, 수비 기여 2024/25 부터(FPL 이 소급 제공한 값 그대로), 태클·볼 회수·CBI 2025/26 부터. 프리미어리그 시즌만 있고 그 시즌 소속 구단 정보는 없다.
+- `PlayerMatchStat.wasHome·clubId·opponentClubId` 추가(frontend 요청). FPL `was_home` + 경기 홈·원정 구단으로 정하고, `opponent_team` 이 경기 상대와 다르면 비워 둔다. api-football 행은 비어 있다.
+- 계약 만료일: `content/contracts/` → `Player.contractUntil`(+ 정밀도·출처·발표일). 구단이 연도만 발표하면 `"2028"` 처럼 쓰고 정밀도 9 로 저장한다(날짜를 지어내지 않는다). 같은 선수가 여러 번이면 발표일이 가장 늦은 항목. 출처 강제는 zod + `Player_contract_check`. Player 테이블은 다른 에이전트가 쓰고 있어 재생성하지 않고 마지막 `ADD COLUMN` 의 열 CHECK 로 걸었다.
+- 커리어 사건: `content/events/` → `CareerEvent`(종류 manager_change·injury·suspension·other). 선수 사건은 playerSlug, 구단 사건(감독 교체)은 clubQid. 출처·대상·종료일 순서는 zod + CHECK 두 겹.
+- 경기 후 갱신: 스쿼드 인원이 늘어 경기당 element-summary 호출이 구단당 약 25~30회로 늘었다. 팀을 떠난 선수(u·n)는 빼고 부른다. FPL 간격 1.5초 유지.
+- 새 npm 의존성 없음.

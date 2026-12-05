@@ -119,3 +119,33 @@ export const photoInputSchema = z.object({
   checkedAt: date,
 });
 export type PhotoInput = z.infer<typeof photoInputSchema>;
+
+// ---- Phase 1c: 계약 만료일 · 커리어 사건 (출처 필수, DB CHECK 와 두 겹) ----
+
+export const contractInputSchema = z.object({
+  playerId: id,
+  contractUntil: date,
+  /** 9 = 연도만 발표, 11 = 날짜까지 발표 */
+  contractUntilPrecision: z.union([z.literal(9), z.literal(11)]),
+  contractAnnouncedAt: date,
+  contractSourceUrl: httpUrl,
+  contractSourceName: nonEmpty,
+});
+export type ContractInput = z.infer<typeof contractInputSchema>;
+
+export const careerEventInputSchema = z
+  .object({
+    playerId: id.nullable(),
+    clubId: id.nullable(),
+    kind: z.enum(["manager_change", "injury", "suspension", "other"]),
+    date,
+    endDate: date.nullable().default(null),
+    title: nonEmpty.max(120),
+    summary: z.string().trim().min(1).max(500).nullable().default(null),
+    sourceUrl: httpUrl,
+    sourceName: nonEmpty,
+  })
+  .refine((e) => e.playerId !== null || e.clubId !== null, { message: "선수 또는 구단 중 하나는 필요합니다" })
+  .refine((e) => e.kind !== "manager_change" || e.clubId !== null, { message: "감독 교체는 구단이 필요합니다", path: ["clubId"] })
+  .refine((e) => !e.endDate || e.endDate.getTime() >= e.date.getTime(), { message: "종료일이 시작일보다 앞설 수 없습니다", path: ["endDate"] });
+export type CareerEventInput = z.infer<typeof careerEventInputSchema>;

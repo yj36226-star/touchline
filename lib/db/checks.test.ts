@@ -139,5 +139,61 @@ describe("DB CHECK 제약", () => {
     expect(sql("Photo")).toContain("Photo_license_check");
     expect(sql("Transfer")).toContain("Transfer_type_check");
     expect(sql("Issue")).toContain("Issue_status_check");
+    expect(sql("Player")).toContain("Player_contract_check");
+    expect(sql("CareerEvent")).toContain("CareerEvent_source_check");
+    expect(sql("CareerEvent")).toContain("CareerEvent_target_check");
+  });
+});
+
+describe("DB CHECK 제약 (Phase 1c)", () => {
+  const setContract = (v: Record<string, unknown>) =>
+    db
+      .prepare(
+        `UPDATE Player SET contractUntil = ?, contractUntilPrecision = ?, contractSourceUrl = ?, contractSourceName = ? WHERE id = 1`,
+      )
+      .run(
+        (v.until ?? null) as string | null,
+        (v.prec ?? null) as number | null,
+        (v.url ?? null) as string | null,
+        (v.name ?? null) as string | null,
+      );
+  const insertEvent = (v: Record<string, unknown>) =>
+    db
+      .prepare(
+        `INSERT INTO CareerEvent (playerId, clubId, kind, date, endDate, title, summary, sourceUrl, sourceName) VALUES (?, ?, ?, '2026-10-01', ?, ?, NULL, ?, ?)`,
+      )
+      .run(
+        (v.playerId === undefined ? 1 : v.playerId) as number | null,
+        (v.clubId ?? null) as number | null,
+        (v.kind ?? "injury") as string,
+        (v.endDate ?? null) as string | null,
+        (v.title ?? "부상") as string,
+        (v.url === undefined ? "https://chelseafc.com/news/1" : v.url) as string | null,
+        (v.name === undefined ? "구단 공식 발표" : v.name) as string | null,
+      );
+
+  it("Player 계약 만료일: 출처 URL·이름·정밀도(9·11) 없이 저장 불가", () => {
+    expect(() => setContract({ until: "2028-06-30", prec: 11, url: "https://arsenal.com/news/x", name: "공식" })).not.toThrow();
+    expect(() => setContract({ until: "2028-01-01", prec: 9, url: "https://arsenal.com/news/x", name: "공식" })).not.toThrow();
+    expect(() => setContract({})).not.toThrow(); // 계약 정보 없음은 허용
+    expect(() => setContract({ until: "2028-06-30", prec: 11 })).toThrow();
+    expect(() => setContract({ until: "2028-06-30", prec: 11, url: "https://a.com" })).toThrow();
+    expect(() => setContract({ until: "2028-06-30", prec: 11, url: "https://", name: "공식" })).toThrow();
+    expect(() => setContract({ until: "2028-06-30", prec: 10, url: "https://a.com", name: "공식" })).toThrow();
+    expect(() => setContract({ until: "2028-06-30", url: "https://a.com", name: "공식" })).toThrow();
+  });
+
+  it("CareerEvent: 출처·대상 필수, 감독 교체는 구단 필수, 종류 제한", () => {
+    expect(() => insertEvent({})).not.toThrow();
+    expect(() => insertEvent({ playerId: null, clubId: 1, kind: "manager_change", title: "감독 교체" })).not.toThrow();
+    expect(() => insertEvent({ url: null })).toThrow();
+    expect(() => insertEvent({ url: "" })).toThrow();
+    expect(() => insertEvent({ name: "\t" })).toThrow();
+    expect(() => insertEvent({ playerId: null })).toThrow();
+    expect(() => insertEvent({ kind: "manager_change" })).toThrow(); // 구단 없음
+    expect(() => insertEvent({ kind: "rumour" })).toThrow();
+    expect(() => insertEvent({ endDate: "2026-09-01" })).toThrow();
+    expect(() => insertEvent({ title: " " })).toThrow();
+    expect(() => insertEvent({ title: "가".repeat(121) })).toThrow();
   });
 });

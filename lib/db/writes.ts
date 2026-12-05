@@ -1,10 +1,14 @@
 // 출처가 필요한 레코드의 저장 함수. 반드시 이 함수들을 거쳐 저장한다 (zod → DB CHECK 두 겹).
 import type { PrismaClient } from "./generated/client";
 import {
+  careerEventInputSchema,
+  contractInputSchema,
   issueInputSchema,
   photoInputSchema,
   transferInputSchema,
   valuationInputSchema,
+  type CareerEventInput,
+  type ContractInput,
   type IssueInput,
   type PhotoInput,
   type TransferInput,
@@ -12,6 +16,7 @@ import {
 } from "./validation";
 
 type Db = Pick<PrismaClient, "transfer" | "valuation" | "issue" | "photo">;
+type Db1c = Pick<PrismaClient, "player" | "careerEvent">;
 
 export async function createTransfer(db: Db, input: TransferInput | Record<string, unknown>) {
   const data = transferInputSchema.parse(input);
@@ -56,4 +61,16 @@ export async function createIssue(db: Db, input: IssueInput | Record<string, unk
 export async function upsertPhoto(db: Db, input: PhotoInput) {
   const data = photoInputSchema.parse(input);
   return db.photo.upsert({ where: { playerId: data.playerId }, create: data, update: data });
+}
+
+/** 계약 만료일을 Player 에 반영한다 (출처 필수: zod → Player_contract_check). */
+export async function setPlayerContract(db: Db1c, input: ContractInput | Record<string, unknown>) {
+  const { playerId, ...data } = contractInputSchema.parse(input);
+  return db.player.update({ where: { id: playerId }, data });
+}
+
+/** 커리어 사건 저장 (출처 필수: zod → CareerEvent CHECK). */
+export async function createCareerEvent(db: Db1c, input: CareerEventInput | Record<string, unknown>) {
+  const data = careerEventInputSchema.parse(input);
+  return db.careerEvent.create({ data });
 }

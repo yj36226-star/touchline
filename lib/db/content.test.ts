@@ -1,7 +1,14 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadContentFiles } from "../../scripts/lib/importContent";
-import { contentKinds, issueEntrySchema, pressValuationEntrySchema, transferEntrySchema } from "./content";
+import {
+  careerEventEntrySchema,
+  contentKinds,
+  contractEntrySchema,
+  issueEntrySchema,
+  pressValuationEntrySchema,
+  transferEntrySchema,
+} from "./content";
 
 const ROOT = path.resolve(__dirname, "../../content");
 
@@ -65,5 +72,47 @@ describe("한국어 이름 보정 (content/names/ko.json)", () => {
     expect(nameOverridesFileSchema.safeParse({ entries: [{ playerSlug: "a", nameKo: "Kerkez" }] }).success).toBe(false);
     expect(nameOverridesFileSchema.safeParse({ entries: [ok.entries[0], ok.entries[0]] }).success).toBe(false);
     expect(nameOverridesFileSchema.safeParse({ entries: [{ playerSlug: "a", nameKo: "가", source: "x" }] }).success).toBe(false);
+  });
+});
+
+describe("content 스키마 (Phase 1c): 계약 만료일·커리어 사건", () => {
+  const c = {
+    playerSlug: "cole-palmer",
+    contractUntil: "2033",
+    announcedDate: "2024-10-01",
+    sourceUrl: "https://example.com/contract",
+    sourceName: "구단 공식 발표",
+  };
+  it("계약: 연도만 또는 날짜, 출처 필수", () => {
+    expect(contractEntrySchema.safeParse(c).success).toBe(true);
+    expect(contractEntrySchema.safeParse({ ...c, contractUntil: "2033-06-30" }).success).toBe(true);
+    expect(contractEntrySchema.safeParse({ ...c, contractUntil: "2033-02-30" }).success).toBe(false);
+    expect(contractEntrySchema.safeParse({ ...c, contractUntil: "33" }).success).toBe(false);
+    expect(contractEntrySchema.safeParse({ ...c, sourceUrl: "" }).success).toBe(false);
+    expect(contractEntrySchema.safeParse({ ...c, sourceUrl: "ftp://x" }).success).toBe(false);
+    expect(contractEntrySchema.safeParse({ ...c, sourceName: " " }).success).toBe(false);
+    expect(contractEntrySchema.safeParse({ ...c, announcedDate: undefined }).success).toBe(false);
+    expect(contractEntrySchema.safeParse({ ...c, contractUntil: "2020" }).success).toBe(false); // 발표일보다 앞섬
+    expect(contractEntrySchema.safeParse({ ...c, extra: 1 }).success).toBe(false);
+  });
+
+  const e = {
+    kind: "injury",
+    playerSlug: "cole-palmer",
+    date: "2026-10-01",
+    title: "부상",
+    sourceUrl: "https://example.com/injury",
+    sourceName: "구단 공식 발표",
+  };
+  it("사건: 출처 필수, 대상 필수, 감독 교체는 구단 필수", () => {
+    expect(careerEventEntrySchema.safeParse(e).success).toBe(true);
+    expect(careerEventEntrySchema.safeParse({ ...e, sourceUrl: undefined }).success).toBe(false);
+    expect(careerEventEntrySchema.safeParse({ ...e, playerSlug: undefined }).success).toBe(false);
+    expect(careerEventEntrySchema.safeParse({ ...e, kind: "manager_change" }).success).toBe(false);
+    expect(careerEventEntrySchema.safeParse({ ...e, kind: "manager_change", playerSlug: undefined, clubQid: "Q9616" }).success).toBe(true);
+    expect(careerEventEntrySchema.safeParse({ ...e, kind: "rumour" }).success).toBe(false);
+    expect(careerEventEntrySchema.safeParse({ ...e, endDate: "2026-09-01" }).success).toBe(false);
+    expect(careerEventEntrySchema.safeParse({ ...e, endDate: "2026-11-01" }).success).toBe(true);
+    expect(careerEventEntrySchema.safeParse({ ...e, title: "x".repeat(121) }).success).toBe(false);
   });
 });

@@ -1,0 +1,13 @@
+{
+  "example": true,
+  "note": "EXAMPLE — 입력 형식 예시일 뿐 실제 사실이 아니다. example: true 인 파일은 DB 로 가져오지 않는다. 실제 입력은 구단 공식 발표 URL 과 발표일을 반드시 단다. 구단이 연도만 발표했으면 contractUntil 에 연도(YYYY)만 쓴다. 날짜를 지어내지 않는다.",
+  "entries": [
+    {
+      "playerSlug": "example-player",
+      "contractUntil": "2000",
+      "announcedDate": "2000-01-01",
+      "sourceUrl": "https://example.com/EXAMPLE-contract-announcement",
+      "sourceName": "EXAMPLE 구단 공식 발표"
+    }
+  ]
+}

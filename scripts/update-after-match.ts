@@ -2,6 +2,7 @@
 // - fixtures 를 새로 받아 Match 를 갱신하고, 새로 끝났거나 기록이 빠진 경기만 골라
 //   그 경기에 소속 구단이 뛴 시드 선수의 element-summary 를 다시 받는다 (대상 선수만, 경기 후 1회).
 // - 갱신된 선수 slug 를 출력한다 (페이지 재생성 ISR 연결은 frontend 단계).
+import { isSquadMember } from "../lib/league/squad";
 import { AFTER_MATCH_LOOKBACK_HOURS } from "./config";
 import { createContext, step } from "./lib/context";
 import { clubIdMapFromDb, targetClubIds } from "./lib/refresh";
@@ -30,7 +31,10 @@ async function main() {
   const matchIds: number[] = [];
   for (const m of recent) {
     const newlyFinished = before.get(m.fplFixtureId) !== true;
-    const involved = players.filter((p) => p.currentClubId === m.homeClubId || p.currentClubId === m.awayClubId);
+    // 팀을 떠난 선수(FPL u·n)는 빼고, 그 경기 두 팀 스쿼드만
+    const involved = players.filter(
+      (p) => isSquadMember(p.fplStatus) && (p.currentClubId === m.homeClubId || p.currentClubId === m.awayClubId),
+    );
     const missing = involved.filter((p) => !p.matchStats.some((s) => s.matchId === m.id));
     const toUpdate = newlyFinished ? involved : missing;
     if (toUpdate.length) matchIds.push(m.id);

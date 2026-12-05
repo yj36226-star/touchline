@@ -139,6 +139,134 @@ export function buildCandidatesQuery(birthDates: string[]): string {
 } GROUP BY ?p ?dob`;
 }
 
+/**
+ * 구단 페이지용 정보 질의 (Phase 1c). 구단 여러 개를 질의 하나로 받는다 (UNION, 추가 호출 최소).
+ * kind: inception(P571 창단) | venue(P115 홈 경기장) | capacity(경기장 P1083 수용 인원, P585 기준 시점)
+ *     | coach(P286 감독, P580·P582 시작·종료) | website(P856). 폐기(deprecated) 순위 진술은 뺀다.
+ */
+export function buildClubProfileQuery(qids: string[]): string {
+  assertQids(qids);
+  // 라벨 OPTIONAL 은 ?item 이 있는 분기 안에만 둔다 (밖에 두면 ?item 이 빈 분기에서 전체 라벨을 훑어 시간 초과)
+  const labels = `OPTIONAL { ?item rdfs:label ?labelEn FILTER(lang(?labelEn)="en") }
+    OPTIONAL { ?item rdfs:label ?labelKo FILTER(lang(?labelKo)="ko") }`;
+  return `SELECT ?club ?kind ?item ?labelEn ?labelKo ?time ?prec ?end ?rank ?num ?url WHERE {
+  VALUES ?club { ${qids.map((q) => `wd:${q}`).join(" ")} }
+  {
+    BIND("inception" AS ?kind)
+    ?club p:P571 ?st . ?st psv:P571 [ wikibase:timeValue ?time ; wikibase:timePrecision ?prec ] ; wikibase:rank ?rank .
+  } UNION {
+    BIND("venue" AS ?kind)
+    ?club p:P115 ?st . ?st ps:P115 ?item ; wikibase:rank ?rank .
+    OPTIONAL { ?st pqv:P580 [ wikibase:timeValue ?time ; wikibase:timePrecision ?prec ] }
+    OPTIONAL { ?st pq:P582 ?end }
+    ${labels}
+  } UNION {
+    BIND("capacity" AS ?kind)
+    ?club wdt:P115 ?item . ?item p:P1083 ?cst . ?cst ps:P1083 ?num ; wikibase:rank ?rank .
+    OPTIONAL { ?cst pq:P585 ?time }
+  } UNION {
+    BIND("coach" AS ?kind)
+    ?club p:P286 ?st . ?st ps:P286 ?item ; wikibase:rank ?rank .
+    OPTIONAL { ?st pqv:P580 [ wikibase:timeValue ?time ; wikibase:timePrecision ?prec ] }
+    OPTIONAL { ?st pq:P582 ?end }
+    ${labels}
+  } UNION {
+    BIND("website" AS ?kind)
+    ?club p:P856 ?st . ?st ps:P856 ?url ; wikibase:rank ?rank .
+  }
+  FILTER(?rank != wikibase:DeprecatedRank)
+}`;
+}
+
+export interface WikidataClubProfile {
+  qid: string;
+  founded: { date: Date; precision: DatePrecision } | null;
+  stadium: { qid: string; nameEn: string | null; nameKo: string | null; capacity: number | null } | null;
+  /** 종료일이 없는(또는 미래인) 감독 진술만. 끝난 감독을 현재 감독으로 보여 주지 않는다. */
+  headCoach: { qid: string; nameEn: string | null; nameKo: string | null; since: { date: Date; precision: DatePrecision } | null } | null;
+  officialWebsite: string | null;
+}
+
+interface ClubStmt {
+  item: string | null;
+  labelEn: string | null;
+  labelKo: string | null;
+  time: { date: Date; precision: DatePrecision } | null;
+  rawTime: string | null;
+  end: Date | null;
+  preferred: boolean;
+  num: number | null;
+  url: string | null;
+}
+
+/** 현재 진술 고르기: 종료일 없음(또는 asOf 이후) → 우선(preferred) 순위 → 시작이 가장 늦은 것 → QID 순 */
+function pickCurrent(list: ClubStmt[], asOf: Date): ClubStmt | null {
+  const open = list.filter((x) => x.item && (!x.end || x.end.getTime() > asOf.getTime()));
+  open.sort(
+    (a, b) =>
+      Number(b.preferred) - Number(a.preferred) ||
+      (b.time?.date.getTime() ?? -Infinity) - (a.time?.date.getTime() ?? -Infinity) ||
+      (a.item! < b.item! ? -1 : 1),
+  );
+  return open[0] ?? null;
+}
+
+export function parseClubProfiles(data: unknown, asOf: Date = new Date()): Map<string, WikidataClubProfile> {
+  const byClub = new Map<string, Record<string, ClubStmt[]>>();
+  const seen = new Set<string>();
+  for (const r of rows(data)) {
+    const club = qidOf(r.club);
+    const kind = r.kind;
+    if (!club || !kind) continue;
+    const key = [club, kind, r.item, r.time, r.end, r.num, r.url, r.rank].join("|");
+    if (seen.has(key)) continue; // 라벨 언어 조합 때문에 같은 진술이 여러 줄로 올 수 있다
+    seen.add(key);
+    const kinds = byClub.get(club) ?? {};
+    const end = r.end ? new Date(r.end) : null;
+    (kinds[kind] ??= []).push({
+      item: qidOf(r.item),
+      labelEn: r.labelEn ?? null,
+      labelKo: r.labelKo ?? null,
+      time: parseWikidataTime(r.time, r.prec),
+      rawTime: r.time ?? null,
+      end: end && !Number.isNaN(end.getTime()) ? end : null,
+      preferred: (r.rank ?? "").endsWith("PreferredRank"),
+      num: r.num !== undefined && Number.isFinite(Number(r.num)) ? Math.round(Number(r.num)) : null,
+      url: r.url ?? null,
+    });
+    byClub.set(club, kinds);
+  }
+  const out = new Map<string, WikidataClubProfile>();
+  for (const [qid, k] of byClub) {
+    // 창단: 우선 순위 → 가장 이른 날짜
+    const inc = [...(k.inception ?? [])]
+      .filter((x) => x.time)
+      .sort((a, b) => Number(b.preferred) - Number(a.preferred) || a.time!.date.getTime() - b.time!.date.getTime())[0];
+    const venue = pickCurrent(k.venue ?? [], asOf);
+    // 수용 인원: 지금 경기장의 값 중 우선 순위 → 기준 시점(P585)이 가장 늦은 것 → 큰 값
+    const caps = (k.capacity ?? [])
+      .filter((x) => venue && x.item === venue.item && x.num !== null && x.num > 0)
+      .sort(
+        (a, b) =>
+          Number(b.preferred) - Number(a.preferred) ||
+          (b.rawTime ? Date.parse(b.rawTime) : -Infinity) - (a.rawTime ? Date.parse(a.rawTime) : -Infinity) ||
+          b.num! - a.num!,
+      );
+    const coach = pickCurrent(k.coach ?? [], asOf);
+    const site = [...(k.website ?? [])]
+      .filter((x) => x.url && /^https?:\/\//.test(x.url))
+      .sort((a, b) => Number(b.preferred) - Number(a.preferred) || (a.url! < b.url! ? -1 : 1))[0];
+    out.set(qid, {
+      qid,
+      founded: inc?.time ?? null,
+      stadium: venue ? { qid: venue.item!, nameEn: venue.labelEn, nameKo: venue.labelKo, capacity: caps[0]?.num ?? null } : null,
+      headCoach: coach ? { qid: coach.item!, nameEn: coach.labelEn, nameKo: coach.labelKo, since: coach.time } : null,
+      officialWebsite: site?.url ?? null,
+    });
+  }
+  return out;
+}
+
 function rows(data: unknown): Row[] {
   const parsed = sparqlSchema.parse(data);
   return parsed.results.bindings.map((b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value])));
@@ -270,6 +398,14 @@ export function createWikidataClient(cfg: HttpClientConfig, minIntervalMs = WIKI
       const result = new Map<string, WikidataCareerEntry[]>();
       for (const part of chunk([...new Set(qids)].sort(), 25)) {
         for (const [k, v] of parseCareer(await query(buildCareerQuery(part), opts))) result.set(k, v);
+      }
+      return result;
+    },
+    /** 구단 페이지 정보. 구단 수가 적어(빅4) 질의 1회 */
+    async clubProfiles(qids: string[], opts: { force?: boolean; asOf?: Date } = {}) {
+      const result = new Map<string, WikidataClubProfile>();
+      for (const part of chunk([...new Set(qids)].sort(), 20)) {
+        for (const [k, v] of parseClubProfiles(await query(buildClubProfileQuery(part), opts), opts.asOf)) result.set(k, v);
       }
       return result;
     },

@@ -54,6 +54,50 @@ export const issueEntrySchema = z
   })
   .strict();
 
+/**
+ * 계약 만료일 (content/contracts, Phase 1c). 구단 공식 발표 출처 필수. → Player.contractUntil 에 반영.
+ * 구단이 "2028년까지"처럼 연도만 발표하면 contractUntil 에 "2028" 만 쓴다 (날짜를 지어내지 않는다).
+ * 같은 선수가 여러 번 나오면 발표일(announcedDate)이 가장 늦은 항목을 쓴다.
+ */
+export const contractEntrySchema = z
+  .object({
+    playerSlug: slug,
+    contractUntil: z.union([z.string().regex(/^\d{4}$/, "연도만 발표됐으면 YYYY"), isoDate]),
+    announcedDate: isoDate,
+    sourceUrl: httpUrl,
+    sourceName: nonEmpty,
+    note: z.string().trim().max(200).optional(),
+  })
+  .strict()
+  .refine((c) => c.contractUntil.slice(0, 4) >= c.announcedDate.slice(0, 4), {
+    message: "만료일이 발표일보다 앞설 수 없습니다",
+    path: ["contractUntil"],
+  });
+
+export const CAREER_EVENT_KINDS = ["manager_change", "injury", "suspension", "other"] as const;
+
+/**
+ * 커리어 사건 (content/events, Phase 1c). 감독 교체·부상·징계 등. 구단 공식 발표 출처 필수, 루머 금지.
+ * - 선수 사건: playerSlug. 구단 사건(감독 교체): clubQid (manager_change 는 clubQid 필수).
+ * - 요약은 직접 쓴다 (기사 본문 복사 금지).
+ */
+export const careerEventEntrySchema = z
+  .object({
+    kind: z.enum(CAREER_EVENT_KINDS),
+    playerSlug: slug.optional(),
+    clubQid: qid.optional(),
+    date: isoDate,
+    endDate: isoDate.nullable().optional(),
+    title: nonEmpty.max(120),
+    summary: z.string().trim().min(1).max(500).optional(),
+    sourceUrl: httpUrl,
+    sourceName: nonEmpty,
+  })
+  .strict()
+  .refine((e) => e.playerSlug || e.clubQid, { message: "playerSlug 또는 clubQid 중 하나는 필요합니다" })
+  .refine((e) => e.kind !== "manager_change" || e.clubQid, { message: "감독 교체는 clubQid 가 필요합니다", path: ["clubQid"] })
+  .refine((e) => !e.endDate || e.endDate >= e.date, { message: "종료일이 시작일보다 앞설 수 없습니다", path: ["endDate"] });
+
 function fileSchema<T extends z.ZodType>(entry: T) {
   return z
     .object({
@@ -68,11 +112,15 @@ export const contentKinds = {
   transfers: fileSchema(transferEntrySchema),
   valuations: fileSchema(pressValuationEntrySchema),
   issues: fileSchema(issueEntrySchema),
+  contracts: fileSchema(contractEntrySchema),
+  events: fileSchema(careerEventEntrySchema),
 } as const;
 export type ContentKind = keyof typeof contentKinds;
 export type TransferEntry = z.infer<typeof transferEntrySchema>;
 export type PressValuationEntry = z.infer<typeof pressValuationEntrySchema>;
 export type IssueEntry = z.infer<typeof issueEntrySchema>;
+export type ContractEntry = z.infer<typeof contractEntrySchema>;
+export type CareerEventEntry = z.infer<typeof careerEventEntrySchema>;
 
 // ---- 한국어 이름 보정 (content/names/ko.json) ----
 // 2026-12-05 사용자 결정: 위키데이터 한국어 라벨보다 우선 적용. 표기 선택이라 출처 필드 대신 reason.
