@@ -1,4 +1,4 @@
-// 홈 "이번 주 주목할 선수"·"가성비 TOP 10", /value 랭킹이 받는 선수별 분석 요약. 순수 함수.
+// 홈 "이번 주 주목할 선수"·"가성비 상위 10명", /value 순위가 받는 선수별 분석 요약. 순수 함수.
 // 순위·선정 기준은 화면에 그대로 표기한다. 문장은 분석 모듈이 만든 해석(근거 포함)만 쓴다.
 import { FORM_CHANGE_ABS, rankByPointsPerMillion, type PlayerAnalysis } from "@/lib/analysis";
 import { buildPlayerSummary } from "./build-player";
@@ -112,7 +112,7 @@ export function pickFeatured(rows: PlayerAnalysisRow[], limit = 4): (PlayerAnaly
     .slice(0, limit);
 }
 
-/** 가성비 랭킹 기준 (화면에 그대로 표기) */
+/** 가성비 순위 기준 (화면에 그대로 표기) */
 export const VALUE_RANK_CRITERIA =
   "€1M당 공격포인트 = 이번 시즌 공격포인트(득점 + 도움) ÷ 가장 최근 완전 이적의 이적료(€M). 출처가 확인된 이적료만 쓰고, 임대·자유 이적·비공개 이적료와 표본 부족 선수는 순위에서 뺍니다. 파운드 이적료는 고정 환율로 환산합니다.";
 
@@ -142,7 +142,7 @@ export function excludedFromValueRank(rows: PlayerAnalysisRow[]): { row: PlayerA
 
 /**
  * 선수별 추정가치 (추정치·시안). 구단 → 이름 순 (사용자 결정 2026-12-05).
- * 추정값 순으로 줄 세우면 가성비 랭킹 페이지 안에서 추정가치 순위처럼 읽히기 때문이다.
+ * 추정값 순으로 줄 세우면 가성비 순위 페이지 안에서 추정가치 순위처럼 읽히기 때문이다.
  */
 export function estimateRows(rows: PlayerAnalysisRow[]): PlayerAnalysisRow[] {
   const clubName = (r: PlayerAnalysisRow) => r.player.club?.nameKo ?? "\uffff";

@@ -6,7 +6,7 @@ import { ClubCardGrid } from "@/components/club/ClubCard";
 
 export const metadata: Metadata = {
   title: "구단",
-  description: "프리미어리그 빅4(아스널·첼시·리버풀·맨체스터 유나이티드) 구단별 스쿼드, 순위, 구단 지표.",
+  description: "프리미어리그 빅4(아스널·첼시·리버풀·맨체스터 유나이티드) 구단별 선수단, 순위, 구단 지표.",
 };
 
 export default async function ClubsPage() {

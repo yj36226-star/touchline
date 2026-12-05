@@ -141,7 +141,7 @@ export function buildPlayerDetail(rec: PlayerDetailRecord, analysis: PlayerAnaly
       const comment: Insight | undefined = comments.get(s.matchId);
       return {
         ...buildRecentMatch(s, player.currentClubId),
-        comment: comment ? ready(comment) : empty(a ? "코멘트 없음" : NO_ANALYSIS_REASON),
+        comment: comment ? ready(comment) : empty(a ? "한 줄 평 없음" : NO_ANALYSIS_REASON),
       };
     }),
     dataAsOfText: asOf ? `${formatDate(asOf)} FPL 데이터 기준` : null,

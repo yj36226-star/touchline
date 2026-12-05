@@ -33,7 +33,7 @@ describe("데이터가 비어 있는 선수", () => {
   });
 
   it("사진이 없으면 이니셜 아바타", () => {
-    expect(page).toContain("이니셜 아바타");
+    expect(page).toContain("이름 머리글자 그림");
     expect(page).toContain(">TP<");
   });
 

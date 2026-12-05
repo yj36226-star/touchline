@@ -9,8 +9,8 @@ export const NAV_ITEMS = [
   { href: "/players", label: "선수" },
   { href: "/clubs", label: "구단" },
   { href: "/compare", label: "선수 비교" },
-  { href: "/issues", label: "이슈 아카이브" },
-  { href: "/value", label: "가성비 랭킹" },
+  { href: "/issues", label: "이슈 모음" },
+  { href: "/value", label: "가성비 순위" },
   { href: "/glossary", label: "지표 사전" },
 ] as const;
 

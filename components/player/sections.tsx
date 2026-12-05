@@ -99,7 +99,7 @@ export function KeyMetricsSection({
       </div>
       {extraInsights.length > 0 ? (
         <div className="card flex flex-col gap-3">
-          <h3 className="m-0 text-[15px] font-bold">결정력 · 찬스 메이킹</h3>
+          <h3 className="m-0 text-[15px] font-bold">결정력 · 기회 창출</h3>
           {extraInsights.map((i) => (
             <InsightText key={i.text} insight={i} />
           ))}
@@ -109,19 +109,19 @@ export function KeyMetricsSection({
   );
 }
 
-// ── 4. 커리어 타임라인 ───────────────────────────────────────
+// ── 4. 커리어 흐름 ───────────────────────────────────────
 
 export function CareerSection({ career, playerName }: { career: CareerView; playerName: string }) {
   const line = career.valueLine.status === "ready" ? career.valueLine.data : null;
   const years = career.events.map((e) => Math.floor(e.year));
   const label =
     career.events.length > 0
-      ? `${playerName} 커리어 타임라인: ${Math.min(...years)}년부터 ${Math.max(...years)}년까지 사건 ${career.events.length}개${line ? ", 추정가치 변화 선 포함" : ""}. 아래 목록에 같은 번호로 설명`
-      : `${playerName} 커리어 타임라인`;
+      ? `${playerName} 커리어 흐름: ${Math.min(...years)}년부터 ${Math.max(...years)}년까지 사건 ${career.events.length}개${line ? ", 추정가치 변화 선 포함" : ""}. 아래 목록에 같은 번호로 설명`
+      : `${playerName} 커리어 흐름`;
   return (
     <SectionCard
       id="career"
-      title="커리어 타임라인"
+      title="커리어 흐름"
       aside={
         <span className="flex flex-wrap gap-x-3">
           {line ? <span className="font-bold text-accent">━ 추정가치(€M, 추정치)</span> : null}
@@ -136,7 +136,7 @@ export function CareerSection({ career, playerName }: { career: CareerView; play
         </p>
       ) : (
         <>
-          <div className="-mx-1 overflow-x-auto px-1" role="region" aria-label="커리어 타임라인 차트 (좁은 화면에서는 가로로 스크롤)" tabIndex={0}>
+          <div className="-mx-1 overflow-x-auto px-1" role="region" aria-label="커리어 흐름 차트 (좁은 화면에서는 가로로 스크롤)" tabIndex={0}>
             <div className="min-w-[560px]">
               <CareerTimelineChart events={career.events} valueLine={line} untilYear={career.untilYear} label={label} />
             </div>
@@ -183,7 +183,7 @@ export function RadarSection({ radar, positionLabel, compareHref }: { radar: Ana
             <NoData>{radar.reason ?? "정보 없음"}</NoData>
           </p>
         ) : (
-          <PendingNote>같은 포지션 비교군 대비 레이더 차트가 이 자리에 표시됩니다.</PendingNote>
+          <PendingNote>같은 포지션 비교군 대비 방사형 그래프가 이 자리에 표시됩니다.</PendingNote>
         )}
       </SectionCard>
     );
@@ -249,7 +249,7 @@ function ReportList({ title, tone, items, emptyText }: { title: string; tone: "u
 export function ScoutingSection({ scouting, sample }: { scouting: Analysis<ScoutingReportView>; sample?: SampleView }) {
   if (scouting.status !== "ready") {
     return (
-      <SectionCard id="scouting" title="스카우팅 리포트">
+      <SectionCard id="scouting" title="선수 평가">
         {scouting.status === "empty" ? (
           <p className="m-0">
             <NoData>{scouting.reason ?? "정보 없음"}</NoData>
@@ -265,7 +265,7 @@ export function ScoutingSection({ scouting, sample }: { scouting: Analysis<Scout
   return (
     <SectionCard
       id="scouting"
-      title="스카우팅 리포트"
+      title="선수 평가"
       aside={
         <span className="flex flex-wrap items-center gap-2">
           모든 판단은 아래 근거 수치에서 나왔습니다
@@ -357,7 +357,7 @@ export function ValueMetricsSection({ metrics, draft = true }: { metrics: Analys
   );
 }
 
-// ── 8. 이슈·논란 아카이브 ────────────────────────────────────
+// ── 8. 이슈·논란 모음 ────────────────────────────────────
 
 export function IssueItem({ issue, playerLink }: { issue: IssueView; playerLink?: React.ReactNode }) {
   return (
@@ -378,7 +378,7 @@ export function IssueItem({ issue, playerLink }: { issue: IssueView; playerLink?
 
 export function IssuesSection({ issues }: { issues: IssueView[] }) {
   return (
-    <SectionCard id="issues" title="이슈 · 논란 아카이브" aside="공식 발표·확인된 사실만 · 원문 출처 링크 포함">
+    <SectionCard id="issues" title="이슈 · 논란 모음" aside="공식 발표·확인된 사실만 · 원문 출처 링크 포함">
       {issues.length === 0 ? (
         <p className="m-0 text-[15px]">
           <NoData>등록된 이슈 없음</NoData>
@@ -405,7 +405,7 @@ function resultClass(kind: RecentMatchView["resultKind"]) {
 export function RecentMatchesSection({ matches, recentForm }: { matches: RecentMatchView[]; recentForm?: Analysis<Insight> }) {
   return (
     <SectionCard id="recent" title="최근 5경기 기록" aside="FPL 공개 데이터 · 경기 종료 후 갱신">
-      {recentForm?.status === "ready" ? <InsightText insight={recentForm.data} label="최근 폼 vs 시즌" /> : null}
+      {recentForm?.status === "ready" ? <InsightText insight={recentForm.data} label="최근 경기력과 시즌 비교" /> : null}
       {matches.length === 0 ? (
         <p className="m-0">
           <NoData>경기 기록 정보 없음</NoData>
@@ -426,7 +426,7 @@ export function RecentMatchesSection({ matches, recentForm }: { matches: RecentM
                 <th scope="col">
                   <TermTooltip termKey="xg">xG</TermTooltip>
                 </th>
-                <th scope="col">한 줄 코멘트</th>
+                <th scope="col">한 줄 평</th>
               </tr>
             </thead>
             <tbody>

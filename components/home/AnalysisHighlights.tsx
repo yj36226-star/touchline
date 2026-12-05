@@ -1,4 +1,4 @@
-// 홈 "이번 주 주목할 선수"·"가성비 랭킹 TOP 10". 시드 선수 전원의 분석 요약(캐시)에서 고른다.
+// 홈 "이번 주 주목할 선수"·"가성비 순위 상위 10명". 시드 선수 전원의 분석 요약(캐시)에서 고른다.
 // 선정 기준을 화면에 적고, 문장은 분석 모듈의 해석(근거 포함)만 쓴다.
 import { listPlayerAnalysisRows } from "@/lib/db/queries/analysis";
 import { FEATURED_CRITERIA, VALUE_RANK_CRITERIA, pickFeatured, rankValue } from "@/lib/view-models/rankings";
@@ -45,7 +45,7 @@ export async function ValueTop10() {
           </NoData>
         </p>
       ) : (
-        <ValueRankTable rows={top} caption="가성비 랭킹 TOP 10" compact />
+        <ValueRankTable rows={top} caption="가성비 순위 상위 10명" compact />
       )}
     </div>
   );

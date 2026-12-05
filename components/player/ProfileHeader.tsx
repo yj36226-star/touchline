@@ -15,7 +15,7 @@ export function PlayerPhoto({ profile }: { profile: ProfileView }) {
       <figure className="m-0 flex w-[160px] shrink-0 flex-col gap-2 sm:w-[200px]">
         <div
           role="img"
-          aria-label={`${name} 이니셜 아바타 (자유 라이선스 사진 없음)`}
+          aria-label={`${name} 이름 머리글자 그림 (자유 라이선스 사진 없음)`}
           className="flex aspect-[5/6] w-full items-center justify-center rounded-xl border border-line bg-[#E8EBE4]"
         >
           <span aria-hidden="true" className="font-num text-5xl font-bold text-[#5B6472]">

@@ -21,7 +21,7 @@ async function findPlayer(page: Page, hrefs: string[], match: (page: Page) => Pr
 }
 
 const photoLocator = (page: Page) => page.locator("main figure img").first();
-const avatarLocator = (page: Page) => page.getByRole("img", { name: /이니셜 아바타/ });
+const avatarLocator = (page: Page) => page.getByRole("img", { name: /이름 머리글자 그림/ });
 
 // 선수 상세 스모크: 시드된 선수 전원의 상세 페이지가 오류 없이 렌더링되는지 (모바일 390px·데스크톱 둘 다).
 test("시드된 선수 전원의 상세 페이지가 렌더링된다", async ({ page }) => {
@@ -36,7 +36,7 @@ test("시드된 선수 전원의 상세 페이지가 렌더링된다", async ({ 
     const res = await page.goto(href);
     expect(res?.status(), href).toBe(200);
     await expect(page.getByRole("heading", { level: 1 }), href).toBeVisible();
-    for (const title of ["핵심 지표", "커리어 타임라인", "스카우팅 리포트", "이슈 · 논란 아카이브", "최근 5경기 기록"]) {
+    for (const title of ["핵심 지표", "커리어 흐름", "선수 평가", "이슈 · 논란 모음", "최근 5경기 기록"]) {
       await expect(page.getByRole("heading", { level: 2, name: title }), `${href} ${title}`).toBeVisible();
     }
     // 추정가치 자리는 항상 "추정치" 라벨과 함께, 공식 승인 전이라 "시안"도
@@ -119,8 +119,8 @@ test("주요 메뉴 페이지가 열린다", async ({ page }) => {
   for (const [href, h1] of [
     ["/clubs", "구단"],
     ["/compare", "선수 비교"],
-    ["/issues", "이슈 아카이브"],
-    ["/value", "가성비 랭킹"],
+    ["/issues", "이슈 모음"],
+    ["/value", "가성비 순위"],
     ["/value/method", "추정가치 계산 방법"],
     ["/glossary", "지표 사전"],
   ] as const) {
@@ -135,7 +135,7 @@ test("홈의 오늘 경기에는 네이버 중계 링크가 있다", async ({ pa
   await expect(page.getByRole("link", { name: /네이버 스포츠/ })).toHaveAttribute("href", /naver\.com/);
 });
 
-test("홈의 주목할 선수·가성비 TOP 10 은 선정 기준과 함께 나온다", async ({ page }) => {
+test("홈의 주목할 선수·가성비 상위 10명 은 선정 기준과 함께 나온다", async ({ page }) => {
   await page.goto("/");
   for (const [id, text] of [
     ["featured", "선정 기준"],
@@ -147,7 +147,7 @@ test("홈의 주목할 선수·가성비 TOP 10 은 선정 기준과 함께 나�
   }
 });
 
-test("가성비 랭킹 페이지의 추정가치는 추정치 라벨과 함께", async ({ page }) => {
+test("가성비 순위 페이지의 추정가치는 추정치 라벨과 함께", async ({ page }) => {
   await page.goto("/value");
   const estimates = page.locator("section#estimates");
   await expect(estimates.getByRole("heading", { level: 2, name: "선수별 추정가치" })).toBeVisible();

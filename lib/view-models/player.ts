@@ -116,7 +116,7 @@ export interface SampleView {
   poolText?: string;
 }
 
-// ── 4. 커리어 타임라인 ───────────────────────────────────────
+// ── 4. 커리어 흐름 ───────────────────────────────────────
 
 export type CareerEventKind = "join" | "loan" | "transfer" | "debut" | "injury" | "manager";
 
@@ -197,7 +197,7 @@ export interface ValueMetricsView {
   reasons: string[];
 }
 
-// ── 8. 이슈·논란 아카이브 ────────────────────────────────────
+// ── 8. 이슈·논란 모음 ────────────────────────────────────
 
 export interface IssueView {
   dateText: string;

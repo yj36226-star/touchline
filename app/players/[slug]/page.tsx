@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/players/[slug]">)
   const name = rec.player.nameKo ?? rec.player.nameEn;
   const club = rec.player.currentClub?.nameKo;
   return {
-    title: `${name} 스카우팅 리포트`,
-    description: `${name}${club ? ` (${club})` : ""}의 같은 포지션 백분위, 스카우팅 리포트, 추정가치(추정치), 커리어 타임라인, 최근 5경기. 수치마다 출처와 근거를 함께 보여줍니다.`,
+    title: `${name} 선수 분석`,
+    description: `${name}${club ? ` (${club})` : ""}의 같은 포지션 백분위, 선수 평가, 추정가치(추정치), 커리어 흐름, 최근 5경기. 수치마다 출처와 근거를 함께 보여줍니다.`,
   };
 }
 
@@ -38,7 +38,7 @@ async function PlayerDetail({ params }: { params: PageProps<"/players/[slug]">["
 
   return (
     <>
-      <section aria-label="선수 프로필" className="card flex flex-wrap items-stretch gap-6 sm:gap-8 sm:p-8">
+      <section aria-label="선수 기본 정보" className="card flex flex-wrap items-stretch gap-6 sm:gap-8 sm:p-8">
         <PlayerPhoto profile={view.profile} />
         <ProfileInfo profile={view.profile} />
         <ValuePanel value={view.value} compareHref={compareHref} />

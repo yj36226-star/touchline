@@ -1,5 +1,5 @@
-// 홈: 선수 검색, 이번 주 주목할 선수, 가성비 랭킹 TOP 10, 오늘 경기, 구단별 선수 둘러보기(빅4 구단 카드, 사용자 결정 Q6).
-// 주목할 선수·가성비 랭킹은 시드 선수 전원의 분석 요약(lib/db/queries/analysis, 캐시)에서 고른다.
+// 홈: 선수 검색, 이번 주 주목할 선수, 가성비 순위 상위 10명, 오늘 경기, 구단별 선수 둘러보기(빅4 구단 카드, 사용자 결정 Q6).
+// 주목할 선수·가성비 순위는 시드 선수 전원의 분석 요약(lib/db/queries/analysis, 캐시)에서 고른다.
 import { Suspense } from "react";
 import Link from "next/link";
 import { getLeagueClubData, listBig4Managers } from "@/lib/db/queries/clubs";
@@ -34,7 +34,7 @@ export default function Home() {
             <FeaturedPlayers />
           </Suspense>
         </SectionCard>
-        <SectionCard id="value-top" title="가성비 랭킹 TOP 10" aside={<Link href="/value" className="text-accent hover:underline">랭킹 페이지</Link>}>
+        <SectionCard id="value-top" title="가성비 순위 상위 10명" aside={<Link href="/value" className="text-accent hover:underline">순위 페이지</Link>}>
           <Suspense fallback={<p className="m-0 text-ink-muted">분석을 불러오는 중…</p>}>
             <ValueTop10 />
           </Suspense>
