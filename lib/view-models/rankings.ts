@@ -140,7 +140,12 @@ export function excludedFromValueRank(rows: PlayerAnalysisRow[]): { row: PlayerA
     }));
 }
 
-/** 선수별 추정가치 (추정치·시안). 추정한 선수는 중앙값 높은 순, 못 한 선수는 뒤에 */
+/**
+ * 선수별 추정가치 (추정치·시안). 구단 → 이름 순 (사용자 결정 2026-12-05).
+ * 추정값 순으로 줄 세우면 가성비 랭킹 페이지 안에서 추정가치 순위처럼 읽히기 때문이다.
+ */
 export function estimateRows(rows: PlayerAnalysisRow[]): PlayerAnalysisRow[] {
-  return rows.slice().sort((a, b) => (b.estimate.mid ?? -1) - (a.estimate.mid ?? -1));
+  const clubName = (r: PlayerAnalysisRow) => r.player.club?.nameKo ?? "\uffff";
+  const name = (r: PlayerAnalysisRow) => r.player.nameKo ?? r.player.nameEn;
+  return rows.slice().sort((a, b) => clubName(a).localeCompare(clubName(b), "ko") || name(a).localeCompare(name(b), "ko"));
 }
