@@ -67,6 +67,9 @@ export const matchStatSelect = {
   yellowCards: true,
   redCards: true,
   extra: true,
+  wasHome: true,
+  clubId: true,
+  opponentClub: { select: { id: true, nameKo: true, shortName: true } },
   match: {
     select: {
       date: true,
@@ -80,6 +83,30 @@ export const matchStatSelect = {
       awayClub: { select: { nameKo: true, shortName: true } },
     },
   },
+} as const;
+
+/**
+ * PlayerSeasonHistory 에서 분석 입력(PastSeasonLine)에 쓰는 필드 (docs/valuation-dev.md 4장).
+ * FPL 이 그 시즌에 집계하지 않은 지표는 null 이다. 0 으로 바꾸지 않는다.
+ */
+export const pastSeasonSelect = {
+  season: true,
+  minutes: true,
+  starts: true,
+  goals: true,
+  assists: true,
+  xg: true,
+  xa: true,
+  xgi: true,
+  yellowCards: true,
+  redCards: true,
+  cleanSheets: true,
+  goalsConceded: true,
+  saves: true,
+  tackles: true,
+  recoveries: true,
+  clearancesBlocksInterceptions: true,
+  defensiveContribution: true,
 } as const;
 
 /** 가장 최근 시즌 이름 (FplSeasonStat 기준) */
@@ -97,7 +124,7 @@ export async function getPlayerDetailRecord(slug: string): Promise<PlayerDetailR
   if (!player) return null;
 
   const season = await latestSeason();
-  const [stints, transfers, valuations, issues, matchStats, appearances, seasonStat] = await Promise.all([
+  const [stints, transfers, valuations, issues, matchStats, appearances, seasonStat, pastSeasons] = await Promise.all([
     prisma.careerStint.findMany({
       where: { playerId: player.id },
       select: {
@@ -137,9 +164,14 @@ export async function getPlayerDetailRecord(slug: string): Promise<PlayerDetailR
           select: seasonStatSelect,
         })
       : Promise.resolve(null),
+    prisma.playerSeasonHistory.findMany({
+      where: { playerId: player.id, source: "fpl" },
+      orderBy: { season: "desc" },
+      select: pastSeasonSelect,
+    }),
   ]);
 
-  return { player, stints, transfers, valuations, issues, matchStats, appearances, season: seasonStat };
+  return { player, stints, transfers, valuations, issues, matchStats, appearances, season: seasonStat, pastSeasons };
 }
 
 /** 이슈 아카이브용: 전체 이슈 최신순 */

@@ -224,10 +224,14 @@ export function buildCareerEvents(stints: StintRecord[], transfers: TransferReco
 
 export function buildRecentMatch(s: MatchStatRecord, clubId: number | null): Omit<RecentMatchView, "comment"> {
   const m = s.match;
-  const isHome = clubId !== null && m.homeClubId === clubId;
-  const isAway = clubId !== null && m.awayClubId === clubId;
+  // 홈/원정: data 가 경기마다 남긴 was_home 이 있으면 그것을, 없으면 현재 소속 구단으로 판단한다.
+  // 시즌 중 이적한 선수는 이전 구단 경기도 홈/원정·결과가 맞게 나온다.
+  const wasHome = s.wasHome ?? null;
+  const isHome = wasHome !== null ? wasHome : clubId !== null && m.homeClubId === clubId;
+  const isAway = wasHome !== null ? !wasHome : clubId !== null && m.awayClubId === clubId;
   const known = isHome || isAway;
   const scored = m.homeScore !== null && m.awayScore !== null;
+  const opponentName = s.opponentClub?.nameKo ?? (isHome ? m.awayClub.nameKo : m.homeClub.nameKo);
 
   let resultText: string | null = null;
   let resultKind: RecentMatchView["resultKind"] = null;
@@ -246,7 +250,7 @@ export function buildRecentMatch(s: MatchStatRecord, clubId: number | null): Omi
 
   return {
     dateText: formatShortDate(m.date),
-    opponent: known ? (isHome ? m.awayClub.nameKo : m.homeClub.nameKo) : `${m.homeClub.nameKo} vs ${m.awayClub.nameKo}`,
+    opponent: known ? opponentName : `${m.homeClub.nameKo} vs ${m.awayClub.nameKo}`,
     venueLabel: known ? (isHome ? "홈" : "원정") : null,
     resultText,
     resultKind,
