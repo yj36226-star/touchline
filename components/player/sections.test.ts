@@ -2,7 +2,15 @@
 // 데이터는 모두 가짜 픽스처 (lib/view-models/__fixtures__).
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// 엠블럼 "먼저 내린" 목록은 DB(서버 전용)를 읽는 비동기 컴포넌트다. 이 동기 렌더 테스트에서는 내린 것 없는 동기 그리기로 바꿔 끼운다.
+vi.mock("@/lib/db/queries/clubs", () => ({ listTakenDownCrestShortNames: async () => [] }));
+vi.mock("@/components/ui/primitives", async (importOriginal) => {
+  const mod = await importOriginal<typeof import("@/components/ui/primitives")>();
+  return { ...mod, ClubMark: mod.ClubMarkView };
+});
+
 import { buildPlayerDetail } from "@/lib/view-models/build-player";
 import { analyzeRecord, NO_ANALYSIS_REASON } from "@/lib/view-models/build-analysis";
 import { fakeLeague, fakeMatchStat, fakeRecord, fakeSeason, withFakeAnalysis } from "@/lib/view-models/__fixtures__/player";

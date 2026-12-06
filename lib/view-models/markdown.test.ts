@@ -1,6 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Markdown → primitives 가 엠블럼 내린 목록 조회(서버 전용 모듈)를 import 한다. 여기서는 쓰지 않으므로 비워 둔다.
+vi.mock("@/lib/db/queries/clubs", () => ({ listTakenDownCrestShortNames: async () => [] }));
+
 import { Markdown } from "@/components/ui/Markdown";
 import { parseInline, parseMarkdown, safeHref } from "./markdown";
 
