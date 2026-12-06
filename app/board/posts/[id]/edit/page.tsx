@@ -47,6 +47,7 @@ async function EditArea({ params }: { params: PageProps<"/board/posts/[id]/edit"
             kind={post.kind}
             clubs={tags.clubs}
             players={tags.players}
+            takenDownCrests={tags.takenDownCrests}
             initial={{
               postId: post.id,
               category: post.category,

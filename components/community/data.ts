@@ -3,18 +3,20 @@ import "server-only";
 import { connection } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { listTagOptions } from "@/lib/community/posts";
+import { listTakenDownCrestShortNames } from "@/lib/db/queries/clubs";
 import { getCurrentMember } from "@/lib/community/session";
 import type { CommentView } from "@/lib/community/posts";
 import type { CommentItemData } from "./Comments";
 import type { TagOptionClub, TagOptionPlayer } from "./PostEditor";
 import { relativeTime } from "./format";
 
-export async function loadTagOptions(): Promise<{ clubs: TagOptionClub[]; players: TagOptionPlayer[] }> {
-  const { clubs, players } = await listTagOptions(prisma);
+export async function loadTagOptions(): Promise<{ clubs: TagOptionClub[]; players: TagOptionPlayer[]; takenDownCrests: string[] }> {
+  const [{ clubs, players }, takenDownCrests] = await Promise.all([listTagOptions(prisma), listTakenDownCrestShortNames()]);
   const name = new Map(clubs.map((c) => [c.id, c.nameKo]));
   return {
     clubs,
     players: players.map((p) => ({ id: p.id, nameKo: p.nameKo, nameEn: p.nameEn, clubId: p.clubId, clubName: p.clubId ? (name.get(p.clubId) ?? null) : null })),
+    takenDownCrests,
   };
 }
 

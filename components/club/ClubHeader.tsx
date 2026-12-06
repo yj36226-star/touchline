@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { ClubPageView } from "@/lib/view-models/club";
 import { ClubMark, ExternalLink, NoData } from "@/components/ui/primitives";
 import { crestPath } from "@/lib/view-models/crests";
+import { listTakenDownCrestShortNames } from "@/lib/db/queries/clubs";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -23,10 +24,10 @@ function SummaryNumber({ label, value, title, small = false }: { label: string; 
   );
 }
 
-export function ClubHeader({ view }: { view: ClubPageView }) {
+export async function ClubHeader({ view }: { view: ClubPageView }) {
   const { info, summary } = view;
   const m = info.manager;
-  const hasCrest = crestPath(view.shortName) !== null;
+  const hasCrest = crestPath(view.shortName, await listTakenDownCrestShortNames()) !== null;
   return (
     <section aria-labelledby="club-title" id="club" className="card overflow-hidden !p-0">
       <div aria-hidden="true" className="h-1.5 w-full" style={{ background: view.color }} />

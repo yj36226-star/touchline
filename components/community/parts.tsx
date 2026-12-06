@@ -1,12 +1,15 @@
-// 게시판 공통 화면 조각 (Phase 9, 시안 docs/design/variants/board/*.html). 상호작용 없음 — 서버·클라이언트 어디서나 쓴다.
+// 게시판 공통 화면 조각 (Phase 9, 시안 docs/design/variants/board/*.html). 상호작용 없음 — 서버 화면 전용
+// (엠블럼이 DB 의 "먼저 내린" 목록을 읽는다). 클라이언트 컴포넌트는 client-parts.tsx 를 쓴다.
 // 본문은 HTML 로 그리지 않는다: lib/community/render.ts 의 글자·링크 조각만 React 텍스트·<a> 로 그린다.
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LINK_REL, type TextSegment } from "@/lib/community/render";
 import { BOARD_CATEGORIES, POST_LABELS } from "@/lib/community/labels";
 import type { PostListItem, TagView } from "@/lib/community/posts";
-import { crestPath } from "@/lib/view-models/crests";
+import { listTakenDownCrestShortNames } from "@/lib/db/queries/clubs";
+import { CrestImgView } from "./client-parts";
 import { authorName, formatCount, relativeTime } from "./format";
+
+export { TextBody } from "./client-parts";
 
 // ── 탭: 토론판 / 경기 후 평점 / 분석 노트 ──
 
@@ -51,24 +54,6 @@ export function BoardHead({ active, title, desc, action }: { active: BoardTab; t
 
 // ── 본문 ──
 
-export function TextBody({ segments }: { segments: TextSegment[] }) {
-  return (
-    <>
-      {segments.map((s, i) => {
-        if (s.type === "break") return <br key={i} />;
-        if (s.type === "link")
-          return (
-            <a key={i} href={s.href} rel={LINK_REL} target="_blank">
-              {s.text}
-              <span className="sr-only"> (새 탭에서 열림)</span>
-            </a>
-          );
-        return <span key={i}>{s.text}</span>;
-      })}
-    </>
-  );
-}
-
 // ── 라벨·태그 ──
 
 const CATEGORY_LABEL = Object.fromEntries(BOARD_CATEGORIES.map((c) => [c.value, c.label])) as Record<string, string>;
@@ -87,15 +72,13 @@ export function PostLabels({ post }: { post: Pick<PostListItem, "kind" | "catego
   );
 }
 
-export function CrestImg({ shortName, size = 16 }: { shortName: string | null; size?: number }) {
-  const src = shortName ? crestPath(shortName) : null;
-  if (!src) return null;
-  return (
-    <span className="inline-flex shrink-0 items-center justify-center rounded-[3px] bg-crest-plate p-[2px]" style={{ width: size + 4, height: size + 4 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- 저장소 안 작은 SVG */}
-      <img src={src} alt="" width={size} height={size} className="h-full w-full object-contain" />
-    </span>
-  );
+/**
+ * 구단 엠블럼 (서버 전용). 운영자가 DB 에서 "먼저 내린" 엠블럼은 그리지 않는다(색상 칩·텍스트만 남음).
+ * 내린 목록은 'use cache'(태그 clubs) 조회 → 내리기·되돌리기 서버 액션이 updateTag("clubs") 로 바로 반영.
+ * 클라이언트 화면(글쓰기)은 CrestImgView 에 내린 목록을 넘겨 쓴다.
+ */
+export async function CrestImg({ shortName, size = 16 }: { shortName: string | null; size?: number }) {
+  return <CrestImgView shortName={shortName} size={size} takenDown={await listTakenDownCrestShortNames()} />;
 }
 
 /** 선수 태그 → 선수 페이지, 구단 태그 → 토론판 구단 걸러 보기 */

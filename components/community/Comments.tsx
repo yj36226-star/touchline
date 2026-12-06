@@ -14,7 +14,7 @@ import { EvidenceCard } from "./EvidenceCard";
 import { EvidencePicker, type PickerPlayer } from "./EvidencePicker";
 import { AcceptButton, ActionError, LikeButton, ReportButton } from "./Interactive";
 import { formatCount, initialOf } from "./format";
-import { TextBody } from "./parts";
+import { TextBody } from "./client-parts";
 
 export type CommentItemData = Omit<CommentView, "replies"> & { when: string; replies: CommentItemData[] };
 

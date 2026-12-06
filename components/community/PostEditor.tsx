@@ -14,7 +14,7 @@ import { EvidenceCard } from "./EvidenceCard";
 import { EvidencePicker, type PickerPlayer } from "./EvidencePicker";
 import { ActionError } from "./Interactive";
 import { formatCount } from "./format";
-import { CrestImg } from "./parts";
+import { CrestImgView } from "./client-parts";
 
 export interface TagOptionClub {
   id: number;
@@ -45,11 +45,14 @@ export function PostEditor({
   clubs,
   players,
   initial,
+  takenDownCrests,
 }: {
   kind: "board" | "note";
   clubs: TagOptionClub[];
   players: TagOptionPlayer[];
   initial?: EditorInitial;
+  /** 운영자가 먼저 내린 엠블럼의 구단 약칭 (그 구단 태그는 엠블럼 없이) */
+  takenDownCrests?: readonly string[];
 }) {
   const uid = useId();
   const router = useRouter();
@@ -199,7 +202,7 @@ export function PostEditor({
               <li key={`${t.type}-${t.id}`}>
                 <span className="cm-chip">
                   <span className="k">{t.type === "player" ? "선수" : "구단"}</span>
-                  {t.type === "club" ? <CrestImg shortName={t.shortName} /> : null}
+                  {t.type === "club" ? <CrestImgView shortName={t.shortName} takenDown={takenDownCrests} /> : null}
                   {t.name}
                   <button
                     type="button"

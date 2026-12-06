@@ -1,4 +1,4 @@
-// 경기 후 평점(B) 공통 조각 — 시안 board/b-list.html, b-view.html. 서버·클라이언트 어디서나 쓴다(상호작용 없음).
+// 경기 후 평점(B) 공통 조각 — 시안 board/b-list.html, b-view.html. 서버 화면 전용(상호작용 없음, 엠블럼이 내린 목록을 읽음).
 import Link from "next/link";
 import type { RatingMatchItem, RatingWindow } from "@/lib/community/ratings";
 import { CrestImg } from "./parts";

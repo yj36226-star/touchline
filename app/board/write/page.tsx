@@ -32,7 +32,7 @@ async function WriteArea({ searchParams }: { searchParams: PageProps<"/board/wri
           {isNote ? "노트 쓰기" : "글쓰기"}
         </h1>
         {tags ? (
-          <PostEditor kind={kind} clubs={tags.clubs} players={tags.players} />
+          <PostEditor kind={kind} clubs={tags.clubs} players={tags.players} takenDownCrests={tags.takenDownCrests} />
         ) : (
           <p className="cm-warnbox mt-5" role="alert">
             지금은 글쓰기가 멈춘 상태입니다{viewer.suspendedUntil ? ` (${formatDay(viewer.suspendedUntil)}까지)` : ""}. 읽기와 신고는 할 수 있습니다.
