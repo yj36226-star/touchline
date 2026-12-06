@@ -12,6 +12,7 @@ import {
   Pager,
   PostRow,
 } from "@/components/community/parts";
+import { SignupNudge } from "@/components/community/SignupNudge";
 import { loadTagOptions, requestMember } from "@/components/community/data";
 import { pickParam, positiveInt } from "@/components/community/format";
 
@@ -226,6 +227,9 @@ export default function BoardPage(props: PageProps<"/board">) {
           직접 쓰는 이슈 모음은 공식 발표만 다룹니다.
         </p>
       </aside>
+      <Suspense fallback={null}>
+        <SignupNudge next="/board" />
+      </Suspense>
     </div>
   );
 }

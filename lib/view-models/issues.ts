@@ -53,9 +53,14 @@ export interface IssueFilterOption {
   count: number;
 }
 
+/** "진행 중"인데 이 일수가 지나도록 새 소식이 없으면 "확인 필요"로 내려 보여 준다 (2026-12-07 이슈모음 시안) */
+export const STALE_AFTER_DAYS = 90;
+
 export interface IssueListItem {
   key: string;
   issue: IssueView;
+  /** 진행 중인데 마지막 소식이 STALE_AFTER_DAYS 보다 오래됨 */
+  stale: boolean;
   player: { slug: string; name: string; club: ClubChip | null };
 }
 
@@ -113,9 +118,20 @@ function clubSlugOf(r: IssueRecordWithPlayer): string | null {
   return BIG6_CLUBS.find((c) => c.shortName === short)?.slug ?? null;
 }
 
+export function isStaleIssue(
+  r: { date: Date; status: IssueStatus },
+  now: Date,
+): boolean {
+  return (
+    r.status === "ongoing" &&
+    now.getTime() - r.date.getTime() > STALE_AFTER_DAYS * 24 * 60 * 60 * 1000
+  );
+}
+
 export function buildIssuesPage(
   records: IssueRecordWithPlayer[],
   f: IssueFilter,
+  now: Date = new Date(),
 ): IssuesPageView {
   const byClub = (r: IssueRecordWithPlayer, club: string | null) =>
     club === null || clubSlugOf(r) === club;
@@ -162,6 +178,7 @@ export function buildIssuesPage(
     )
     .map((r) => ({
       key: `${r.player.slug}-${r.date.toISOString()}-${r.title}`,
+      stale: isStaleIssue(r, now),
       issue: {
         dateText: formatDate(r.date),
         title: r.title,

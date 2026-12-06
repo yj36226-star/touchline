@@ -11,7 +11,7 @@ async function noOverflow(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-test("두 선수를 골라 지표별 비교·겹친 방사형 그래프·기준을 본다", async ({
+test("두 선수를 골라 지표별 비교(가운데 지표 이름)·기준을 본다", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -40,8 +40,19 @@ test("두 선수를 골라 지표별 비교·겹친 방사형 그래프·기준�
   await expect(
     page.getByRole("heading", { level: 2, name: "지표별 비교" }),
   ).toBeVisible();
+  // 방사형 그래프는 없고, 지표 이름이 두 선수 값 사이 가운데에 있다
+  await expect(page.locator("section#radar")).toHaveCount(0);
+  const mid = page.locator("section#metrics li h3").first();
+  const midBox = (await mid.boundingBox())!;
+  const rowBox = (await page
+    .locator("section#metrics li")
+    .first()
+    .boundingBox())!;
+  expect(
+    Math.abs(midBox.x + midBox.width / 2 - (rowBox.x + rowBox.width / 2)),
+  ).toBeLessThan(40);
   await expect(
-    page.getByRole("heading", { level: 2, name: /맞춤 방사형 그래프$/ }),
+    page.getByRole("button", { name: "이 비교 링크 복사" }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 2, name: "비교 기준" }),

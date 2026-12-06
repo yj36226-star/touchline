@@ -132,6 +132,16 @@ describe("buildIssuesPage", () => {
   });
 });
 
+describe("오래된 진행 중 이슈", () => {
+  it("90일 넘게 소식 없는 진행 중만 stale, 종결은 아무리 오래돼도 아님", () => {
+    const now = new Date("2099-06-01T00:00:00Z");
+    const v = buildIssuesPage(RECORDS, parseIssueFilter({}), now);
+    const by = Object.fromEntries(v.items.map((i) => [i.player.slug, i.stale]));
+    // a: 2099-01-10 진행 중(141일) → stale, d: 2099-04-01 진행 중(61일) → 아님, b·c 종결 → 아님
+    expect(by).toEqual({ a: true, b: false, c: false, d: false });
+  });
+});
+
 describe("이슈 쪽 나누기 (10개씩)", () => {
   const many = Array.from({ length: 23 }, (_, i) =>
     issue(`p${i}`, `2099-01-${String(i + 1).padStart(2, "0")}`, "closed", ARS),

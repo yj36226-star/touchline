@@ -404,7 +404,7 @@ test("승부예측: 예정 경기 예측과 근거를 보고, 가입한 회원�
   await expect(page.getByText(text)).toBeVisible();
   // 게시판 목록에는 승부예측 댓글방이 나오지 않는다
   await page.goto("/board");
-  await expect(page.getByText(/승부예측$/)).toHaveCount(0);
+  await expect(page.locator("main").getByText(/승부예측$/)).toHaveCount(0);
 });
 
 test("승부예측: 끝난 경기는 경기 후 점검(예측 vs 결과, 빗나간 이유)과 최근 점검 목록이 보인다", async ({

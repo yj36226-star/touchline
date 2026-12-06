@@ -121,9 +121,9 @@ describe("분석 결과가 붙으면", () => {
     expect((out.match(/<details/g) ?? []).length).toBeGreaterThanOrEqual(6);
   });
 
-  it("레이더는 접근성 라벨과 스크린리더용 표를 갖는다", () => {
-    expect(out).toMatch(/<svg[^>]*role="img"[^>]*aria-label="미드필더 맞춤 지표/);
-    expect(out).toContain("<caption>미드필더 맞춤 지표</caption>");
+  it("포지션 맞춤 지표는 백분위 막대(meter)와 목록 라벨을 갖는다", () => {
+    expect(out).toMatch(/<ul[^>]*aria-label="미드필더 맞춤 지표/);
+    expect(out).toMatch(/role="meter"[^>]*aria-label="[^"]+ 백분위/);
   });
 });
 

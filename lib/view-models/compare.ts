@@ -106,6 +106,8 @@ export interface CompareReadyView {
   /** 표본 부족·평가 보류 선수가 있을 때 안내 */
   caution: string | null;
   basis: string[];
+  /** "이어서 비교해 보기": 첫 번째 선수와 같은 포지션의 다른 선수 (이번 시즌 출전시간 순) */
+  moreCompares: { href: string; label: string }[];
 }
 
 export interface CompareNoticeView {
@@ -121,7 +123,17 @@ export interface CompareNoticeView {
 
 export interface CompareEmptyView {
   kind: "empty";
+  /** 처음 온 사람을 위한 비교 예시 (같은 포지션이고 둘 다 이번 시즌 기록이 있는 쌍만) */
+  examples: { href: string; label: string; note: string }[];
 }
+
+/** 비교 첫 화면 예시 (2026-12-07 선수비교 시안). 없는 선수·다른 포지션 쌍은 걸러서 보여 준다 */
+export const EXAMPLE_PAIRS: { a: string; b: string; note: string }[] = [
+  { a: "florian-wirtz", b: "alexis-mac-allister", note: "같은 팀 두 미드필더" },
+  { a: "florian-wirtz", b: "bradley-barcola", note: "같은 팀 미드필더 두 명" },
+  { a: "bukayo-saka", b: "cole-palmer", note: "서로 다른 팀의 에이스" },
+  { a: "alexander-isak", b: "viktor-gyokeres", note: "공격수 대결" },
+];
 
 export interface ComparePageView {
   picker: ComparePickerView;
@@ -346,7 +358,26 @@ export function buildComparePage({
     );
   }
 
-  if (!pa && !pb) return { picker, result: { kind: "empty" } };
+  if (!pa && !pb) {
+    const minutesOf = (p: PlayerRecord) => seasonLine(league, p)?.minutes ?? 0;
+    const examples = EXAMPLE_PAIRS.flatMap((e) => {
+      const x = bySlug.get(e.a);
+      const y = bySlug.get(e.b);
+      if (!x || !y || x.position !== y.position) return [];
+      if (minutesOf(x) <= 0 || minutesOf(y) <= 0) return [];
+      return [
+        {
+          href: compareHref(x.slug, y.slug),
+          label: `${displayName(x)} vs ${displayName(y)}`,
+          note: e.note,
+        },
+      ];
+    });
+    return {
+      picker,
+      result: { kind: "empty", examples: examples.slice(0, 3) },
+    };
+  }
 
   const ppOf = (p: PlayerRecord): PlayerPercentiles | null => {
     const line = seasonLine(league, p);
@@ -509,6 +540,9 @@ export function buildComparePage({
       metrics,
       radar,
       caution: cautions.length > 0 ? cautions.join(" ") : null,
+      moreCompares: samePositionSuggestions(players, league, pa, "a")
+        .filter((x) => x.href !== compareHref(pa.slug, pb.slug))
+        .slice(0, 3),
       basis: [
         `비교군: ${poolBasis(league, posA, minMinutes)} (${league.season} 시즌, 백분위는 각 선수 본인을 뺀 같은 포지션 선수와 비교)`,
         `최소 출전시간: ${formatMinutes(minMinutes)} (끝난 라운드 수에 맞춰 정함). 이보다 적으면 "표본 부족"`,

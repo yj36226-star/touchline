@@ -70,13 +70,13 @@ export function buildRadar(pp: PlayerPercentiles): RadarData {
     text = "비교할 데이터가 부족해 방사형 그래프를 해석하지 않는다.";
   } else if (strengths.length > 0 && weaknesses.length > 0) {
     id = "radar.mixed";
-    text = `방사형 그래프 기준 강점은 ${names(strengths)}, 약점은 ${josa(names(weaknesses), "이다/다")}.`;
+    text = `백분위 막대 기준 강점은 ${names(strengths)}, 약점은 ${josa(names(weaknesses), "이다/다")}.`;
   } else if (strengths.length > 0) {
     id = "radar.strengths";
-    text = `방사형 그래프 기준 ${josa(names(strengths), "이/가")} 강점이고, 평균에 크게 못 미치는 축은 없다.`;
+    text = `백분위 막대 기준 ${josa(names(strengths), "이/가")} 강점이고, 평균에 크게 못 미치는 축은 없다.`;
   } else if (weaknesses.length > 0) {
     id = "radar.weaknesses";
-    text = `방사형 그래프 기준 뚜렷한 강점 축은 없고 ${josa(names(weaknesses), "이/가")} 약점이다.`;
+    text = `백분위 막대 기준 뚜렷한 강점 축은 없고 ${josa(names(weaknesses), "이/가")} 약점이다.`;
   } else {
     id = "radar.balanced";
     text = "방사형 그래프 모든 축이 같은 포지션 평균권이다.";

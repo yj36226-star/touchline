@@ -130,9 +130,12 @@ export function MatchGroups({
 }
 
 /** 오늘(한국 날짜) 이전에 끝난 최근 경기 */
-export async function RecentResults() {
+export async function RecentResults({ limit = 10 }: { limit?: number }) {
   await connection();
-  const matches = await listResultsBefore(kstDayRange(new Date()).fromIso, 10);
+  const matches = await listResultsBefore(
+    kstDayRange(new Date()).fromIso,
+    limit,
+  );
   return (
     <MatchGroups
       matches={matches}
@@ -143,9 +146,9 @@ export async function RecentResults() {
 }
 
 /** 오늘 이후(내일부터) 예정 경기 */
-export async function UpcomingMatches() {
+export async function UpcomingMatches({ limit = 10 }: { limit?: number }) {
   await connection();
-  const matches = await listUpcomingFrom(kstDayRange(new Date()).toIso, 10);
+  const matches = await listUpcomingFrom(kstDayRange(new Date()).toIso, limit);
   return (
     <MatchGroups
       matches={matches}

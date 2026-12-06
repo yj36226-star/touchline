@@ -58,6 +58,65 @@ function Thumb({
   );
 }
 
+// ── 한눈에 (2026-12-07 구단 시안): 사실 숫자만 한 줄로, 해석 문장 없음 ──
+
+export function ClubGlance({ view }: { view: ClubPageView }) {
+  const pick = (key: string) => view.metrics.find((m) => m.key === key);
+  const items = [
+    pick("goals-per-game"),
+    pick("conceded-per-game"),
+    pick("clean-sheets"),
+  ].filter((m): m is MetricTileView => !!m);
+  if (view.preseason || items.length === 0) return null;
+  return (
+    <section
+      aria-label="한눈에 보기"
+      className="card flex flex-wrap items-center gap-x-8 gap-y-3"
+    >
+      {view.form.length > 0 ? (
+        <div className="flex flex-col gap-1">
+          <span className="text-[13px] font-bold text-ink-muted">
+            최근 {view.form.length}경기
+          </span>
+          <span
+            role="img"
+            aria-label={
+              view.form.map((f) => RESULT_LABEL[f]).join(" ") +
+              " (최근 경기부터)"
+            }
+            className="flex gap-1.5"
+          >
+            {view.form.map((f, i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                className={`flex h-8 w-8 items-center justify-center rounded-md text-[14px] font-bold ${FORM_TONE[f]}`}
+              >
+                {RESULT_LABEL[f]}
+              </span>
+            ))}
+          </span>
+        </div>
+      ) : null}
+      {items.map((m) => (
+        <div key={m.key} className="flex flex-col gap-0.5">
+          <span className="text-[13px] font-bold text-ink-muted">
+            {m.label}
+          </span>
+          <span className="font-num text-[22px] leading-tight font-bold">
+            {m.valueText}
+          </span>
+          {m.rankText ? (
+            <span className="text-[12px] text-ink-muted">
+              {m.rankText.split(" · ")[0]}
+            </span>
+          ) : null}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 // ── 주요 선수 ──────────────────────────────────────────────
 
 function KeyPlayerCard({ k }: { k: KeyPlayerView }) {
@@ -204,6 +263,80 @@ function SquadRow({
   );
 }
 
+function SquadTable({
+  g,
+  rows,
+  clubName,
+  minMinutes,
+}: {
+  g: SquadGroupView;
+  rows: SquadRowView[];
+  clubName: string;
+  minMinutes: number;
+}) {
+  const gk = g.position === "GK";
+  return (
+    <div
+      role="region"
+      aria-label={`${clubName} ${g.label} 표, 좁은 화면에서 가로 스크롤`}
+      tabIndex={0}
+      className="overflow-x-auto"
+    >
+      <table className="data-table w-full">
+        <caption className="sr-only">
+          {clubName} {g.label} {rows.length}명, 출전시간 순
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" className={`${stickyCell} !text-left`}>
+              선수
+            </th>
+            <th scope="col" className="text-right">
+              나이
+            </th>
+            <th scope="col">국적</th>
+            <th scope="col" className="text-right">
+              출전
+            </th>
+            <th scope="col" className="text-right">
+              선발
+            </th>
+            {gk ? (
+              <>
+                <th scope="col" className="text-right">
+                  선방
+                </th>
+                <th scope="col" className="text-right">
+                  <TermTooltip termKey="clean-sheet">무실점 경기</TermTooltip>
+                </th>
+                <th scope="col" className="text-right">
+                  실점
+                </th>
+              </>
+            ) : (
+              <>
+                <th scope="col" className="text-right">
+                  골 · 도움
+                </th>
+                <th scope="col" className="text-right">
+                  <TermTooltip termKey="xg">xG</TermTooltip> ·{" "}
+                  <TermTooltip termKey="xa">xA</TermTooltip>
+                </th>
+              </>
+            )}
+            <th scope="col">상태</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <SquadRow key={r.slug} r={r} gk={gk} minMinutes={minMinutes} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function SquadGroup({
   g,
   clubName,
@@ -213,7 +346,8 @@ function SquadGroup({
   clubName: string;
   minMinutes: number;
 }) {
-  const gk = g.position === "GK";
+  const main = g.rows.filter((r) => !r.lowSample);
+  const few = g.rows.filter((r) => r.lowSample);
   const total = g.rows.length + g.unused.length;
   const headingId = `squad-${g.position.toLowerCase()}`;
   return (
@@ -226,67 +360,28 @@ function SquadGroup({
           <NoData>이 포지션 선수 정보 없음</NoData>
         </p>
       ) : null}
-      {g.rows.length > 0 ? (
-        <div
-          role="region"
-          aria-label={`${clubName} ${g.label} 표, 좁은 화면에서 가로 스크롤`}
-          tabIndex={0}
-          className="overflow-x-auto"
-        >
-          <table className="data-table w-full">
-            <caption className="sr-only">
-              {clubName} {g.label} {g.rows.length}명, 출전시간 순
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col" className={`${stickyCell} !text-left`}>
-                  선수
-                </th>
-                <th scope="col" className="text-right">
-                  나이
-                </th>
-                <th scope="col">국적</th>
-                <th scope="col" className="text-right">
-                  출전
-                </th>
-                <th scope="col" className="text-right">
-                  선발
-                </th>
-                {gk ? (
-                  <>
-                    <th scope="col" className="text-right">
-                      선방
-                    </th>
-                    <th scope="col" className="text-right">
-                      <TermTooltip termKey="clean-sheet">
-                        무실점 경기
-                      </TermTooltip>
-                    </th>
-                    <th scope="col" className="text-right">
-                      실점
-                    </th>
-                  </>
-                ) : (
-                  <>
-                    <th scope="col" className="text-right">
-                      골 · 도움
-                    </th>
-                    <th scope="col" className="text-right">
-                      <TermTooltip termKey="xg">xG</TermTooltip> ·{" "}
-                      <TermTooltip termKey="xa">xA</TermTooltip>
-                    </th>
-                  </>
-                )}
-                <th scope="col">상태</th>
-              </tr>
-            </thead>
-            <tbody>
-              {g.rows.map((r) => (
-                <SquadRow key={r.slug} r={r} gk={gk} minMinutes={minMinutes} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {main.length > 0 ? (
+        <SquadTable
+          g={g}
+          rows={main}
+          clubName={clubName}
+          minMinutes={minMinutes}
+        />
+      ) : null}
+      {few.length > 0 ? (
+        <details className="rounded-[10px] border border-line-soft px-3">
+          <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-bold">
+            출전 적은 선수 {few.length}명 (표본 부족) 펼치기
+          </summary>
+          <div className="pb-3">
+            <SquadTable
+              g={g}
+              rows={few}
+              clubName={clubName}
+              minMinutes={minMinutes}
+            />
+          </div>
+        </details>
       ) : null}
       {g.unused.length > 0 ? (
         <details className="rounded-[10px] border border-line-soft px-3">
@@ -460,6 +555,22 @@ function MatchRowCells({ m }: { m: ClubMatchView }) {
   );
 }
 
+/** 1~5위와 이 구단 행만, 건너뛴 구간은 ⋯ 로 표시 */
+function topAndMine(full: StandingRowView[]) {
+  const out: (
+    { kind: "row"; row: StandingRowView } | { kind: "gap"; key: string }
+  )[] = [];
+  let last = 0;
+  for (const row of full) {
+    if (row.rank > 5 && !row.current) continue;
+    if (last && row.rank > last + 1)
+      out.push({ kind: "gap", key: `gap-${row.rank}` });
+    out.push({ kind: "row", row });
+    last = row.rank;
+  }
+  return out;
+}
+
 export function SeasonSection({ view }: { view: ClubPageView }) {
   const s = view.standings;
   return (
@@ -483,9 +594,16 @@ export function SeasonSection({ view }: { view: ClubPageView }) {
             <>
               {/* 사용자 결정(2026-12-05): 1위부터 끝까지 전체 순위를 한 번에, 이 구단 행만 연하게 색칠 */}
               <StandingsTable
-                rows={s.full.map((row) => ({ kind: "row" as const, row }))}
-                caption={`프리미어리그 전체 순위 (우리 계산) · ${view.nameKo} 강조`}
+                rows={topAndMine(s.full)}
+                gaps
+                caption={`프리미어리그 순위 상위 5팀과 ${view.nameKo} (우리 계산)`}
               />
+              <Link
+                href="/standings"
+                className="inline-flex min-h-11 w-fit items-center text-[14px] font-bold text-accent hover:underline"
+              >
+                전체 순위 20팀 보기 →
+              </Link>
               <p className="m-0 text-[12px] text-ink-muted">
                 FPL 경기 결과로 계산한 순위입니다. 공식 순위와 다를 수 있습니다.
               </p>
@@ -569,6 +687,12 @@ export function SeasonSection({ view }: { view: ClubPageView }) {
                 <span>· {view.next.venueLabel} ·</span>
                 <ClubChip club={view.next.opponent} size="sm" markSize={20} />
               </p>
+              <Link
+                href={`/predictions/${view.next.key}`}
+                className="inline-flex min-h-11 w-fit items-center font-bold text-accent hover:underline"
+              >
+                이 경기 승부예측 →
+              </Link>
               <ExternalLink
                 href={NAVER_EPL_SCHEDULE_URL}
                 className="inline-flex min-h-11 items-center text-[14px]"
@@ -623,13 +747,27 @@ export function ClubMetricsSection({ view }: { view: ClubPageView }) {
       title="구단 지표"
       aside="리그 20개 구단 중 순위 함께 표기"
     >
-      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 min-[400px]:grid-cols-2 lg:grid-cols-3">
-        {view.metrics.map((t) => (
+      <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 min-[400px]:grid-cols-2 lg:grid-cols-4">
+        {view.metrics.slice(0, 4).map((t) => (
           <li key={t.key}>
             <MetricTile t={t} />
           </li>
         ))}
       </ul>
+      {view.metrics.length > 4 ? (
+        <details className="rounded-[10px] border border-line-soft px-3">
+          <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-bold">
+            지표 {view.metrics.length - 4}개 더 보기
+          </summary>
+          <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 pb-3 min-[400px]:grid-cols-2 lg:grid-cols-4">
+            {view.metrics.slice(4).map((t) => (
+              <li key={t.key}>
+                <MetricTile t={t} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </SectionCard>
   );
 }
@@ -657,37 +795,51 @@ export function ClubIssuesSection({ view }: { view: ClubPageView }) {
         </p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {view.issues.map((i) => (
-            <li
-              key={`${i.dateText}-${i.title}`}
-              className="flex flex-col gap-1 border-t border-line-soft pt-3 first:border-t-0 first:pt-0"
-            >
-              <p className="m-0 flex flex-wrap items-center gap-2 text-[14px]">
-                <Badge tone={i.status === "ongoing" ? "warn" : "up"}>
-                  {i.statusLabel}
-                </Badge>
-                <span className="font-num text-ink-muted">{i.dateText}</span>
-                <b>{i.title}</b>
-                <span className="text-ink-muted">—</span>
-                <Link
-                  href={`/players/${i.player.slug}`}
-                  className="inline-flex min-h-11 items-center text-accent underline underline-offset-2"
-                >
-                  {i.player.name}
-                </Link>
-              </p>
-              <p className="m-0 text-[14px]">{i.summary}</p>
-              <ExternalLink
-                href={i.source.url}
-                className="inline-flex min-h-11 w-fit items-center text-[13px]"
-              >
-                출처: {i.source.name}
-              </ExternalLink>
-            </li>
-          ))}
+          {view.issues.slice(0, 3).map(renderClubIssue)}
         </ul>
       )}
+      {view.issues.length > 3 ? (
+        <details className="rounded-[10px] border border-line-soft px-3">
+          <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-bold">
+            이슈 {view.issues.length - 3}건 더 보기
+          </summary>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0 pb-3">
+            {view.issues.slice(3).map(renderClubIssue)}
+          </ul>
+        </details>
+      ) : null}
     </SectionCard>
+  );
+}
+
+function renderClubIssue(i: ClubPageView["issues"][number]) {
+  return (
+    <li
+      key={`${i.dateText}-${i.title}`}
+      className="flex flex-col gap-1 border-t border-line-soft pt-3 first:border-t-0 first:pt-0"
+    >
+      <p className="m-0 flex flex-wrap items-center gap-2 text-[14px]">
+        <Badge tone={i.status === "ongoing" ? "warn" : "up"}>
+          {i.statusLabel}
+        </Badge>
+        <span className="font-num text-ink-muted">{i.dateText}</span>
+        <b>{i.title}</b>
+        <span className="text-ink-muted">—</span>
+        <Link
+          href={`/players/${i.player.slug}`}
+          className="inline-flex min-h-11 items-center text-accent underline underline-offset-2"
+        >
+          {i.player.name}
+        </Link>
+      </p>
+      <p className="m-0 text-[14px]">{i.summary}</p>
+      <ExternalLink
+        href={i.source.url}
+        className="inline-flex min-h-11 w-fit items-center text-[13px]"
+      >
+        출처: {i.source.name}
+      </ExternalLink>
+    </li>
   );
 }
 

@@ -29,6 +29,7 @@ import { outcomeLabel } from "@/lib/league/review";
 import { ClubMark, NoData } from "@/components/ui/primitives";
 import { CompareRows, PREDICTION_NOTE } from "@/components/predictions/parts";
 import { VoteBox } from "@/components/predictions/VoteBox";
+import { SignupNudge } from "@/components/community/SignupNudge";
 import { requestMember } from "@/components/community/data";
 import { formatDateTime, pickParam } from "@/components/community/format";
 
@@ -697,6 +698,9 @@ export default function PredictionsPage(props: PageProps<"/predictions">) {
         }
       >
         <Body searchParams={props.searchParams} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <SignupNudge next="/predictions" />
       </Suspense>
     </div>
   );

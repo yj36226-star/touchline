@@ -16,7 +16,18 @@ export function MemberMenuFallback() {
 
 export async function MemberMenu() {
   const member = await requestMember();
-  if (!member) return <MemberMenuFallback />;
+  if (!member)
+    return (
+      <>
+        <MemberMenuFallback />
+        <Link
+          href="/signup"
+          className="inline-flex min-h-11 items-center rounded-md bg-accent px-3.5 text-[14px] font-bold text-on-accent no-underline hover:opacity-90"
+        >
+          회원 가입
+        </Link>
+      </>
+    );
   return (
     <Link href="/me" className={linkClass} data-testid="member-menu">
       <span aria-hidden="true" className="cm-ava !h-7 !w-7 !text-[12px]">

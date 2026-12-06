@@ -15,14 +15,12 @@ import {
   type CompareMetricRow,
   type CompareNoticeView,
   type ComparePickerView,
+  type CompareEmptyView,
   type CompareReadyView,
   type CompareSideView,
   type CompareSlot,
 } from "@/lib/view-models/compare";
-import {
-  COMPARE_COLORS,
-  CompareRadarChart,
-} from "@/components/charts/CompareRadarChart";
+import { COMPARE_COLORS } from "@/components/charts/CompareRadarChart";
 import { TermTooltip } from "@/components/ui/TermTooltip";
 import {
   ClubChip,
@@ -31,6 +29,7 @@ import {
   SectionCard,
 } from "@/components/ui/primitives";
 import { PlayerSearchSelect } from "@/components/compare/PlayerSearchSelect";
+import { CopyLinkButton } from "@/components/compare/CopyLinkButton";
 import {
   RecentCompares,
   RememberCompare,
@@ -212,76 +211,81 @@ function Notice({ view }: { view: CompareNoticeView }) {
 
 // ── 결과: 비교 ───────────────────────────────────────────────
 
-function PercentileBar({
-  value,
-  slot,
-  label,
-}: {
-  value: number;
-  slot: CompareSlot;
-  label: string;
-}) {
-  return (
-    <div
-      className="h-1.5 overflow-hidden rounded-[3px] bg-track"
-      role="meter"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(value)}
-      aria-label={label}
-    >
-      <div
-        className="h-full"
-        style={{
-          width: `${Math.max(2, Math.min(100, value))}%`,
-          background: COMPARE_COLORS[slot],
-        }}
-      />
-    </div>
-  );
-}
-
-function MetricCell({
+/** 지표 하나의 한쪽 칸: 값 + 우세 표시 + 백분위 막대. left 면 막대가 가운데(오른쪽)를 향해 자란다 */
+function MetricSide({
   row,
   slot,
   side,
+  left,
 }: {
   row: CompareMetricRow;
   slot: CompareSlot;
   side: CompareSideView;
+  left: boolean;
 }) {
   const c = row[slot];
   const better = row.better === slot;
+  const pct = c.percentile;
   return (
     <div
-      className={`flex min-w-0 flex-col gap-1 rounded-[10px] p-2.5 ${better ? "bg-up-soft" : "bg-surface-muted/50"}`}
+      className={`flex min-w-0 flex-col gap-1 ${left ? "items-end text-right" : ""}`}
     >
-      <span className="flex items-center gap-1.5 truncate text-[12px] font-bold text-ink-muted">
-        <SlotMark slot={slot} />
-        <span className="truncate">{side.name}</span>
-      </span>
       <span className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-num text-[24px] font-bold leading-none">
+        {left && better ? (
+          <span className="text-[12px] font-bold text-up-ink">▲ 우세</span>
+        ) : null}
+        <span className="font-num text-[24px] leading-none font-bold">
           {c.valueText === "정보 없음" ? (
             <NoData className="text-[15px]" />
           ) : (
             c.valueText
           )}
         </span>
-        {better ? (
+        {!left && better ? (
           <span className="text-[12px] font-bold text-up-ink">▲ 우세</span>
         ) : null}
       </span>
-      {c.percentile !== null ? (
-        <PercentileBar
-          value={c.percentile}
-          slot={slot}
-          label={`${side.name} ${row.label} 백분위`}
-        />
+      {pct !== null ? (
+        <div
+          className={`h-2 w-full overflow-hidden rounded-[4px] bg-track ${left ? "flex justify-end" : ""}`}
+          role="meter"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(pct)}
+          aria-label={`${side.name} ${row.label} 백분위`}
+        >
+          <div
+            className="h-full"
+            style={{
+              width: `${Math.max(2, Math.min(100, pct))}%`,
+              background: COMPARE_COLORS[slot],
+            }}
+          />
+        </div>
       ) : null}
       <span className="text-[12px] text-ink-muted">{c.percentileText}</span>
     </div>
   );
+}
+
+/** 한 줄 비교 문장: 지표 이름(label)을 우세한 쪽 기준으로 모은다 */
+function summarizeMetrics(
+  rows: CompareMetricRow[],
+  aName: string,
+  bName: string,
+): string {
+  const labels = (slot: CompareSlot) =>
+    rows.filter((r) => r.better === slot).map((r) => r.label);
+  const list = (xs: string[]) => xs.slice(0, 3).join("·");
+  const la = labels("a");
+  const lb = labels("b");
+  if (la.length && lb.length)
+    return `${aName}는 ${list(la)}에서, ${bName}는 ${list(lb)}에서 앞섭니다.`;
+  if (la.length)
+    return `${aName}가 ${list(la)} 등에서 앞서고, 나머지는 비슷합니다.`;
+  if (lb.length)
+    return `${bName}가 ${list(lb)} 등에서 앞서고, 나머지는 비슷합니다.`;
+  return "두 선수는 비교한 지표에서 뚜렷한 차이가 없습니다.";
 }
 
 function MetricsSection({ view }: { view: CompareReadyView }) {
@@ -289,15 +293,37 @@ function MetricsSection({ view }: { view: CompareReadyView }) {
     <SectionCard
       id="metrics"
       title="지표별 비교"
-      aside={`${view.positionLabel} 지표 ${view.metrics.length}개 · 90분당`}
+      aside={`${view.positionLabel} 지표 ${view.metrics.length}개 · 90분당 · 막대는 같은 포지션 안 백분위`}
     >
-      <ul className="m-0 flex list-none flex-col gap-4 p-0">
+      <p className="m-0 text-[clamp(18px,2vw,22px)] leading-snug font-bold">
+        {summarizeMetrics(view.metrics, view.a.name, view.b.name)}
+      </p>
+      <div
+        aria-hidden="true"
+        className="grid grid-cols-[1fr_minmax(96px,170px)_1fr] items-center gap-3 text-[13px] font-bold"
+      >
+        <span
+          className="inline-flex items-center justify-end gap-1.5"
+          style={{ color: COMPARE_COLORS.a }}
+        >
+          <SlotMark slot="a" /> {view.a.name}
+        </span>
+        <span />
+        <span
+          className="inline-flex items-center gap-1.5"
+          style={{ color: COMPARE_COLORS.b }}
+        >
+          <SlotMark slot="b" /> {view.b.name}
+        </span>
+      </div>
+      <ul className="m-0 flex list-none flex-col p-0">
         {view.metrics.map((row) => (
           <li
             key={row.key}
-            className="flex flex-col gap-2 border-b border-line-soft pb-4 last:border-b-0 last:pb-0"
+            className="grid grid-cols-[1fr_minmax(96px,170px)_1fr] items-center gap-3 border-t border-line-soft py-3 first:border-t-0"
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+            <MetricSide row={row} slot="a" side={view.a} left />
+            <div className="text-center">
               <h3 className="m-0 text-[15px] font-bold">
                 <TermTooltip termKey={row.termKey}>{row.label}</TermTooltip>
               </h3>
@@ -307,63 +333,55 @@ function MetricsSection({ view }: { view: CompareReadyView }) {
                   ? ` · ${row.betterText}`
                   : ""}
               </span>
+              {row.better === "a" || row.better === "b" ? (
+                <span className="sr-only">{row.betterText}</span>
+              ) : null}
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <MetricCell row={row} slot="a" side={view.a} />
-              <MetricCell row={row} slot="b" side={view.b} />
-            </div>
-            {row.better === "a" || row.better === "b" ? (
-              <span className="sr-only">{row.betterText}</span>
-            ) : null}
+            <MetricSide row={row} slot="b" side={view.b} left={false} />
           </li>
         ))}
       </ul>
+      <div className="flex flex-wrap items-center gap-2">
+        <CopyLinkButton />
+        <Link
+          href={`/players/${view.a.slug}`}
+          className="inline-flex min-h-11 items-center rounded-[10px] bg-tile2 px-4 text-[15px] text-ink no-underline hover:bg-surface-hover"
+        >
+          {view.a.name} 상세 →
+        </Link>
+        <Link
+          href={`/players/${view.b.slug}`}
+          className="inline-flex min-h-11 items-center rounded-[10px] bg-tile2 px-4 text-[15px] text-ink no-underline hover:bg-surface-hover"
+        >
+          {view.b.name} 상세 →
+        </Link>
+      </div>
     </SectionCard>
   );
 }
 
-function RadarSection({ view }: { view: CompareReadyView }) {
+function MoreCompares({ view }: { view: CompareReadyView }) {
+  if (view.moreCompares.length === 0) return null;
   return (
-    <SectionCard
-      id="radar"
-      title={`${view.positionLabel} 맞춤 방사형 그래프`}
-      aside={
-        <span className="flex flex-wrap gap-x-3">
-          <span
-            className="inline-flex items-center gap-1.5 font-bold"
-            style={{ color: COMPARE_COLORS.a }}
+    <SectionCard id="more" title="이어서 비교해 보기">
+      <ul className="m-0 flex list-none flex-col p-0">
+        {view.moreCompares.map((m) => (
+          <li
+            key={m.href}
+            className="border-t border-line-soft first:border-t-0"
           >
-            <SlotMark slot="a" /> {view.a.name} (실선)
-          </span>
-          <span
-            className="inline-flex items-center gap-1.5 font-bold"
-            style={{ color: COMPARE_COLORS.b }}
-          >
-            <SlotMark slot="b" /> {view.b.name} (점선)
-          </span>
-        </span>
-      }
-    >
+            <Link
+              href={m.href}
+              className="inline-flex min-h-11 items-center font-bold text-accent no-underline hover:underline"
+            >
+              {view.a.name} vs {m.label} →
+            </Link>
+          </li>
+        ))}
+      </ul>
       <p className="m-0 text-[13px] text-ink-muted">
-        축 값은 같은 포지션 안의{" "}
-        <TermTooltip termKey="percentile">백분위</TermTooltip>(0~100). 바깥으로
-        갈수록 좋습니다(실점은 적을수록 바깥). 비교할 수 없는 축은 가운데에
-        둡니다.
+        같은 포지션에서 이번 시즌 출전시간이 많은 선수 순입니다.
       </p>
-      {view.radar ? (
-        <CompareRadarChart
-          axes={view.radar.axes}
-          aLabel={view.a.name}
-          bLabel={view.b.name}
-          ariaLabel={view.radar.ariaLabel}
-        />
-      ) : (
-        <p className="m-0">
-          <NoData>
-            두 선수 모두 백분위를 계산할 수 없어 그래프를 그리지 않았습니다.
-          </NoData>
-        </p>
-      )}
     </SectionCard>
   );
 }
@@ -389,14 +407,8 @@ function Ready({ view }: { view: CompareReadyView }) {
           <b>표본 주의</b> · {view.caution}
         </p>
       ) : null}
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-stretch">
-        <div className="flex lg:w-[420px] lg:shrink-0 [&>*]:flex-1">
-          <RadarSection view={view} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <MetricsSection view={view} />
-        </div>
-      </div>
+      <MetricsSection view={view} />
+      <MoreCompares view={view} />
       <SectionCard id="basis" title="비교 기준">
         <ul className="m-0 flex flex-col gap-1 pl-5 text-[14px]">
           {view.basis.map((b) => (
@@ -415,6 +427,43 @@ function Ready({ view }: { view: CompareReadyView }) {
         </p>
       </SectionCard>
     </>
+  );
+}
+
+function Empty({ view }: { view: CompareEmptyView }) {
+  return (
+    <section
+      aria-labelledby="compare-empty-title"
+      className="card flex flex-col gap-3"
+    >
+      <h2 id="compare-empty-title" className="text-[16px] font-bold">
+        두 선수를 골라 주세요
+      </h2>
+      <p className="m-0 text-[15px] leading-relaxed">
+        같은 포지션 선수끼리 지표별 수치와 백분위를 좌우로 나란히 비교합니다. 첫
+        번째 선수를 고르면 두 번째 목록에는 같은 포지션 선수만 나옵니다.
+      </p>
+      {view.examples.length > 0 ? (
+        <>
+          <h3 className="m-0 text-[15px] font-bold">
+            처음 오셨나요? 이런 비교부터
+          </h3>
+          <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 min-[760px]:grid-cols-3">
+            {view.examples.map((e) => (
+              <li key={e.href}>
+                <Link
+                  href={e.href}
+                  className="grid min-h-[88px] content-center gap-1 rounded-xl bg-tile2 p-3.5 text-ink no-underline hover:bg-surface-hover"
+                >
+                  <span className="text-[13px] text-ink-muted">{e.note}</span>
+                  <b>{e.label}</b>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </section>
   );
 }
 
@@ -442,19 +491,7 @@ async function CompareContent({
       ) : r.kind === "notice" ? (
         <Notice view={r} />
       ) : (
-        <section
-          aria-labelledby="compare-empty-title"
-          className="card flex flex-col gap-2"
-        >
-          <h2 id="compare-empty-title" className="text-[16px] font-bold">
-            두 선수를 골라 주세요
-          </h2>
-          <p className="m-0 text-[15px] leading-relaxed">
-            같은 포지션 선수끼리 지표별 수치와 백분위, 겹친 방사형 그래프로
-            비교합니다. 첫 번째 선수를 고르면 두 번째 목록에는 같은 포지션
-            선수만 나옵니다.
-          </p>
-        </section>
+        <Empty view={r} />
       )}
     </>
   );

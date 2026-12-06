@@ -8,13 +8,23 @@ import { getClubPageRecord } from "@/lib/db/queries/clubs";
 import { BIG6_CLUBS, big6BySlug } from "@/lib/view-models/club-slugs";
 import { buildClubPage } from "@/lib/view-models/club";
 import { ClubHeader, ClubJumpNav } from "@/components/club/ClubHeader";
-import { ClubBasis, ClubIssuesSection, ClubMetricsSection, KeyPlayersSection, SeasonSection, SquadSection } from "@/components/club/ClubSections";
+import {
+  ClubBasis,
+  ClubGlance,
+  ClubIssuesSection,
+  ClubMetricsSection,
+  KeyPlayersSection,
+  SeasonSection,
+  SquadSection,
+} from "@/components/club/ClubSections";
 
 export function generateStaticParams() {
   return BIG6_CLUBS.map((c) => ({ slug: c.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/clubs/[slug]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps<"/clubs/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const rec = big6BySlug(slug) ? await getClubPageRecord(slug) : null;
   if (!rec) return { title: "구단을 찾을 수 없음" };
@@ -24,7 +34,11 @@ export async function generateMetadata({ params }: PageProps<"/clubs/[slug]">): 
   };
 }
 
-async function ClubDetail({ params }: { params: PageProps<"/clubs/[slug]">["params"] }) {
+async function ClubDetail({
+  params,
+}: {
+  params: PageProps<"/clubs/[slug]">["params"];
+}) {
   const { slug } = await params;
   const rec = big6BySlug(slug) ? await getClubPageRecord(slug) : null;
   if (!rec) notFound();
@@ -32,10 +46,11 @@ async function ClubDetail({ params }: { params: PageProps<"/clubs/[slug]">["para
   return (
     <>
       <ClubHeader view={view} />
+      <ClubGlance view={view} />
       <ClubJumpNav squadCount={view.squad.total} />
       <KeyPlayersSection view={view} />
-      <SquadSection view={view} />
       <SeasonSection view={view} />
+      <SquadSection view={view} />
       <ClubMetricsSection view={view} />
       <ClubIssuesSection view={view} />
       <ClubBasis view={view} />
@@ -45,7 +60,9 @@ async function ClubDetail({ params }: { params: PageProps<"/clubs/[slug]">["para
 
 export default function ClubPage(props: PageProps<"/clubs/[slug]">) {
   return (
-    <Suspense fallback={<p className="text-ink-muted">구단 정보를 불러오는 중…</p>}>
+    <Suspense
+      fallback={<p className="text-ink-muted">구단 정보를 불러오는 중…</p>}
+    >
       <ClubDetail params={props.params} />
     </Suspense>
   );

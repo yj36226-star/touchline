@@ -51,7 +51,6 @@ test("시드된 선수 전원의 상세 페이지가 렌더링된다", async ({ 
       "핵심 지표",
       "커리어 흐름",
       "선수 평가",
-      "이슈 · 논란 모음",
       "최근 5경기 기록",
     ]) {
       await expect(
@@ -188,17 +187,14 @@ test("주요 메뉴 페이지가 열린다", async ({ page }) => {
   }
 });
 
-test("홈의 오늘 경기에는 네이버 중계 링크가 있다", async ({ page }) => {
+test("홈의 리그 현황에는 네이버 중계 링크가 있다", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 2, name: "오늘의 프리미어리그 경기" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: /네이버 스포츠/ }),
+    page.locator("section#league").getByRole("link", { name: /네이버 스포츠/ }),
   ).toHaveAttribute("href", /naver\.com/);
 });
 
-test("홈 구성(시안 B): 검색 → 오늘 경기 → 구단별 선수 둘러보기 → 이번 주 주목할 선수 → 출전시간", async ({
+test("홈 구성(2026-12-07 단순화): 검색·세 문 → 주목 선수 → 승부예측 → 리그 현황", async ({
   page,
 }) => {
   await page.goto("/");
@@ -212,42 +208,42 @@ test("홈 구성(시안 B): 검색 → 오늘 경기 → 구단별 선수 둘러
     .locator("main section[id]")
     .evaluateAll((els) => els.map((el) => el.id));
   expect(
-    ids.filter((id) => ["today", "browse", "featured", "sample"].includes(id)),
-  ).toEqual(["today", "browse", "featured", "sample"]);
-  // 검색창은 구단 둘러보기보다 위에 있다
+    ids.filter((id) => ["featured", "predict", "league"].includes(id)),
+  ).toEqual(["featured", "predict", "league"]);
+  // 오래된 홈 조각은 없다
+  await expect(page.locator("section#today")).toHaveCount(0);
+  await expect(page.locator("section#sample")).toHaveCount(0);
+  // 검색창이 주목 선수보다 위에 있다
   const searchY = (await page
     .locator("main")
     .getByRole("searchbox")
     .first()
     .boundingBox())!.y;
-  const browseY = (await page.locator("section#browse").boundingBox())!.y;
-  expect(searchY).toBeLessThan(browseY);
-  // 구단 둘러보기는 빅6 순위표, 구단 이름이 구단 페이지로 간다
-  await expect(page.locator('section#browse a[href^="/clubs/"]')).toHaveCount(
-    6,
-  );
+  const featuredY = (await page.locator("section#featured").boundingBox())!.y;
+  expect(searchY).toBeLessThan(featuredY);
+  // 세 문: 선수 · 선수비교 · 승부예측
+  for (const href of ["/players", "/compare", "/predictions"]) {
+    await expect(page.locator(`main a[href="${href}"]`).first()).toBeVisible();
+  }
 });
 
-test("홈: 프리미어리그 순위 20팀(빅6만 링크) + 최근 경기 결과 + 예정 경기", async ({
+test("홈: 순위 상위 5팀(빅6만 링크) + 최근 경기 결과 + 예정 경기, 전체 순위는 /standings", async ({
   page,
 }) => {
   await page.goto("/");
-  const rows = page.locator("section#browse tbody tr");
-  await expect(rows).toHaveCount(20);
+  const browse = page.locator("#browse");
+  await expect(browse.locator("li")).toHaveCount(5);
   await expect(
-    page.locator("section#browse").getByRole("columnheader", { name: "경기" }),
-  ).toBeVisible();
+    browse.getByRole("link", { name: /전체 순위 20팀/ }),
+  ).toHaveAttribute("href", "/standings");
+  const results = page.locator("#results");
   await expect(
-    page.getByRole("heading", { level: 2, name: "프리미어리그 순위" }),
-  ).toBeVisible();
-  const results = page.locator("section#results");
-  await expect(
-    results.getByRole("heading", { level: 2, name: "최근 경기 결과" }),
+    results.getByRole("heading", { name: "최근 경기 결과" }),
   ).toBeVisible();
   await expect(results.locator("li").first()).toContainText(/\d+–\d+/);
-  const upcoming = page.locator("section#upcoming");
+  const upcoming = page.locator("#upcoming");
   await expect(
-    upcoming.getByRole("heading", { level: 2, name: "예정 경기" }),
+    upcoming.getByRole("heading", { name: "예정 경기" }),
   ).toBeVisible();
   await expect(upcoming.locator("li").first().locator("time")).toHaveText(
     /^\d{2}:\d{2}$/,
@@ -258,6 +254,14 @@ test("홈: 프리미어리그 순위 20팀(빅6만 링크) + 최근 경기 결�
       document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("/standings: 프리미어리그 20팀 전체 순위", async ({ page }) => {
+  await page.goto("/standings");
+  await expect(page.locator("#browse tbody tr")).toHaveCount(20);
+  await expect(
+    page.locator("#browse").getByRole("columnheader", { name: "경기" }),
+  ).toBeVisible();
 });
 
 test("근거 모두 펼치기 버튼 하나로 선수 화면의 근거를 한꺼번에 열고 닫는다", async ({
