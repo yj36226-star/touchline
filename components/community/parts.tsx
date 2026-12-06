@@ -304,7 +304,8 @@ export function BoardRules() {
       <li>
         <span className="x">×</span>
         <span>
-          <b>인격 비하·사생활</b> — 외모·가족·연애·출신 언급 금지
+          <b>인격 비하·찌라시</b> — 선수 인격 비하, 근거 없는 사생활 찌라시·소문
+          퍼뜨리기 금지
         </span>
       </li>
       <li>

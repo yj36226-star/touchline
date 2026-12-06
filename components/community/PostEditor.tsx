@@ -356,7 +356,7 @@ export function PostEditor({
 
       <label className="cm-check mt-2">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} data-field="agreeRules" aria-invalid={fieldErrors.agreeRules ? true : undefined} />
-        <span>게시판 규칙(비하·사생활·배팅 광고·개인정보 금지)을 읽었습니다</span>
+        <span>게시판 규칙(인격 비하·찌라시·배팅 광고·개인정보 금지)을 읽었습니다</span>
       </label>
       {err("agreeRules")}
 

@@ -145,7 +145,7 @@ test("게시판: 가입 → 글쓰기(태그) → 신고 → 운영자 가림 �
     .getByRole("button", { name: "신고", exact: true })
     .first()
     .click();
-  await reporter.getByRole("radio", { name: /거짓 정보/ }).check();
+  await reporter.getByRole("radio", { name: /찌라시·거짓 소문/ }).check();
   await reporter.getByRole("button", { name: "신고 보내기" }).click();
   await expect(reporter.getByText(/신고를 접수했습니다/)).toBeVisible();
 
