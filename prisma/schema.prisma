@@ -246,9 +246,10 @@ model Match {
   awayScore            Int?
   finished             Boolean  @default(false)
 
-  stats   PlayerMatchStat[]
-  ratings MatchRating[]
-  thread  Post? // 승부예측 댓글방 (Phase 11)
+  stats           PlayerMatchStat[]
+  ratings         MatchRating[]
+  thread          Post? // 승부예측 댓글방 (Phase 11)
+  predictionVotes PredictionVote[]
 
   @@index([date])
 }
@@ -482,14 +483,15 @@ model User {
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
 
-  accounts  UserAccount[]
-  sessions  UserSession[]
-  posts     Post[]
-  comments  Comment[]
-  judgments EvidenceJudgment[]
-  likes     Like[]
-  ratings   MatchRating[]
-  reports   Report[]
+  accounts        UserAccount[]
+  sessions        UserSession[]
+  posts           Post[]
+  comments        Comment[]
+  judgments       EvidenceJudgment[]
+  likes           Like[]
+  predictionVotes PredictionVote[]
+  ratings         MatchRating[]
+  reports         Report[]
 }
 
 // 소셜 로그인(카카오·네이버·구글) 연결 자리. 환경 변수가 있을 때만 켠다 (지금은 비어 있음).
@@ -676,6 +678,21 @@ model Like {
 
   @@unique([targetType, targetId, userId])
   @@index([targetType, targetId])
+}
+
+// 팬 승부예측 투표 (Phase 11). (회원, 경기) 1표, 킥오프 전까지 바꿀 수 있다. pick: H 홈 승 · D 무승부 · A 원정 승
+model PredictionVote {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matchId   Int
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  pick      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, matchId])
+  @@index([matchId])
 }
 
 // 경기 후 평점 (B). (경기, 선수, 회원) 하나에 1표. 닫히기 전까지 고칠 수 있다.

@@ -10,6 +10,9 @@ import { leagueStandings } from "@/lib/view-models/club";
 import { isDone, predictMatch, type TeamForm } from "@/lib/league/prediction";
 import { getMatchReviewData } from "@/lib/db/queries/matchReview";
 import { outcomeLabel, reviewMatch } from "@/lib/league/review";
+import { getVoteViews } from "@/lib/league/votes";
+import { fanPercents } from "@/lib/league/fan";
+import { VoteBox } from "@/components/predictions/VoteBox";
 import { ensureMatchThread } from "@/lib/community/matchThread";
 import { listComments } from "@/lib/community/posts";
 import { Comments } from "@/components/community/Comments";
@@ -27,7 +30,7 @@ import { NoData } from "@/components/ui/primitives";
 import {
   FormChips,
   PREDICTION_NOTE,
-  ProbBar,
+  CompareRows,
   TeamHead,
 } from "@/components/predictions/parts";
 
@@ -293,6 +296,10 @@ async function Detail({
   if (!matchId) notFound();
   const viewer = await requestMember();
   const now = new Date();
+  const voteView =
+    (await getVoteViews(prisma, [matchId], viewer?.id ?? null, now)).get(
+      matchId,
+    ) ?? null;
   const league = await getLeagueClubData();
   const match = league.matches.find((m) => m.id === matchId);
   if (!match) notFound();
@@ -382,7 +389,26 @@ async function Detail({
 
         {pred ? (
           <>
-            <ProbBar p={pred} home={home.nameKo} away={away.nameKo} />
+            <CompareRows
+              model={pred}
+              fan={voteView?.counts ? fanPercents(voteView.counts) : null}
+              fanTotal={voteView?.total ?? 0}
+              home={home.nameKo}
+              away={away.nameKo}
+              hidden={(voteView?.total ?? 0) > 0 && !voteView?.counts}
+            />
+            {!done ? (
+              <VoteBox
+                matchId={match.id}
+                homeName={home.nameKo}
+                awayName={away.nameKo}
+                myPick={voteView?.myPick ?? null}
+                open={voteView?.open ?? true}
+                loggedIn={Boolean(viewer)}
+                canWrite={Boolean(viewer?.canWrite)}
+                next={`/predictions/${match.id}`}
+              />
+            ) : null}
             <dl className="m-0 grid grid-cols-1 gap-3 text-[15px] sm:grid-cols-3">
               <div className="rounded-[10px] bg-tile2 p-3">
                 <dt className="text-[13px] text-ink-muted">예상 득점</dt>

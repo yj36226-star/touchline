@@ -86,3 +86,52 @@ export function FormChips({ last5 }: { last5: ("W" | "D" | "L")[] }) {
     </span>
   );
 }
+
+/** "터치라인 / 팬 투표" 두 줄 비교 (팬 비율은 서버가 공개를 허락했을 때만 넘어온다) */
+export function CompareRows({
+  model,
+  fan,
+  fanTotal,
+  home,
+  away,
+  hidden,
+}: {
+  model: { homeWin: number; draw: number; awayWin: number } | null;
+  fan: { home: number; draw: number; away: number } | null;
+  fanTotal: number;
+  home: string;
+  away: string;
+  hidden: boolean;
+}) {
+  return (
+    <div className="grid gap-2">
+      <div className="grid grid-cols-[64px_1fr] items-center gap-2.5">
+        <span className="text-[13px] text-ink-muted">터치라인</span>
+        {model ? (
+          <ProbBar p={model} home={home} away={away} size="sm" />
+        ) : (
+          <span className="text-[13px] text-ink-muted">
+            예측 없음 (시즌 초반)
+          </span>
+        )}
+      </div>
+      <div className="grid grid-cols-[64px_1fr] items-center gap-2.5">
+        <span className="text-[13px] text-ink-muted">팬 투표</span>
+        {fan ? (
+          <ProbBar
+            p={{ homeWin: fan.home, draw: fan.draw, awayWin: fan.away }}
+            home={home}
+            away={away}
+            size="sm"
+          />
+        ) : (
+          <span className="rounded-[10px] border border-dashed border-bar-muted px-3 py-2 text-[13px] text-ink-muted">
+            {hidden
+              ? `내 예상을 고르면 팬 투표가 열립니다 (${fanTotal.toLocaleString("ko-KR")}명 참여)`
+              : "투표한 팬이 아직 없습니다"}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

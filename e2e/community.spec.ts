@@ -55,6 +55,9 @@ function cleanupUsers() {
       db.prepare(`DELETE FROM Post WHERE id IN (${pm})`).run(...postIds);
     }
     db.prepare(`DELETE FROM Comment WHERE authorId IN (${idm})`).run(...ids);
+    db.prepare(`DELETE FROM PredictionVote WHERE userId IN (${idm})`).run(
+      ...ids,
+    );
     db.prepare(`DELETE FROM User WHERE id IN (${idm})`).run(...ids);
   });
 }
@@ -364,7 +367,9 @@ test("승부예측: 예정 경기 예측과 근거를 보고, 가입한 회원�
   await page.goto("/predictions");
   const cards = page.locator("main li").filter({ hasText: "근거와 댓글 보기" });
   await expect(cards.first()).toBeVisible();
-  await expect(page.getByText(/이 예측은 얼마나 맞았나/)).toBeVisible();
+  await page.getByRole("link", { name: "끝난 경기 점검" }).click();
+  await expect(page.getByText(/터치라인 모델은 얼마나 맞았나/)).toBeVisible();
+  await page.getByRole("link", { name: /예정 경기$|라운드 예정$/ }).click();
   await expect(cards.first().getByRole("img")).toHaveAttribute(
     "aria-label",
     /승 \d+%, 무승부 \d+%/,
@@ -405,16 +410,11 @@ test("승부예측: 예정 경기 예측과 근거를 보고, 가입한 회원�
 test("승부예측: 끝난 경기는 경기 후 점검(예측 vs 결과, 빗나간 이유)과 최근 점검 목록이 보인다", async ({
   page,
 }) => {
-  await page.goto("/predictions");
-  const recent = page.getByRole("heading", {
-    name: "최근 끝난 경기, 예측은 맞았나",
-  });
-  await expect(recent).toBeVisible();
-  await page
-    .locator("main ul a")
-    .filter({ hasText: /적중|빗나감/ })
-    .first()
-    .click();
+  await page.goto("/predictions?tab=done");
+  await expect(
+    page.getByRole("heading", { name: /끝난 경기 점검/ }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "점검 →" }).first().click();
   await expect(page).toHaveURL(/\/predictions\/\d+$/);
   const review = page.locator(
     "section#review-h, section[aria-labelledby='review-h']",
@@ -425,4 +425,55 @@ test("승부예측: 끝난 경기는 경기 후 점검(예측 vs 결과, 빗나�
   await expect(review).toContainText(/터치라인은 실제 결과에/);
   await expect(review).toContainText(/확인하지 못했습니다/);
   await expect(review.locator("li").first()).toBeVisible();
+});
+
+test("승부예측: 손님은 로그인 안내, 회원은 한 번 고르면 팬 비율이 열리고 다시 눌러 바꿀 수 있다", async ({
+  browser,
+}) => {
+  const page = await freshPage(browser);
+  await page.goto("/predictions");
+  const card = page
+    .locator("main li")
+    .filter({ hasText: "근거와 댓글 보기" })
+    .first();
+  await expect(
+    card.getByRole("button", { name: /승$/ }).first(),
+  ).toBeDisabled();
+  await expect(card.getByText("회원만 고를 수 있습니다.")).toBeVisible();
+
+  await card.getByRole("link", { name: /근거와 댓글 보기/ }).click();
+  await expect(page).toHaveURL(/\/predictions\/\d+$/);
+  const detailUrl = page.url();
+  await signUp(page);
+  await page.goto(detailUrl);
+  const group = page.getByRole("group", { name: /내 예상/ });
+  await expect(
+    page.getByText(
+      /내 예상을 고르면 팬 투표가 열립니다|투표한 팬이 아직 없습니다/,
+    ),
+  ).toBeVisible();
+  await group.getByRole("button").first().click();
+  await expect(group.getByRole("button").first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.reload();
+  await expect(group.getByRole("button").first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  // 팬 비율이 열렸다 (자리표시 문구가 사라지고 팬 투표 줄에 막대가 생긴다)
+  await expect(page.getByText(/팬 투표가 열립니다/)).toHaveCount(0);
+  await expect(
+    page.getByRole("img", { name: /승 \d+%, 무승부 \d+%/ }),
+  ).toHaveCount(2);
+  await group.getByRole("button").nth(1).click();
+  await expect(group.getByRole("button").nth(1)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(group.getByRole("button").first()).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
 });

@@ -146,7 +146,11 @@ function poissonRow(lambda: number): number[] {
 }
 
 /** 합이 100이 되도록 가장 큰 나머지 방식으로 반올림 */
-function roundTo100(a: number, b: number, c: number): [number, number, number] {
+export function roundTo100(
+  a: number,
+  b: number,
+  c: number,
+): [number, number, number] {
   const raw = [a, b, c].map((x) => x * 100);
   const floor = raw.map(Math.floor);
   let left = 100 - floor.reduce((x, y) => x + y, 0);
