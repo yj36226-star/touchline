@@ -5,14 +5,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// 순서: 구단 → 선수 → 이슈 모음 → 지표 사전 (2026-12-05 사용자 요청). 모바일 가로 스크롤 메뉴도 같은 목록을 쓴다.
-// "선수 비교"는 사용자가 순서에 넣지 않아 일단 맨 뒤에 둔다 (사용자 답 대기).
+// 순서: 구단 → 선수 → 선수 비교 → 이슈 모음 → 지표 사전 → 게시판 (2026-12-05·06 사용자 요청). 모바일 가로 스크롤 메뉴도 같은 목록을 쓴다.
 export const NAV_ITEMS = [
   { href: "/clubs", label: "구단" },
   { href: "/players", label: "선수" },
+  { href: "/compare", label: "선수 비교" },
   { href: "/issues", label: "이슈 모음" },
   { href: "/glossary", label: "지표 사전" },
-  { href: "/compare", label: "선수 비교" },
   // 게시판은 맨 뒤 (2026-12-05 게시판 결정, 시안 board/*.html)
   { href: "/board", label: "게시판" },
 ] as const;
@@ -22,7 +21,9 @@ export function NavList({ pathname }: { pathname: string | null }) {
     // 좁은 화면: 한 줄 가로 스크롤(줄바꿈 없음, 사용자 결정 Q5). 넓은 화면은 로고 옆 한 줄
     <ul className="m-0 flex w-max list-none flex-nowrap gap-x-0.5 p-0 pr-2 text-[15px] font-medium lg:w-auto lg:pr-0">
       {NAV_ITEMS.map((item) => {
-        const active = pathname !== null && (pathname === item.href || pathname.startsWith(`${item.href}/`));
+        const active =
+          pathname !== null &&
+          (pathname === item.href || pathname.startsWith(`${item.href}/`));
         return (
           <li key={item.href}>
             <Link

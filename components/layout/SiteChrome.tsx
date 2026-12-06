@@ -61,8 +61,8 @@ const FOOTER_COLUMNS: {
     links: [
       { href: "/clubs", label: "구단" },
       { href: "/players", label: "선수" },
-      { href: "/issues", label: "이슈 모음" },
       { href: "/compare", label: "선수 비교" },
+      { href: "/issues", label: "이슈 모음" },
     ],
   },
   {
@@ -156,10 +156,16 @@ export function SiteFooter() {
         </p>
         <div className="flex shrink-0 flex-wrap items-center gap-x-4">
           <nav aria-label="약관" className="flex items-center gap-x-4">
-            <Link href="/terms" className="inline-flex min-h-11 items-center text-ink-muted no-underline hover:text-accent hover:underline">
+            <Link
+              href="/terms"
+              className="inline-flex min-h-11 items-center text-ink-muted no-underline hover:text-accent hover:underline"
+            >
               이용약관
             </Link>
-            <Link href="/privacy" className="inline-flex min-h-11 items-center font-bold text-ink-muted no-underline hover:text-accent hover:underline">
+            <Link
+              href="/privacy"
+              className="inline-flex min-h-11 items-center font-bold text-ink-muted no-underline hover:text-accent hover:underline"
+            >
               개인정보처리방침
             </Link>
           </nav>

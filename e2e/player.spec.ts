@@ -175,8 +175,8 @@ test("가성비 순위는 삭제됐다: 메뉴·홈·사이트 안 링크가 없
   await expect(page.getByRole("heading", { name: "페이지를 찾을 수 없습니다" })).toBeVisible();
 });
 
-test("상단 메뉴 순서: 구단 → 선수 → 이슈 모음 → 지표 사전 → 선수 비교 → 게시판(맨 뒤)", async ({ page }) => {
+test("상단 메뉴 순서: 구단 → 선수 → 선수 비교 → 이슈 모음 → 지표 사전 → 게시판(맨 뒤)", async ({ page }) => {
   await page.goto("/glossary");
   const labels = await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link").allTextContents();
-  expect(labels.map((t) => t.trim())).toEqual(["구단", "선수", "이슈 모음", "지표 사전", "선수 비교", "게시판"]);
+  expect(labels.map((t) => t.trim())).toEqual(["구단", "선수", "선수 비교", "이슈 모음", "지표 사전", "게시판"]);
 });
