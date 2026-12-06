@@ -130,7 +130,7 @@ test("주요 메뉴 페이지가 열린다", async ({ page }) => {
 
 test("홈의 오늘 경기에는 네이버 중계 링크가 있다", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 2, name: "오늘 경기" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "오늘의 프리미어리그 경기" })).toBeVisible();
   await expect(page.getByRole("link", { name: /네이버 스포츠/ })).toHaveAttribute("href", /naver\.com/);
 });
 

@@ -9,7 +9,10 @@ import { getLeagueClubData } from "@/lib/db/queries/clubs";
 import { buildBig6Standings } from "@/lib/view-models/club";
 import { PlayerSearchForm } from "@/components/layout/PlayerSearchForm";
 import { TodayMatches } from "@/components/home/TodayMatches";
-import { FeaturedPlayers, SampleMinutes } from "@/components/home/AnalysisHighlights";
+import {
+  FeaturedPlayers,
+  SampleMinutes,
+} from "@/components/home/AnalysisHighlights";
 import { ClubMark, NoData, SectionCard } from "@/components/ui/primitives";
 
 async function Big6Table() {
@@ -24,9 +27,16 @@ async function Big6Table() {
   }
   return (
     <>
-      <div className="overflow-x-auto" role="region" aria-label="빅6 순위표 (가로로 스크롤)" tabIndex={0}>
+      <div
+        className="overflow-x-auto"
+        role="region"
+        aria-label="빅6 순위표 (가로로 스크롤)"
+        tabIndex={0}
+      >
         <table className="data-table w-full border-collapse [&_td]:text-[15px]">
-          <caption className="sr-only">빅6 구단 순위 ({table.gameweekText})</caption>
+          <caption className="sr-only">
+            빅6 구단 순위 ({table.gameweekText})
+          </caption>
           <thead>
             <tr>
               <th scope="col" className="!text-right">
@@ -55,7 +65,10 @@ async function Big6Table() {
               <tr key={r.club.shortName}>
                 <td className="!text-right font-num">{r.rank}</td>
                 <td>
-                  <Link href={r.club.href ?? "/clubs"} className="inline-flex min-h-11 items-center gap-2.5 font-bold text-ink no-underline hover:text-accent">
+                  <Link
+                    href={r.club.href ?? "/clubs"}
+                    className="inline-flex min-h-11 items-center gap-2.5 font-bold text-ink no-underline hover:text-accent"
+                  >
                     <ClubMark club={r.club} size={28} />
                     {r.club.nameKo}
                   </Link>
@@ -63,39 +76,65 @@ async function Big6Table() {
                 <td className="!text-right font-num">{r.won}</td>
                 <td className="!text-right font-num">{r.drawn}</td>
                 <td className="!text-right font-num">{r.lost}</td>
-                <td className={`!text-right font-num ${r.goalDiffText.startsWith("+") ? "text-up" : r.goalDiffText.startsWith("−") ? "text-warn" : ""}`}>
+                <td
+                  className={`!text-right font-num ${r.goalDiffText.startsWith("+") ? "text-up" : r.goalDiffText.startsWith("−") ? "text-warn" : ""}`}
+                >
                   {r.goalDiffText}
                 </td>
-                <td className="!text-right font-num !text-[22px] font-bold">{r.points}</td>
+                <td className="!text-right font-num !text-[22px] font-bold">
+                  {r.points}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="m-0 text-[13px] text-ink-muted">{table.gameweekText} · 구단 이름을 누르면 선수단 전원을 볼 수 있습니다.</p>
+      <p className="m-0 text-[13px] text-ink-muted">
+        {table.gameweekText} · 구단 이름을 누르면 선수단 전원을 볼 수 있습니다.
+      </p>
     </>
   );
 }
 
-const Loading = ({ children }: { children: string }) => <p className="m-0 text-ink-muted">{children}</p>;
+const Loading = ({ children }: { children: string }) => (
+  <p className="m-0 text-ink-muted">{children}</p>
+);
 
 export default function Home() {
   return (
     <div className="board">
-      <section aria-labelledby="home-title" className="card col-span-12 flex flex-col board:col-span-8">
-        <h1 id="home-title" className="mb-6 w-fit font-logo text-[clamp(64px,9vw,144px)] leading-[0.9] font-black tracking-[0.03em] uppercase">
+      <section
+        aria-labelledby="home-title"
+        className="card col-span-12 flex flex-col board:col-span-8"
+      >
+        <h1
+          id="home-title"
+          className="mb-6 w-fit font-logo text-[clamp(64px,9vw,144px)] leading-[0.9] font-black tracking-[0.03em] uppercase"
+        >
           Touchline
-          <span aria-hidden="true" className="mt-2 block h-[3px] w-full bg-ink" />
+          <span
+            aria-hidden="true"
+            className="mt-2 block h-[3px] w-full bg-ink"
+          />
         </h1>
         <p className="m-0 mb-8 max-w-[36ch] text-[18px] leading-relaxed sm:text-[20px]">
-          프리미어리그 선수 한 명을 깊게 읽는 스카우팅 리포트. 숫자마다 출처와 근거를 붙이고, 추정치는 추정치라고 밝힙니다.
+          프리미어리그 선수 한 명을 깊게 읽는 스카우팅 리포트. 숫자마다 출처와
+          근거를 붙이고, 추정치는 추정치라고 밝힙니다.
         </p>
         <PlayerSearchForm variant="hero" />
-        <p className="m-0 mt-4 text-[13px] text-ink-muted">FPL 공개 데이터 기준 · 배팅 광고 없음 · 실시간 중계 없음, 경기 후 분석</p>
+        <p className="m-0 mt-4 text-[13px] text-ink-muted">
+          FPL 공개 데이터 기준 · 배팅 광고 없음 · 실시간 중계 없음, 경기 후 분석
+        </p>
       </section>
 
-      <SectionCard id="today" title="오늘 경기" className="col-span-12 board:col-span-4">
-        <Suspense fallback={<Loading>오늘 경기를 불러오는 중…</Loading>}>
+      <SectionCard
+        id="today"
+        title="오늘의 프리미어리그 경기"
+        className="col-span-12 board:col-span-4"
+      >
+        <Suspense
+          fallback={<Loading>오늘의 프리미어리그 경기를 불러오는 중…</Loading>}
+        >
           <TodayMatches />
         </Suspense>
       </SectionCard>
@@ -105,7 +144,10 @@ export default function Home() {
         title="구단별 선수 둘러보기"
         className="col-span-12 board:col-span-7"
         aside={
-          <Link href="/players" className="inline-flex min-h-11 items-center font-bold text-accent hover:underline">
+          <Link
+            href="/players"
+            className="inline-flex min-h-11 items-center font-bold text-accent hover:underline"
+          >
             선수 전체 보기 →
           </Link>
         }
@@ -115,13 +157,22 @@ export default function Home() {
         </Suspense>
       </SectionCard>
 
-      <SectionCard id="featured" title="이번 주 주목할 선수" className="col-span-12 board:col-span-5" aside="최근 5경기 vs 시즌, 90분당">
+      <SectionCard
+        id="featured"
+        title="이번 주 주목할 선수"
+        className="col-span-12 board:col-span-5"
+        aside="최근 5경기 vs 시즌, 90분당"
+      >
         <Suspense fallback={<Loading>분석을 불러오는 중…</Loading>}>
           <FeaturedPlayers />
         </Suspense>
       </SectionCard>
 
-      <Suspense fallback={<div className="card col-span-12">출전시간을 불러오는 중…</div>}>
+      <Suspense
+        fallback={
+          <div className="card col-span-12">출전시간을 불러오는 중…</div>
+        }
+      >
         <SampleMinutes className="col-span-12" />
       </Suspense>
     </div>

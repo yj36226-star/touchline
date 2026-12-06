@@ -13,7 +13,7 @@ import { NoData, SampleBadge, SectionCard } from "@/components/ui/primitives";
 function Thumb({ row }: { row: PlayerAnalysisRow }) {
   const p = row.player;
   if (p.photoUrl) {
-    return <Image src={p.photoUrl} alt="" width={64} height={80} unoptimized className="h-20 w-16 shrink-0 rounded-md bg-tile2 object-cover object-[50%_15%] photo-tone" />;
+    return <Image src={p.photoUrl} alt="" width={64} height={80} unoptimized className="h-20 w-16 shrink-0 rounded-md bg-tile2 object-cover object-[50%_15%]" />;
   }
   return (
     <span aria-hidden="true" className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md bg-tile2 font-num text-[18px] font-bold text-avatar-ink">

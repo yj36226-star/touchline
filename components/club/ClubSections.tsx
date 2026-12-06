@@ -44,7 +44,7 @@ function Thumb({
       width={w}
       height={h}
       unoptimized
-      className={`${cls} object-[50%_15%] photo-tone`}
+      className={`${cls} object-[50%_15%]`}
       style={{ width: w, height: h }}
     />
   ) : (

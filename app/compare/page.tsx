@@ -107,7 +107,7 @@ function SlotMark({ slot }: { slot: CompareSlot }) {
 
 function Avatar({ side }: { side: CompareSideView }) {
   return side.photoUrl ? (
-    <Image src={side.photoUrl} alt="" width={48} height={56} unoptimized className="h-14 w-12 shrink-0 rounded-md bg-track object-cover object-[50%_15%] photo-tone" />
+    <Image src={side.photoUrl} alt="" width={48} height={56} unoptimized className="h-14 w-12 shrink-0 rounded-md bg-track object-cover object-[50%_15%]" />
   ) : (
     <span aria-hidden="true" className="flex h-14 w-12 shrink-0 items-center justify-center rounded-md bg-track font-num font-bold text-avatar-ink">
       {side.initials}

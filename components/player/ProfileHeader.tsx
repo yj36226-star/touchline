@@ -59,7 +59,7 @@ export function PlayerPhoto({ profile }: { profile: ProfileView }) {
         height={210}
         unoptimized
         priority
-        className="aspect-[4/5] h-auto w-full rounded-md bg-tile2 object-cover object-[50%_20%] photo-tone"
+        className="aspect-[4/5] h-auto w-full rounded-md bg-tile2 object-cover object-[50%_20%]"
       />
       <figcaption className="text-[13px] leading-snug text-ink-muted">
         사진: {photo.author} /{" "}
@@ -74,7 +74,6 @@ export function PlayerPhoto({ profile }: { profile: ProfileView }) {
         ) : (
           photo.license
         )}
-        {" · 색 보정"}
       </figcaption>
     </figure>
   );

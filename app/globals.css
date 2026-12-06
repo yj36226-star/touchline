@@ -75,11 +75,6 @@ a {
 }
 
 @layer components {
-  /* 선수 사진 통일 톤 (2026-12-05 사용자 요청): 출처마다 제각각인 커먼즈 사진을 남색 단색 톤으로 맞춘다.
-     색을 바꾼 것이므로 사진 설명에 "색 보정"을 적는다 (CC BY·BY-SA 변경 표시). */
-  .photo-tone {
-    filter: grayscale(1) sepia(0.25) hue-rotate(180deg) saturate(1.8) brightness(0.92) contrast(1.08);
-  }
   /* 보드: 12칸 격자, 타일 사이 8px (시안 .board). 1100px 미만은 페이지가 칸 수를 줄인다 */
   .board {
     display: grid;
