@@ -27,7 +27,8 @@
     "contact:done": "tsx scripts/contact.ts done",
     "admin:hash": "tsx scripts/admin-hash.ts",
     "photos:improve": "tsx scripts/photos-improve.ts",
-    "photos:takedown": "tsx scripts/photos-takedown.ts"
+    "photos:takedown": "tsx scripts/photos-takedown.ts",
+    "board:sample": "tsx scripts/board-sample.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
