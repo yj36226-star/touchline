@@ -22,13 +22,30 @@ export function TextBody({ segments }: { segments: TextSegment[] }) {
 }
 
 /** 구단 엠블럼. takenDown = 운영자가 먼저 내린 구단 약칭 목록 (그 구단은 그리지 않음) */
-export function CrestImgView({ shortName, size = 16, takenDown }: { shortName: string | null; size?: number; takenDown?: readonly string[] }) {
+export function CrestImgView({
+  shortName,
+  size = 16,
+  takenDown,
+}: {
+  shortName: string | null;
+  size?: number;
+  takenDown?: readonly string[];
+}) {
   const src = shortName ? crestPath(shortName, takenDown) : null;
   if (!src) return null;
   return (
-    <span className="inline-flex shrink-0 items-center justify-center rounded-[3px] bg-crest-plate p-[2px]" style={{ width: size + 4, height: size + 4 }}>
+    <span
+      className="inline-flex shrink-0 items-center justify-center rounded-[3px] bg-crest-plate p-[2px]"
+      style={{ width: size + 4, height: size + 4 }}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- 저장소 안 작은 SVG */}
-      <img src={src} alt="" width={size} height={size} className="h-full w-full object-contain" />
+      <img
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        className="h-full w-full object-contain"
+      />
     </span>
   );
 }

@@ -12,11 +12,19 @@ import type { Failure } from "@/lib/community/result";
 import { charCount, previewModeration } from "@/lib/community/rules";
 import { EvidenceCard } from "./EvidenceCard";
 import { EvidencePicker, type PickerPlayer } from "./EvidencePicker";
-import { AcceptButton, ActionError, LikeButton, ReportButton } from "./Interactive";
+import {
+  AcceptButton,
+  ActionError,
+  LikeButton,
+  ReportButton,
+} from "./Interactive";
 import { formatCount, initialOf } from "./format";
 import { TextBody } from "./client-parts";
 
-export type CommentItemData = Omit<CommentView, "replies"> & { when: string; replies: CommentItemData[] };
+export type CommentItemData = Omit<CommentView, "replies"> & {
+  when: string;
+  replies: CommentItemData[];
+};
 
 export interface CommentsProps {
   postId: number;
@@ -31,7 +39,22 @@ export interface CommentsProps {
   players: PickerPlayer[];
 }
 
-type Card = Pick<EvidenceSnapshot, "playerId" | "metricKey" | "playerName" | "label" | "display" | "percentile" | "poolMeanDisplay" | "poolDescription" | "poolSize" | "minutes" | "lowSample" | "ratingWithheld" | "asOf">;
+type Card = Pick<
+  EvidenceSnapshot,
+  | "playerId"
+  | "metricKey"
+  | "playerName"
+  | "label"
+  | "display"
+  | "percentile"
+  | "poolMeanDisplay"
+  | "poolDescription"
+  | "poolSize"
+  | "minutes"
+  | "lowSample"
+  | "ratingWithheld"
+  | "asOf"
+>;
 
 function CommentForm({
   postId,
@@ -72,7 +95,15 @@ function CommentForm({
         start(async () => {
           const res = editing
             ? await updateCommentAction(commentId!, body)
-            : await addCommentAction({ postId, parentId: parentId ?? null, body, evidence: cards.map((c) => ({ playerId: c.playerId, metricKey: c.metricKey })) });
+            : await addCommentAction({
+                postId,
+                parentId: parentId ?? null,
+                body,
+                evidence: cards.map((c) => ({
+                  playerId: c.playerId,
+                  metricKey: c.metricKey,
+                })),
+              });
           if (!res.ok) {
             setFailure(res);
             return;
@@ -81,7 +112,13 @@ function CommentForm({
           setBody("");
           setCards([]);
           setPicker(false);
-          setNotice(res.data.status === "hidden" ? "올렸지만 규칙 검사로 운영자 확인 전까지 가려졌습니다." : res.data.maskedPersonalInfo ? "전화번호·메일 모양 글자를 ●●● 로 가려 올렸습니다." : null);
+          setNotice(
+            res.data.status === "hidden"
+              ? "올렸지만 규칙 검사로 운영자 확인 전까지 가려졌습니다."
+              : res.data.maskedPersonalInfo
+                ? "전화번호·메일 모양 글자를 ●●● 로 가려 올렸습니다."
+                : null,
+          );
           onDone?.();
         });
       }}
@@ -94,7 +131,11 @@ function CommentForm({
         className="cm-input !min-h-24"
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder={kind === "note" ? "반론이라면 근거 카드를 붙여 주세요" : "플레이와 기록 이야기를 남겨 주세요. 선수 인격·사생활 언급은 가려집니다."}
+        placeholder={
+          kind === "note"
+            ? "반론이라면 근거 카드를 붙여 주세요"
+            : "플레이와 기록 이야기를 남겨 주세요. 선수 인격·사생활 언급은 가려집니다."
+        }
         aria-describedby={`${uid}-count`}
       />
       {cards.map((c, i) => (
@@ -104,7 +145,12 @@ function CommentForm({
           compact
           fixedNote="올리는 순간의 수치로 고정"
           action={
-            <button type="button" className="cm-btn sm line" onClick={() => setCards(cards.filter((x) => x !== c))} aria-label={`근거${i + 1} 빼기`}>
+            <button
+              type="button"
+              className="cm-btn sm line"
+              onClick={() => setCards(cards.filter((x) => x !== c))}
+              aria-label={`근거${i + 1} 빼기`}
+            >
               빼기
             </button>
           }
@@ -121,7 +167,9 @@ function CommentForm({
           />
         </div>
       ) : null}
-      {preview.blocked ? <p className="cm-warnbox mt-2">{preview.blocked.message}</p> : null}
+      {preview.blocked ? (
+        <p className="cm-warnbox mt-2">{preview.blocked.message}</p>
+      ) : null}
       {preview.warnings.map((w) => (
         <p key={w.kind} className="cm-warnbox mt-2" role="status">
           {w.message}
@@ -133,7 +181,11 @@ function CommentForm({
         </span>
         <span className="flex flex-wrap gap-2">
           {!editing && !picker && cards.length < L.evidencePerComment ? (
-            <button type="button" className="cm-btn sm ghost" onClick={() => setPicker(true)}>
+            <button
+              type="button"
+              className="cm-btn sm ghost"
+              onClick={() => setPicker(true)}
+            >
               + 근거 카드 붙이기
             </button>
           ) : null}
@@ -142,8 +194,18 @@ function CommentForm({
               취소
             </button>
           ) : null}
-          <button type="submit" className="cm-btn sm" disabled={pending || Boolean(preview.blocked)}>
-            {pending ? "올리는 중…" : editing ? "고치기" : parentId ? "답글 남기기" : "댓글 남기기"}
+          <button
+            type="submit"
+            className="cm-btn sm"
+            disabled={pending || Boolean(preview.blocked)}
+          >
+            {pending
+              ? "올리는 중…"
+              : editing
+                ? "고치기"
+                : parentId
+                  ? "답글 남기기"
+                  : "댓글 남기기"}
           </button>
         </span>
       </div>
@@ -157,15 +219,31 @@ function CommentForm({
   );
 }
 
-function CommentItem({ c, props, reply }: { c: CommentItemData; props: CommentsProps; reply?: boolean }) {
+function CommentItem({
+  c,
+  props,
+  reply,
+}: {
+  c: CommentItemData;
+  props: CommentsProps;
+  reply?: boolean;
+}) {
   const [mode, setMode] = useState<null | "reply" | "edit">(null);
   const when = c.when;
-  const name = c.author === null ? null : "withdrawn" in c.author ? "탈퇴 회원" : c.author.nickname;
+  const name =
+    c.author === null
+      ? null
+      : "withdrawn" in c.author
+        ? "탈퇴 회원"
+        : c.author.nickname;
   const gone = c.status !== "public" && c.body === null;
 
   if (gone) {
     return (
-      <li className={`cm-cmt ${reply ? "reply" : ""}`} data-testid="comment-hidden">
+      <li
+        className={`cm-cmt ${reply ? "reply" : ""}`}
+        data-testid="comment-hidden"
+      >
         <div className="who">
           <span className="cm-ava" aria-hidden="true">
             ?
@@ -173,7 +251,11 @@ function CommentItem({ c, props, reply }: { c: CommentItemData; props: CommentsP
           <b>{c.status === "deleted" ? "지워진 댓글" : "가려진 댓글"}</b>
           {when ? <span>{when}</span> : null}
         </div>
-        <p className="cm-gone">{c.hidden ? `${c.hidden.reasonLabel}. 운영자가 확인한 뒤 되돌리거나 지웁니다.` : "운영자가 지운 댓글입니다."}</p>
+        <p className="cm-gone">
+          {c.hidden
+            ? `${c.hidden.reasonLabel}. 운영자가 확인한 뒤 되돌리거나 지웁니다.`
+            : "운영자가 지운 댓글입니다."}
+        </p>
         {c.replies.length ? (
           <ul className="cm-cmts">
             {c.replies.map((r) => (
@@ -194,8 +276,14 @@ function CommentItem({ c, props, reply }: { c: CommentItemData; props: CommentsP
         <b>{name ?? "알 수 없음"}</b>
         {c.isPostAuthor ? <span className="cm-lab ex">글쓴이</span> : null}
         {c.isAccepted ? <span className="cm-lab ok">채택된 답변</span> : null}
-        {c.evidence.length ? <span className="cm-lab q">근거 {c.evidence.length}</span> : null}
-        {c.hidden ? <span className="cm-lab w">가려짐 · {c.hidden.reasonLabel} (나에게만 보임)</span> : null}
+        {c.evidence.length ? (
+          <span className="cm-lab q">근거 {c.evidence.length}</span>
+        ) : null}
+        {c.hidden ? (
+          <span className="cm-lab w">
+            가려짐 · {c.hidden.reasonLabel} (나에게만 보임)
+          </span>
+        ) : null}
         {when ? <span>{when}</span> : null}
       </div>
       <p className="cm-cmt-body">
@@ -205,12 +293,30 @@ function CommentItem({ c, props, reply }: { c: CommentItemData; props: CommentsP
         <EvidenceCard key={e.id} card={e} compact />
       ))}
       {mode === "edit" ? (
-        <CommentForm postId={props.postId} commentId={c.id} initialBody={c.body ?? ""} kind={props.kind} players={props.players} onDone={() => setMode(null)} label="댓글 고치기" />
+        <CommentForm
+          postId={props.postId}
+          commentId={c.id}
+          initialBody={c.body ?? ""}
+          kind={props.kind}
+          players={props.players}
+          onDone={() => setMode(null)}
+          label="댓글 고치기"
+        />
       ) : (
         <div className="cm-mini">
-          <LikeButton targetType="comment" targetId={c.id} liked={c.viewer.liked} count={c.likeCount} variant="mini" />
+          <LikeButton
+            targetType="comment"
+            targetId={c.id}
+            liked={c.viewer.liked}
+            count={c.likeCount}
+            variant="mini"
+          />
           {!reply && props.canWrite ? (
-            <button type="button" aria-expanded={mode === "reply"} onClick={() => setMode(mode === "reply" ? null : "reply")}>
+            <button
+              type="button"
+              aria-expanded={mode === "reply"}
+              onClick={() => setMode(mode === "reply" ? null : "reply")}
+            >
               답글
             </button>
           ) : null}
@@ -219,11 +325,24 @@ function CommentItem({ c, props, reply }: { c: CommentItemData; props: CommentsP
               고치기
             </button>
           ) : null}
-          {props.canAccept && !reply && !c.isAccepted && !c.viewer.isAuthor ? <AcceptButton postId={props.postId} commentId={c.id} /> : null}
-          {props.loggedIn && !c.viewer.isAuthor ? <ReportButton targetType="comment" targetId={c.id} variant="mini" /> : null}
+          {props.canAccept && !reply && !c.isAccepted && !c.viewer.isAuthor ? (
+            <AcceptButton postId={props.postId} commentId={c.id} />
+          ) : null}
+          {props.loggedIn && !c.viewer.isAuthor ? (
+            <ReportButton targetType="comment" targetId={c.id} variant="mini" />
+          ) : null}
         </div>
       )}
-      {mode === "reply" ? <CommentForm postId={props.postId} parentId={c.id} kind={props.kind} players={props.players} onDone={() => setMode(null)} label="답글 쓰기" /> : null}
+      {mode === "reply" ? (
+        <CommentForm
+          postId={props.postId}
+          parentId={c.id}
+          kind={props.kind}
+          players={props.players}
+          onDone={() => setMode(null)}
+          label="답글 쓰기"
+        />
+      ) : null}
       {c.replies.length ? (
         <ul className="cm-cmts">
           {c.replies.map((r) => (
@@ -247,14 +366,20 @@ export function Comments(props: CommentsProps) {
         {props.sort === "latest" ? (
           <>
             최신순 ·{" "}
-            <Link href={`${pathname}?sort=likes#comments-h`} className="inline-flex min-h-11 items-center text-accent underline">
+            <Link
+              href={`${pathname}?sort=likes#comments-h`}
+              className="inline-flex min-h-11 items-center text-accent underline"
+            >
               공감순
             </Link>
           </>
         ) : (
           <>
             공감순 ·{" "}
-            <Link href={`${pathname}#comments-h`} className="inline-flex min-h-11 items-center text-accent underline">
+            <Link
+              href={`${pathname}#comments-h`}
+              className="inline-flex min-h-11 items-center text-accent underline"
+            >
               최신순
             </Link>
           </>
@@ -270,17 +395,30 @@ export function Comments(props: CommentsProps) {
         <p className="cm-note">아직 댓글이 없습니다.</p>
       )}
       {props.canWrite ? (
-        <CommentForm postId={props.postId} kind={props.kind} players={props.players} label="댓글 쓰기" />
+        <CommentForm
+          postId={props.postId}
+          kind={props.kind}
+          players={props.players}
+          label="댓글 쓰기"
+        />
       ) : props.loggedIn ? (
-        <p className="cm-note mt-3">지금은 글쓰기가 멈춘 상태라 댓글을 남길 수 없습니다.</p>
+        <p className="cm-note mt-3">
+          지금은 글쓰기가 멈춘 상태라 댓글을 남길 수 없습니다.
+        </p>
       ) : (
         <p className="cm-note mt-3">
           댓글은 회원만 남길 수 있습니다.{" "}
-          <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="text-accent underline">
+          <Link
+            href={`/login?next=${encodeURIComponent(pathname)}`}
+            className="text-accent underline"
+          >
             로그인
           </Link>{" "}
           ·{" "}
-          <Link href={`/signup?next=${encodeURIComponent(pathname)}`} className="text-accent underline">
+          <Link
+            href={`/signup?next=${encodeURIComponent(pathname)}`}
+            className="text-accent underline"
+          >
             회원 가입
           </Link>
         </p>

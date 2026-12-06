@@ -186,7 +186,7 @@ describe("1인 1표", () => {
 });
 
 describe("평점 받는 선수", () => {
-  it("10분 미만 출전·그 경기에 없는 선수는 PLAYER_NOT_ELIGIBLE", async () => {
+  it("출전 0분(벤치)·그 경기에 없는 선수는 PLAYER_NOT_ELIGIBLE", async () => {
     const short = await submitRatings(
       t.db,
       fan,
@@ -205,7 +205,7 @@ describe("평점 받는 선수", () => {
     expect(!other.ok && other.code).toBe("PLAYER_NOT_ELIGIBLE");
   });
 
-  it("평점 표: 구단별 10분 이상 선수만, 이 경기 xGI, 평균·분포·내 평점", async () => {
+  it("평점 표: 구단별 뛴 선수만, 이 경기 xGI, 평균·분포·내 평점", async () => {
     const other = await makeUser(t.db);
     await submitRatings(
       t.db,

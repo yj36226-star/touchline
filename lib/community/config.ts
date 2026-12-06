@@ -99,8 +99,9 @@ export const MATCH_LENGTH_MIN = 120;
 export const RATING_OPEN_AFTER_MIN = 30;
 /** 종료 뒤 이만큼 지나 닫힌다 */
 export const RATING_CLOSE_AFTER_HOURS = 72;
-/** 이 시간 미만 출전 선수는 평점 칸이 없다 */
-export const RATING_MIN_MINUTES = 10;
+/** 이 시간 미만 출전 선수는 평점 칸이 없다.
+ *  2026-12-06 사용자 결정: 짧게 뛰어도 결정적인 골을 넣을 수 있으니 1분이라도 뛴 선수는 모두 평점을 받는다 (전에는 10분). */
+export const RATING_MIN_MINUTES = 1;
 
 // ── 규칙 엔진 ──
 /**

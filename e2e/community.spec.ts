@@ -220,7 +220,7 @@ test.describe("경기 후 평점", () => {
       );
       ins.run(28, matchId, 90); // 사카
       ins.run(3, matchId, 75); // 외데고르
-      ins.run(5, matchId, 5); // 하베르츠 5분 → 평점 대상 아님
+      ins.run(5, matchId, 5); // 하베르츠 교체 5분 → 짧게 뛰어도 평점 대상
     });
   });
 
@@ -242,7 +242,7 @@ test.describe("경기 후 평점", () => {
     await signUp(page);
     await page.goto(`/board/ratings/${matchId}/rate`);
     const players = page.getByTestId("rate-player");
-    await expect(players).toHaveCount(2); // 10분 미만은 빠짐
+    await expect(players).toHaveCount(3); // 5분 뛴 교체 선수도 포함
     const saka = players.filter({ hasText: "부카요 사카" });
     await saka.getByRole("radio", { name: "7점" }).check();
     await saka.getByLabel(/한 줄 평/).fill("오른쪽에서 꾸준히 위협");

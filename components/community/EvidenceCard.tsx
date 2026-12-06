@@ -8,7 +8,17 @@ import { formatCount, formatDay, percentileText } from "./format";
 
 type CardData = Pick<
   EvidenceSnapshot,
-  "playerName" | "label" | "display" | "percentile" | "poolMeanDisplay" | "poolDescription" | "poolSize" | "minutes" | "lowSample" | "ratingWithheld" | "asOf"
+  | "playerName"
+  | "label"
+  | "display"
+  | "percentile"
+  | "poolMeanDisplay"
+  | "poolDescription"
+  | "poolSize"
+  | "minutes"
+  | "lowSample"
+  | "ratingWithheld"
+  | "asOf"
 > & { id?: number };
 
 export function EvidenceCard({
@@ -43,19 +53,31 @@ export function EvidenceCard({
   }
 
   return (
-    <div className={`cm-evc ${low ? "low" : ""}`} id={index !== undefined ? `evidence-${index + 1}` : undefined} data-testid="evidence-card">
+    <div
+      className={`cm-evc ${low ? "low" : ""}`}
+      id={index !== undefined ? `evidence-${index + 1}` : undefined}
+      data-testid="evidence-card"
+    >
       <div className="k">
         <span>
-          {index !== undefined ? <b className="mr-1.5 text-accent">근거{index + 1}</b> : null}
+          {index !== undefined ? (
+            <b className="mr-1.5 text-accent">근거{index + 1}</b>
+          ) : null}
           {card.label} · {card.playerName}
         </span>
         <span className="flex items-center gap-2">
-          {low ? <span className="cm-lab w">표본 부족</span> : <span className="cm-lab ex">터치라인 수치</span>}
+          {low ? (
+            <span className="cm-lab w">표본 부족</span>
+          ) : (
+            <span className="cm-lab ex">터치라인 수치</span>
+          )}
           {action}
         </span>
       </div>
       <div className="k">
-        <strong className={compact ? "!text-[20px]" : ""}>{card.display}</strong>
+        <strong className={compact ? "!text-[20px]" : ""}>
+          {card.display}
+        </strong>
         <span className="text-[13px] text-ink-muted">
           {pct ?? (low ? "표본이 적어 백분위를 내지 않습니다" : "백분위 없음")}
           {card.poolMeanDisplay ? ` · 평균 ${card.poolMeanDisplay}` : ""}
@@ -63,16 +85,25 @@ export function EvidenceCard({
       </div>
       {card.percentile !== null && !compact ? (
         <div className="cm-track" aria-hidden="true">
-          <span style={{ width: `${Math.max(2, Math.min(100, card.percentile))}%` }} />
+          <span
+            style={{ width: `${Math.max(2, Math.min(100, card.percentile))}%` }}
+          />
         </div>
       ) : null}
       <p className="src">
         {card.poolDescription}
-        {card.poolSize ? ` ${formatCount(card.poolSize)}명 비교` : ""} · 출전 {formatCount(card.minutes)}분 · {formatDay(new Date(card.asOf))} 기준 · {fixedNote}
+        {card.poolSize ? ` ${formatCount(card.poolSize)}명 비교` : ""} · 출전{" "}
+        {formatCount(card.minutes)}분 · {formatDay(new Date(card.asOf))} 기준 ·{" "}
+        {fixedNote}
         {card.id ? (
           <>
             {" · "}
-            <button type="button" onClick={loadNow} disabled={pending} className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent p-0 text-[12px] text-accent underline">
+            <button
+              type="button"
+              onClick={loadNow}
+              disabled={pending}
+              className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent p-0 text-[12px] text-accent underline"
+            >
               {pending ? "계산하는 중…" : "지금 수치 보기"}
             </button>
           </>
@@ -81,7 +112,11 @@ export function EvidenceCard({
       {now ? (
         <p className="src !text-ink" role="status">
           지금 수치: <b className="num">{now.display}</b>
-          {percentileText(now.percentile) ? ` · ${percentileText(now.percentile)}` : ""} · 출전 {formatCount(now.minutes)}분 · {formatDay(new Date(now.asOf))} 기준
+          {percentileText(now.percentile)
+            ? ` · ${percentileText(now.percentile)}`
+            : ""}{" "}
+          · 출전 {formatCount(now.minutes)}분 · {formatDay(new Date(now.asOf))}{" "}
+          기준
         </p>
       ) : null}
       {err ? (

@@ -369,7 +369,7 @@ export function RatingRules() {
       <li>
         <span className="o">○</span>
         <span>
-          <b>10분 이상 뛴 선수만</b> — 너무 짧게 뛴 선수는 평점 칸이 없습니다
+          <b>뛴 선수 모두</b> — 교체로 몇 분만 뛰어도 평점을 줄 수 있어요
         </span>
       </li>
       <li>

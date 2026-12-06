@@ -1,5 +1,5 @@
 // 경기 후 평점 (Phase 9, B). 1~10 + 한 줄 평 60자. 경기 종료 30분 뒤 열려 72시간 뒤 닫힌다.
-// (경기, 선수, 회원) 하나에 1표, 닫히기 전까지 고칠 수 있다. 10분 미만 출전 선수는 받지 않는다.
+// (경기, 선수, 회원) 하나에 1표, 닫히기 전까지 고칠 수 있다. 경기에 뛴 선수(1분 이상)만 받는다.
 // 팬 평점은 분석이 아니다: 선수 분석 함수(lib/analysis)는 이 표를 읽지 않는다.
 import { BIG6_SHORT_NAMES } from "../sources/clubs";
 import {
@@ -157,7 +157,7 @@ export async function listRatingMatches(
   };
 }
 
-/** 평점 받을 선수: 그 경기 FPL 기록 출전 10분 이상 */
+/** 평점 받을 선수: 그 경기 FPL 기록 출전 RATING_MIN_MINUTES(1분) 이상 = 뛴 선수 전원 */
 async function eligiblePlayers(db: DbOrTx, matchId: number) {
   return db.playerMatchStat.findMany({
     where: { matchId, source: "fpl", minutes: { gte: RATING_MIN_MINUTES } },
@@ -410,11 +410,11 @@ export async function submitRatings(
   if (bad.length) {
     return fail(
       "PLAYER_NOT_ELIGIBLE",
-      "10분 이상 뛴 선수만 평점을 매길 수 있습니다.",
+      "이 경기에 뛴 선수만 평점을 매길 수 있습니다.",
       Object.fromEntries(
         bad.map((r) => [
           `ratings.${r.playerId}`,
-          "10분 미만 출전이거나 이 경기에 뛰지 않은 선수입니다.",
+          "이 경기에 뛰지 않은 선수입니다.",
         ]),
       ),
     );
