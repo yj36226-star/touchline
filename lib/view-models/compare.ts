@@ -31,6 +31,8 @@ export type CompareSlot = "a" | "b";
 export interface CompareOption {
   slug: string;
   name: string;
+  /** 검색용 영문 이름 */
+  nameEn: string;
   position: Position;
   positionLabel: string;
 }
@@ -156,6 +158,7 @@ function groupOptions(players: PlayerRecord[]): CompareOptionGroup[] {
     g.options.push({
       slug: p.slug,
       name: displayName(p),
+      nameEn: p.nameEn,
       position: p.position,
       positionLabel: p.positionDetail ?? POSITION_LABEL[p.position],
     });
@@ -163,8 +166,21 @@ function groupOptions(players: PlayerRecord[]): CompareOptionGroup[] {
   }
   const order = (pos: Position) => ["GK", "DEF", "MID", "FWD"].indexOf(pos);
   return [...groups.values()]
-    .map((g) => ({ ...g, options: g.options.sort((x, y) => order(x.position) - order(y.position) || x.name.localeCompare(y.name, "ko")) }))
-    .sort((x, y) => (x.label === "소속 정보 없음" ? 1 : y.label === "소속 정보 없음" ? -1 : x.label.localeCompare(y.label, "ko")));
+    .map((g) => ({
+      ...g,
+      options: g.options.sort(
+        (x, y) =>
+          order(x.position) - order(y.position) ||
+          x.name.localeCompare(y.name, "ko"),
+      ),
+    }))
+    .sort((x, y) =>
+      x.label === "소속 정보 없음"
+        ? 1
+        : y.label === "소속 정보 없음"
+          ? -1
+          : x.label.localeCompare(y.label, "ko"),
+    );
 }
 
 function seasonLine(league: LeagueData | null, p: PlayerRecord) {
@@ -172,7 +188,11 @@ function seasonLine(league: LeagueData | null, p: PlayerRecord) {
   return league.league.find((s) => s.fplId === p.fplId) ?? null;
 }
 
-function sideView(slot: CompareSlot, p: PlayerRecord, pp: PlayerPercentiles | null): CompareSideView {
+function sideView(
+  slot: CompareSlot,
+  p: PlayerRecord,
+  pp: PlayerPercentiles | null,
+): CompareSideView {
   const minutes = pp?.sample.minutes ?? null;
   return {
     slot,
@@ -183,7 +203,10 @@ function sideView(slot: CompareSlot, p: PlayerRecord, pp: PlayerPercentiles | nu
     photoUrl: commonsImageSrc(p.photo?.imageUrl, 120),
     club: clubChip(p.currentClub),
     positionLabel: p.positionDetail ?? POSITION_LABEL[p.position],
-    minutesText: minutes === null ? "이번 시즌 기록 없음" : `이번 시즌 ${formatMinutes(minutes)} 출전`,
+    minutesText:
+      minutes === null
+        ? "이번 시즌 기록 없음"
+        : `이번 시즌 ${formatMinutes(minutes)} 출전`,
     lowSample: pp?.sample.lowSample ?? false,
     ratingWithheld: pp?.ratingWithheld ?? false,
     sampleNote: !pp
@@ -196,13 +219,23 @@ function sideView(slot: CompareSlot, p: PlayerRecord, pp: PlayerPercentiles | nu
   };
 }
 
-function cell(m: MetricPercentile | undefined, pp: PlayerPercentiles): CompareCell {
-  if (!m) return { valueText: "정보 없음", percentile: null, percentileText: "비교 불가" };
+function cell(
+  m: MetricPercentile | undefined,
+  pp: PlayerPercentiles,
+): CompareCell {
+  if (!m)
+    return {
+      valueText: "정보 없음",
+      percentile: null,
+      percentileText: "비교 불가",
+    };
   let percentileText: string;
-  if (m.percentile !== null) percentileText = `같은 포지션 ${formatPercentile(m.percentile)}`;
+  if (m.percentile !== null)
+    percentileText = `같은 포지션 ${formatPercentile(m.percentile)}`;
   else if (pp.ratingWithheld) percentileText = "평가 보류 (출전 부족)";
   else if (m.value === null) percentileText = "기록 없음";
-  else if (pp.poolTooSmall || m.poolSize < MIN_POOL_SIZE) percentileText = `비교군 부족 (${m.poolSize}명)`;
+  else if (pp.poolTooSmall || m.poolSize < MIN_POOL_SIZE)
+    percentileText = `비교군 부족 (${m.poolSize}명)`;
   else percentileText = "비교 불가";
   return { valueText: m.display, percentile: m.percentile, percentileText };
 }
@@ -213,27 +246,46 @@ export function betterSide(
   b: MetricPercentile | undefined,
   withheld: { a: boolean; b: boolean },
 ): { better: CompareSlot | "same" | null; text: string } {
-  if (!a || !b || a.value === null || b.value === null) return { better: null, text: "비교 불가 (기록 없음)" };
-  if (withheld.a || withheld.b) return { better: null, text: "비교 보류 (출전 부족 선수 포함)" };
+  if (!a || !b || a.value === null || b.value === null)
+    return { better: null, text: "비교 불가 (기록 없음)" };
+  if (withheld.a || withheld.b)
+    return { better: null, text: "비교 보류 (출전 부족 선수 포함)" };
   if (a.display === b.display) return { better: "same", text: "같음" };
   const aBetter = a.higherIsBetter ? a.value > b.value : a.value < b.value;
   return { better: aBetter ? "a" : "b", text: "" };
 }
 
-function poolBasis(league: LeagueData, position: Position, minMinutes: number): string {
+function poolBasis(
+  league: LeagueData,
+  position: Position,
+  minMinutes: number,
+): string {
   const size = comparisonPool(league.league, position, minMinutes).length;
   return describePool(position, minMinutes, size);
 }
 
-function samePositionSuggestions(players: PlayerRecord[], league: LeagueData | null, base: PlayerRecord, fixed: CompareSlot): { href: string; label: string }[] {
+function samePositionSuggestions(
+  players: PlayerRecord[],
+  league: LeagueData | null,
+  base: PlayerRecord,
+  fixed: CompareSlot,
+): { href: string; label: string }[] {
   // 같은 포지션에서 이번 시즌 출전시간이 많은 순
   const minutesOf = (p: PlayerRecord) => seasonLine(league, p)?.minutes ?? -1;
   return players
-    .filter((p) => p.position === base.position && p.slug !== base.slug && minutesOf(p) > 0)
+    .filter(
+      (p) =>
+        p.position === base.position &&
+        p.slug !== base.slug &&
+        minutesOf(p) > 0,
+    )
     .sort((x, y) => minutesOf(y) - minutesOf(x))
     .slice(0, SUGGESTION_COUNT)
     .map((p) => ({
-      href: fixed === "a" ? compareHref(base.slug, p.slug) : compareHref(p.slug, base.slug),
+      href:
+        fixed === "a"
+          ? compareHref(base.slug, p.slug)
+          : compareHref(p.slug, base.slug),
       label: `${displayName(p)} (${p.currentClub?.nameKo ?? "소속 정보 없음"})`,
     }));
 }
@@ -245,7 +297,12 @@ export interface CompareInput {
   b: string | null;
 }
 
-export function buildComparePage({ players, league, a, b }: CompareInput): ComparePageView {
+export function buildComparePage({
+  players,
+  league,
+  a,
+  b,
+}: CompareInput): ComparePageView {
   const bySlug = new Map(players.map((p) => [p.slug, p]));
   const pa = a ? (bySlug.get(a) ?? null) : null;
   const pb = b ? (bySlug.get(b) ?? null) : null;
@@ -256,17 +313,32 @@ export function buildComparePage({ players, league, a, b }: CompareInput): Compa
     b: pb?.slug ?? null,
     aGroups: allGroups,
     // 첫 번째 선수를 골랐으면 두 번째 목록은 같은 포지션만 (다른 포지션을 고른 선수도 목록에 남겨 선택 상태를 보존)
-    bGroups: pa ? groupOptions(players.filter((p) => p.position === pa.position || p.slug === pb?.slug)) : allGroups,
-    bFilterNote: pa ? `${josa(displayName(pa), "과/와")} 같은 ${ANALYSIS_POSITION_LABEL[pa.position]}만 보여 줍니다.` : null,
+    bGroups: pa
+      ? groupOptions(
+          players.filter(
+            (p) => p.position === pa.position || p.slug === pb?.slug,
+          ),
+        )
+      : allGroups,
+    bFilterNote: pa
+      ? `${josa(displayName(pa), "과/와")} 같은 ${ANALYSIS_POSITION_LABEL[pa.position]}만 보여 줍니다.`
+      : null,
   };
 
-  const notice = (title: string, message: string, chosen: CompareSideView[] = [], suggestions: CompareNoticeView["suggestions"] = []): ComparePageView => ({
+  const notice = (
+    title: string,
+    message: string,
+    chosen: CompareSideView[] = [],
+    suggestions: CompareNoticeView["suggestions"] = [],
+  ): ComparePageView => ({
     picker,
     result: { kind: "notice", title, message, chosen, suggestions },
   });
 
   // 주소에 있는데 찾지 못한 선수
-  const missing = [a && !pa ? a : null, b && !pb ? b : null].filter((x): x is string => x !== null);
+  const missing = [a && !pa ? a : null, b && !pb ? b : null].filter(
+    (x): x is string => x !== null,
+  );
   if (missing.length > 0) {
     return notice(
       "선수를 찾을 수 없습니다",
@@ -278,7 +350,14 @@ export function buildComparePage({ players, league, a, b }: CompareInput): Compa
 
   const ppOf = (p: PlayerRecord): PlayerPercentiles | null => {
     const line = seasonLine(league, p);
-    return line && league ? computePercentiles(line, league.league, league.ctx, positionMetrics(line.position)) : null;
+    return line && league
+      ? computePercentiles(
+          line,
+          league.league,
+          league.ctx,
+          positionMetrics(line.position),
+        )
+      : null;
   };
 
   if (!pa || !pb) {
@@ -318,17 +397,37 @@ export function buildComparePage({ players, league, a, b }: CompareInput): Compa
   }
 
   if (!league || !lineA || !lineB) {
-    const none = [!lineA ? displayName(pa) : null, !lineB ? displayName(pb) : null].filter(Boolean).join(", ");
+    const none = [
+      !lineA ? displayName(pa) : null,
+      !lineB ? displayName(pb) : null,
+    ]
+      .filter(Boolean)
+      .join(", ");
     return notice(
       "비교할 기록이 없습니다",
       `${none}의 이번 시즌 FPL 기록이 없어 비교할 수 없습니다.`,
       [sideView("a", pa, ppOf(pa)), sideView("b", pb, ppOf(pb))],
-      samePositionSuggestions(players, league, lineA ? pa : pb, lineA ? "a" : "b"),
+      samePositionSuggestions(
+        players,
+        league,
+        lineA ? pa : pb,
+        lineA ? "a" : "b",
+      ),
     );
   }
 
-  const ppA = computePercentiles(lineA, league.league, league.ctx, positionMetrics(posA));
-  const ppB = computePercentiles(lineB, league.league, league.ctx, positionMetrics(posA));
+  const ppA = computePercentiles(
+    lineA,
+    league.league,
+    league.ctx,
+    positionMetrics(posA),
+  );
+  const ppB = computePercentiles(
+    lineB,
+    league.league,
+    league.ctx,
+    positionMetrics(posA),
+  );
   const withheld = { a: ppA.ratingWithheld, b: ppB.ratingWithheld };
 
   const metrics: CompareMetricRow[] = positionMetrics(posA).map((key) => {
@@ -344,7 +443,12 @@ export function buildComparePage({ players, league, a, b }: CompareInput): Compa
       a: cell(ma, ppA),
       b: cell(mb, ppB),
       better,
-      betterText: better === "a" ? `${displayName(pa)} 우세` : better === "b" ? `${displayName(pb)} 우세` : text,
+      betterText:
+        better === "a"
+          ? `${displayName(pa)} 우세`
+          : better === "b"
+            ? `${displayName(pb)} 우세`
+            : text,
     };
   });
 
@@ -368,7 +472,12 @@ export function buildComparePage({ players, league, a, b }: CompareInput): Compa
         axes,
         ariaLabel:
           `두 선수 겹친 방사형 그래프. 축 값은 같은 포지션 백분위. ` +
-          axes.map((x) => `${x.label}: ${displayName(pa)} ${pct(x.a)}, ${displayName(pb)} ${pct(x.b)}`).join("; ") +
+          axes
+            .map(
+              (x) =>
+                `${x.label}: ${displayName(pa)} ${pct(x.a)}, ${displayName(pb)} ${pct(x.b)}`,
+            )
+            .join("; ") +
           ".",
       }
     : null;
@@ -378,8 +487,14 @@ export function buildComparePage({ players, league, a, b }: CompareInput): Compa
     [pa, ppA],
     [pb, ppB],
   ] as const) {
-    if (pp.ratingWithheld) cautions.push(`${josa(displayName(p), "은/는")} 출전 ${formatMinutes(pp.ratingMinMinutes)} 미만이라 백분위와 우세 표시를 하지 않았습니다.`);
-    else if (pp.sample.lowSample) cautions.push(`${josa(displayName(p), "은/는")} 표본이 적어(출전 ${formatMinutes(pp.sample.minMinutes)} 미만) 수치가 크게 흔들릴 수 있습니다.`);
+    if (pp.ratingWithheld)
+      cautions.push(
+        `${josa(displayName(p), "은/는")} 출전 ${formatMinutes(pp.ratingMinMinutes)} 미만이라 백분위와 우세 표시를 하지 않았습니다.`,
+      );
+    else if (pp.sample.lowSample)
+      cautions.push(
+        `${josa(displayName(p), "은/는")} 표본이 적어(출전 ${formatMinutes(pp.sample.minMinutes)} 미만) 수치가 크게 흔들릴 수 있습니다.`,
+      );
   }
 
   const minMinutes = ppA.sample.minMinutes;
