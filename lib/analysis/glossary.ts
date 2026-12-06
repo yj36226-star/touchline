@@ -1,4 +1,4 @@
-// 지표 사전 콘텐츠 스키마 (content/glossary/terms.json). 페이지(/app/glossary)는 frontend 가 만든다.
+// 지표사전 콘텐츠 스키마 (content/glossary/terms.json). 페이지(/app/glossary)는 frontend 가 만든다.
 // 툴팁(short)과 사전 본문(body)을 한 파일에서 관리하고, 분석 지표(metrics.ts)의 glossarySlug 와 연결한다.
 import { z } from "zod";
 

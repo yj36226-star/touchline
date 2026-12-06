@@ -1,5 +1,5 @@
 {
-  "note": "지표 사전. 스키마: lib/analysis/glossary.ts. 분석 지표의 glossarySlug(lib/analysis/metrics.ts)와 slug 가 맞아야 한다. 쉬운 한국어로, 수치 기준은 lib/analysis/config.ts 와 같게 쓴다.",
+  "note": "지표사전. 스키마: lib/analysis/glossary.ts. 분석 지표의 glossarySlug(lib/analysis/metrics.ts)와 slug 가 맞아야 한다. 쉬운 한국어로, 수치 기준은 lib/analysis/config.ts 와 같게 쓴다.",
   "terms": [
     {
       "slug": "xg",

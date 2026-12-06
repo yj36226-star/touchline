@@ -409,7 +409,7 @@ function Ready({ view }: { view: CompareReadyView }) {
             href="/glossary"
             className="text-accent underline underline-offset-2"
           >
-            지표 사전
+            지표사전
           </Link>
           에 있습니다.
         </p>

@@ -160,7 +160,7 @@ export interface ClubSummaryView {
 
 export interface KeyPlayerView {
   label: string;
-  /** 용어 툴팁 키 (지표 사전). 라벨 전체에 툴팁을 단다 */
+  /** 용어 툴팁 키 (지표사전). 라벨 전체에 툴팁을 단다 */
   termKey?: string;
   slug: string;
   name: string;

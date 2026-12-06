@@ -1,4 +1,4 @@
-// 지표 정의 한곳 모음. 라벨·방향·계산식·지표 사전 연결을 여기서만 정한다.
+// 지표 정의 한곳 모음. 라벨·방향·계산식·지표사전 연결을 여기서만 정한다.
 import type { MatchLine, MetricGroup, MetricKey, PastSeasonLine, SeasonStatLine } from "./types";
 
 /** 합계 계산에 필요한 공통 모양 (시즌 합계 또는 경기 묶음 합계) */
@@ -28,7 +28,7 @@ export interface MetricDef {
   higherIsBetter: boolean;
   /** 팀 수비력 영향이 큰 지표 (해석에 단서를 단다) */
   teamDependent: boolean;
-  /** 지표 사전 slug (content/glossary/terms.json) */
+  /** 지표사전 slug (content/glossary/terms.json) */
   glossarySlug: string;
   /** 소수점 자리 */
   decimals: number;

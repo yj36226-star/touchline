@@ -1,18 +1,18 @@
-// 지표 사전: content/glossary/ (analysis 담당) 를 렌더링하는 틀.
+// 지표사전: content/glossary/ (analysis 담당) 를 렌더링하는 틀.
 // 본문은 문단 텍스트로만 출력한다 (마크다운·HTML 을 그대로 넣지 않아 주입을 막는다).
 import type { Metadata } from "next";
 import { listGlossaryEntries } from "@/lib/db/queries/glossary";
 import { TERM_NAMES } from "@/components/ui/TermTooltip";
 import { PendingNote, SectionCard } from "@/components/ui/primitives";
 
-export const metadata: Metadata = { title: "지표 사전" };
+export const metadata: Metadata = { title: "지표사전" };
 
 export default async function GlossaryPage() {
   const entries = await listGlossaryEntries();
   return (
     <>
       <div className="card">
-        <h1 className="text-[32px] font-bold tracking-[-0.03em]">지표 사전</h1>
+        <h1 className="text-[32px] font-bold tracking-[-0.03em]">지표사전</h1>
         <p className="mt-1 text-[15px] text-ink-muted">화면에 나오는 지표와 약어를 쉬운 한국어로 풉니다.</p>
       </div>
       {entries.length === 0 ? (

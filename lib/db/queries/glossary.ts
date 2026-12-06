@@ -1,4 +1,4 @@
-// content/glossary/ 읽기 (지표 사전). 내용은 analysis 담당, 이 파일은 읽기만 한다.
+// content/glossary/ 읽기 (지표사전). 내용은 analysis 담당, 이 파일은 읽기만 한다.
 import "server-only";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";

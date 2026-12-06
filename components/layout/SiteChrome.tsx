@@ -68,7 +68,7 @@ const FOOTER_COLUMNS: {
   {
     title: "분석 기준",
     links: [
-      { href: "/glossary", label: "지표 사전" },
+      { href: "/glossary", label: "지표사전" },
       { href: "/value/method", label: "추정가치 계산 방법" },
       { href: "/sources", label: "데이터 출처·라이선스" },
     ],

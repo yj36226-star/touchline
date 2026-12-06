@@ -28,7 +28,7 @@ export type Confidence = "high" | "medium" | "low";
 
 /** 해석 문장이 기대는 수치 하나. "근거 보기"에 그대로 나열된다. */
 export interface EvidenceItem {
-  /** 지표 키 (예: "xg", "goals_minus_xg"). 지표 사전 앵커와 같게 쓴다. */
+  /** 지표 키 (예: "xg", "goals_minus_xg"). 지표사전 앵커와 같게 쓴다. */
   metric: string;
   /** 화면 표시용 이름 (예: "기대득점(xG)") */
   label: string;

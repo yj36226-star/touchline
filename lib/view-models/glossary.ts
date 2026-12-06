@@ -1,4 +1,4 @@
-// 지표 사전 화면 모양 + content/glossary 파일 해석 (순수 함수).
+// 지표사전 화면 모양 + content/glossary 파일 해석 (순수 함수).
 // 내용은 analysis 에이전트가 content/glossary/ 에 쓴다.
 //   0) JSON: { terms: [...] } — analysis 확정 형식 (lib/analysis/glossary.ts 스키마, content/glossary/terms.json)
 //   1) JSON: 항목 하나 { key, term, ... } 또는 { entries: [ ... ] } (이전 임시 형식)

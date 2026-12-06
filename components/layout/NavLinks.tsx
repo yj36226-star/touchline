@@ -5,13 +5,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// 순서: 구단 → 선수 → 선수 비교 → 이슈 모음 → 지표 사전 → 게시판 (2026-12-05·06 사용자 요청). 모바일 가로 스크롤 메뉴도 같은 목록을 쓴다.
+// 순서: 구단 → 선수 → 선수 비교 → 이슈 모음 → 지표사전 → 게시판 (2026-12-05·06 사용자 요청). 모바일 가로 스크롤 메뉴도 같은 목록을 쓴다.
 export const NAV_ITEMS = [
   { href: "/clubs", label: "구단" },
   { href: "/players", label: "선수" },
   { href: "/compare", label: "선수비교" },
   { href: "/issues", label: "이슈모음" },
-  { href: "/glossary", label: "지표 사전" },
+  { href: "/glossary", label: "지표사전" },
   // 게시판은 맨 뒤 (2026-12-05 게시판 결정, 시안 board/*.html)
   { href: "/board", label: "게시판" },
 ] as const;

@@ -106,7 +106,7 @@ export interface PercentileView {
 export interface KeyMetricView {
   key: string;
   label: string;
-  /** 용어 툴팁 키 (지표 사전 앵커). 없으면 툴팁 없음 */
+  /** 용어 툴팁 키 (지표사전 앵커). 없으면 툴팁 없음 */
   termKey?: string;
   /** 실제 기록 값 (포맷 완료). 데이터 없으면 null → "정보 없음" */
   valueText: string | null;
