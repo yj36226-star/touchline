@@ -102,12 +102,21 @@ export function MatchGroups({
                       {m.homeScore}–{m.awayScore}
                     </span>
                   ) : (
-                    <time
-                      dateTime={m.date.toISOString()}
-                      className="text-[15px] text-ink-muted"
+                    <Link
+                      href={`/predictions/${m.id}`}
+                      aria-label={`${m.homeClub.nameKo} 대 ${m.awayClub.nameKo} 승부예측 보기`}
+                      className="inline-flex min-h-11 flex-col items-center justify-center text-ink-muted no-underline hover:text-accent"
                     >
-                      {kstDate(m.date).time}
-                    </time>
+                      <time
+                        dateTime={m.date.toISOString()}
+                        className="text-[15px]"
+                      >
+                        {kstDate(m.date).time}
+                      </time>
+                      <span className="text-[11px] font-bold text-accent">
+                        승부예측
+                      </span>
+                    </Link>
                   )}
                 </div>
                 <Team club={m.awayClub} right />

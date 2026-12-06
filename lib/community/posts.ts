@@ -749,6 +749,7 @@ export async function listPosts(
     ...(q.kind ? { kind: q.kind } : {}),
     status: { in: ["public" as const, "hidden" as const] },
     isNotice: false,
+    matchId: null, // 승부예측 댓글방은 목록에서 뺀다
     ...(q.label ? { label: q.label } : {}),
     ...(q.mine && viewerId !== null ? { authorId: viewerId } : {}),
     ...(q.category ? { category: q.category } : {}),

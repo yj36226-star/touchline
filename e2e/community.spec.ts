@@ -54,6 +54,7 @@ function cleanupUsers() {
       ).run(...postIds);
       db.prepare(`DELETE FROM Post WHERE id IN (${pm})`).run(...postIds);
     }
+    db.prepare(`DELETE FROM Comment WHERE authorId IN (${idm})`).run(...ids);
     db.prepare(`DELETE FROM User WHERE id IN (${idm})`).run(...ids);
   });
 }
@@ -354,4 +355,49 @@ test("가입: '모두 동의' 한 번으로 세 동의 칸이 켜지고, 하나�
   await expect(all).toBeChecked();
   await all.uncheck();
   for (const b of boxes) await expect(b).not.toBeChecked();
+});
+
+test("승부예측: 예정 경기 예측과 근거를 보고, 가입한 회원이 댓글을 남긴다", async ({
+  browser,
+}) => {
+  const page = await freshPage(browser);
+  await page.goto("/predictions");
+  const cards = page.locator("main li").filter({ hasText: "근거와 댓글 보기" });
+  await expect(cards.first()).toBeVisible();
+  await expect(page.getByText(/이 예측은 얼마나 맞았나/)).toBeVisible();
+  await expect(cards.first().getByRole("img")).toHaveAttribute(
+    "aria-label",
+    /승 \d+%, 무승부 \d+%/,
+  );
+  await cards
+    .first()
+    .getByRole("link", { name: /근거와 댓글 보기/ })
+    .click();
+  await expect(page).toHaveURL(/\/predictions\/\d+$/);
+  const detailUrl = page.url();
+  await expect(page.getByRole("heading", { name: "예측 근거" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "어떻게 계산했나" }),
+  ).toBeVisible();
+  await expect(page.getByText(/베팅을 권하지 않습니다/).first()).toBeVisible();
+  // 손님은 댓글을 쓸 수 없고 로그인 안내가 보인다
+  await expect(page.getByText("댓글은 회원만 남길 수 있습니다.")).toBeVisible();
+
+  await signUp(page);
+  await page.goto(detailUrl);
+  const text = `e2e 예측 댓글 ${tag()}`;
+  const box = page.getByRole("textbox", { name: "댓글 쓰기" });
+  await box.fill(text);
+  await page.waitForTimeout(3_200);
+  await page
+    .locator("form")
+    .filter({ has: box })
+    .locator('button[type="submit"]')
+    .click();
+  await expect(page.getByText(text)).toBeVisible({ timeout: 15_000 });
+  await page.reload();
+  await expect(page.getByText(text)).toBeVisible();
+  // 게시판 목록에는 승부예측 댓글방이 나오지 않는다
+  await page.goto("/board");
+  await expect(page.getByText(/승부예측$/)).toHaveCount(0);
 });

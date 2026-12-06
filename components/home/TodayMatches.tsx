@@ -53,6 +53,12 @@ export function TodayMatchList({
                     {" · "}
                     {status}
                   </p>
+                  <Link
+                    href={`/predictions/${m.id}`}
+                    className="mt-1 inline-flex min-h-11 items-center text-[13px] font-bold text-accent"
+                  >
+                    {over ? "예측 점검" : "승부예측"}
+                  </Link>
                 </div>
                 <TeamCell club={m.awayClub} />
               </li>

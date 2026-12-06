@@ -56,11 +56,16 @@ export interface StandingsOptions {
 
 export const POINTS = { win: 3, draw: 1, loss: 0 } as const;
 
-const timeOf = (d: Date | string | null | undefined) => (d ? new Date(d).getTime() : NaN);
+const timeOf = (d: Date | string | null | undefined) =>
+  d ? new Date(d).getTime() : NaN;
 
 /** 확정 경기이고 스코어가 있는지 */
-export function isCountable(m: StandingsMatch): m is StandingsMatch & { homeScore: number; awayScore: number } {
-  return m.finished && Number.isInteger(m.homeScore) && Number.isInteger(m.awayScore);
+export function isCountable(
+  m: StandingsMatch,
+): m is StandingsMatch & { homeScore: number; awayScore: number } {
+  return (
+    m.finished && Number.isInteger(m.homeScore) && Number.isInteger(m.awayScore)
+  );
 }
 
 function emptyRow(clubId: number): StandingsRow {
@@ -98,14 +103,27 @@ function apply(row: StandingsRow, gf: number, ga: number) {
 }
 
 /** 동률 팀끼리의 맞대결 승점·원정 득점 */
-function headToHead(group: number[], matches: (StandingsMatch & { homeScore: number; awayScore: number })[]) {
+function headToHead(
+  group: number[],
+  matches: (StandingsMatch & { homeScore: number; awayScore: number })[],
+) {
   const set = new Set(group);
   const pts = new Map(group.map((id) => [id, 0]));
   const awayGoals = new Map(group.map((id) => [id, 0]));
   for (const m of matches) {
     if (!set.has(m.homeClubId) || !set.has(m.awayClubId)) continue;
-    const h = m.homeScore > m.awayScore ? POINTS.win : m.homeScore === m.awayScore ? POINTS.draw : POINTS.loss;
-    const a = m.awayScore > m.homeScore ? POINTS.win : m.homeScore === m.awayScore ? POINTS.draw : POINTS.loss;
+    const h =
+      m.homeScore > m.awayScore
+        ? POINTS.win
+        : m.homeScore === m.awayScore
+          ? POINTS.draw
+          : POINTS.loss;
+    const a =
+      m.awayScore > m.homeScore
+        ? POINTS.win
+        : m.homeScore === m.awayScore
+          ? POINTS.draw
+          : POINTS.loss;
     pts.set(m.homeClubId, pts.get(m.homeClubId)! + h);
     pts.set(m.awayClubId, pts.get(m.awayClubId)! + a);
     awayGoals.set(m.awayClubId, awayGoals.get(m.awayClubId)! + m.awayScore);
@@ -117,7 +135,11 @@ function headToHead(group: number[], matches: (StandingsMatch & { homeScore: num
  * 순위표를 계산한다. clubs 에 있는 구단만 표에 나온다(경기가 없어도 0 으로 나온다).
  * clubs 에 없는 구단이 낀 경기는 무시한다.
  */
-export function computeStandings(clubs: StandingsClub[], matches: StandingsMatch[], opts: StandingsOptions = {}): StandingsRow[] {
+export function computeStandings(
+  clubs: StandingsClub[],
+  matches: StandingsMatch[],
+  opts: StandingsOptions = {},
+): StandingsRow[] {
   const formLength = opts.formLength ?? 5;
   const ids = new Set(clubs.map((c) => c.id));
   const nameOf = new Map(clubs.map((c) => [c.id, c.name]));
@@ -126,33 +148,45 @@ export function computeStandings(clubs: StandingsClub[], matches: StandingsMatch
   const counted = matches
     .filter(isCountable)
     .filter((m) => ids.has(m.homeClubId) && ids.has(m.awayClubId))
-    .filter((m) => opts.upToGameweek === undefined || (m.gameweek ?? Infinity) <= opts.upToGameweek)
+    .filter(
+      (m) =>
+        opts.upToGameweek === undefined ||
+        (m.gameweek ?? Infinity) <= opts.upToGameweek,
+    )
     .filter((m) => !opts.upTo || timeOf(m.date) <= opts.upTo.getTime());
 
   // 날짜순 (날짜가 없으면 입력 순서 유지) → form 은 마지막 N경기를 거꾸로
-  const ordered = counted.map((m, i) => ({ m, i })).sort((a, b) => {
-    const ta = timeOf(a.m.date);
-    const tb = timeOf(b.m.date);
-    if (Number.isNaN(ta) || Number.isNaN(tb) || ta === tb) return a.i - b.i;
-    return ta - tb;
-  });
+  const ordered = counted
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => {
+      const ta = timeOf(a.m.date);
+      const tb = timeOf(b.m.date);
+      if (Number.isNaN(ta) || Number.isNaN(tb) || ta === tb) return a.i - b.i;
+      return ta - tb;
+    });
   const results = new Map<number, FormResult[]>(clubs.map((c) => [c.id, []]));
   for (const { m } of ordered) {
     apply(rows.get(m.homeClubId)!, m.homeScore, m.awayScore);
     apply(rows.get(m.awayClubId)!, m.awayScore, m.homeScore);
-    const r = (gf: number, ga: number): FormResult => (gf > ga ? "W" : gf === ga ? "D" : "L");
+    const r = (gf: number, ga: number): FormResult =>
+      gf > ga ? "W" : gf === ga ? "D" : "L";
     results.get(m.homeClubId)!.push(r(m.homeScore, m.awayScore));
     results.get(m.awayClubId)!.push(r(m.awayScore, m.homeScore));
   }
-  for (const [id, list] of results) rows.get(id)!.form = list.slice(-formLength).reverse();
+  for (const [id, list] of results)
+    rows.get(id)!.form = list.slice(-formLength).reverse();
 
   // 1~3차 기준으로 묶고, 묶음 안에서 맞대결로 가른다
-  const key = (r: StandingsRow) => `${r.points}|${r.goalDifference}|${r.goalsFor}`;
+  const key = (r: StandingsRow) =>
+    `${r.points}|${r.goalDifference}|${r.goalsFor}`;
   const primary = [...rows.values()].sort(
-    (a, b) => b.points - a.points || b.goalDifference - a.goalDifference || b.goalsFor - a.goalsFor,
+    (a, b) =>
+      b.points - a.points ||
+      b.goalDifference - a.goalDifference ||
+      b.goalsFor - a.goalsFor,
   );
   const final: StandingsRow[] = [];
-  for (let i = 0; i < primary.length; ) {
+  for (let i = 0; i < primary.length;) {
     let j = i;
     while (j < primary.length && key(primary[j]) === key(primary[i])) j++;
     const group = primary.slice(i, j);
@@ -166,11 +200,20 @@ export function computeStandings(clubs: StandingsClub[], matches: StandingsMatch
         (a, b) =>
           pts.get(b.clubId)! - pts.get(a.clubId)! ||
           awayGoals.get(b.clubId)! - awayGoals.get(a.clubId)! ||
-          (nameOf.get(a.clubId)! < nameOf.get(b.clubId)! ? -1 : nameOf.get(a.clubId)! > nameOf.get(b.clubId)! ? 1 : a.clubId - b.clubId),
+          (nameOf.get(a.clubId)! < nameOf.get(b.clubId)!
+            ? -1
+            : nameOf.get(a.clubId)! > nameOf.get(b.clubId)!
+              ? 1
+              : a.clubId - b.clubId),
       );
       for (const r of group) {
         r.tiedWith = group
-          .filter((o) => o !== r && pts.get(o.clubId) === pts.get(r.clubId) && awayGoals.get(o.clubId) === awayGoals.get(r.clubId))
+          .filter(
+            (o) =>
+              o !== r &&
+              pts.get(o.clubId) === pts.get(r.clubId) &&
+              awayGoals.get(o.clubId) === awayGoals.get(r.clubId),
+          )
           .map((o) => o.clubId);
       }
       final.push(...group);

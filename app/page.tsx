@@ -176,7 +176,18 @@ export default function Home() {
             <RecentResults />
           </Suspense>
         </SectionCard>
-        <SectionCard id="upcoming" title="예정 경기">
+        <SectionCard
+          id="upcoming"
+          title="예정 경기"
+          aside={
+            <Link
+              href="/predictions"
+              className="inline-flex min-h-11 items-center font-bold text-accent hover:underline"
+            >
+              터치라인 승부예측 전체 →
+            </Link>
+          }
+        >
           <Suspense fallback={<Loading>예정 경기를 불러오는 중…</Loading>}>
             <UpcomingMatches />
           </Suspense>

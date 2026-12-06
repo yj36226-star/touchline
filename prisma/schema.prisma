@@ -62,35 +62,35 @@ enum CareerEventKind {
 }
 
 model Club {
-  id         Int     @id @default(autoincrement())
-  nameKo     String
-  nameEn     String
-  shortName  String // 약칭 (예: ARS)
-  color      String // 색상 칩 HEX. 엠블럼이 없거나 내렸을 때(삭제 요청) 화면이 쓰는 대체 표시
-  fplTeamId  Int?    @unique
-  wikidataQid String? @unique
-  apiFootballTeamId Int? @unique
+  id                  Int       @id @default(autoincrement())
+  nameKo              String
+  nameEn              String
+  shortName           String // 약칭 (예: ARS)
+  color               String // 색상 칩 HEX. 엠블럼이 없거나 내렸을 때(삭제 요청) 화면이 쓰는 대체 표시
+  fplTeamId           Int?      @unique
+  wikidataQid         String?   @unique
+  apiFootballTeamId   Int?      @unique
   // Phase 9 엠블럼 "먼저 내리기" (운영자 문의 함 버튼). 배포 뒤에는 서버가 파일을 못 바꿀 수 있어 DB 에 표시한다.
   // 값이 있으면 화면은 엠블럼 대신 색상 칩. crests 스크립트는 이 칸을 건드리지 않고, 내린 구단은 ClubCrest 행을 만들지 않는다.
   crestTakenDownAt    DateTime?
   crestTakedownReason String?
   crestTakedownBy     String? // 처리한 운영자 이름 (ADMIN_NAME) 또는 "터미널"
 
-  players         Player[]       @relation("CurrentClub")
-  stints          CareerStint[]
-  transfersFrom   Transfer[]     @relation("TransferFrom")
-  transfersTo     Transfer[]     @relation("TransferTo")
-  homeMatches     Match[]        @relation("HomeClub")
-  awayMatches     Match[]        @relation("AwayClub")
+  players           Player[]          @relation("CurrentClub")
+  stints            CareerStint[]
+  transfersFrom     Transfer[]        @relation("TransferFrom")
+  transfersTo       Transfer[]        @relation("TransferTo")
+  homeMatches       Match[]           @relation("HomeClub")
+  awayMatches       Match[]           @relation("AwayClub")
   // Phase 1c 추가
-  profile         ClubProfile?
+  profile           ClubProfile?
   matchStatsFor     PlayerMatchStat[] @relation("MatchStatClub")
   matchStatsAgainst PlayerMatchStat[] @relation("MatchStatOpponent")
-  events          CareerEvent[]
+  events            CareerEvent[]
   // Phase 4d 추가
-  crest           ClubCrest?
+  crest             ClubCrest?
   // Phase 9 게시판
-  postTags        PostTag[]
+  postTags          PostTag[]
 }
 
 // 구단 엠블럼 (Phase 4d, 2026-12-05 사용자 결정: 구단 엠블럼 허용·상표권 위험 감수, 리그 로고 금지).
@@ -115,63 +115,63 @@ model ClubCrest {
 // 구단 페이지용 위키데이터 정보 (빅4부터, Phase 1c). 값마다 출처 QID 를 남긴다.
 // 커뮤니티 편집이라 오류·지연 가능 → 화면에 "위키데이터 기준, 확인일" 표기 권장.
 model ClubProfile {
-  id               Int       @id @default(autoincrement())
-  clubId           Int       @unique
-  club             Club      @relation(fields: [clubId], references: [id], onDelete: Cascade)
-  wikidataQid      String // 구단 항목 QID (출처)
-  foundedDate      DateTime? // 창단(P571)
-  foundedPrecision Int? // 9 = 연, 10 = 월, 11 = 일. 연 정밀도면 "1886년"처럼만 표시
-  stadiumQid       String? // 홈 경기장(P115) 항목 QID (출처)
-  stadiumNameKo    String?
-  stadiumNameEn    String?
-  stadiumCapacity  Int? // 경기장 항목의 수용 인원(P1083)
-  headCoachQid     String? // 현재 감독(P286, 종료일 없는 진술) 항목 QID (출처)
-  headCoachNameKo  String?
-  headCoachNameEn  String?
-  headCoachSince   DateTime?
+  id                      Int       @id @default(autoincrement())
+  clubId                  Int       @unique
+  club                    Club      @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  wikidataQid             String // 구단 항목 QID (출처)
+  foundedDate             DateTime? // 창단(P571)
+  foundedPrecision        Int? // 9 = 연, 10 = 월, 11 = 일. 연 정밀도면 "1886년"처럼만 표시
+  stadiumQid              String? // 홈 경기장(P115) 항목 QID (출처)
+  stadiumNameKo           String?
+  stadiumNameEn           String?
+  stadiumCapacity         Int? // 경기장 항목의 수용 인원(P1083)
+  headCoachQid            String? // 현재 감독(P286, 종료일 없는 진술) 항목 QID (출처)
+  headCoachNameKo         String?
+  headCoachNameEn         String?
+  headCoachSince          DateTime?
   headCoachSincePrecision Int?
-  officialWebsite  String? // P856
-  checkedAt        DateTime // 위키데이터 조회 시각
+  officialWebsite         String? // P856
+  checkedAt               DateTime // 위키데이터 조회 시각
 }
 
 model Player {
-  id            Int       @id @default(autoincrement())
-  slug          String    @unique
-  nameKo        String?
-  nameEn        String
-  birthDate     DateTime?
-  nationality   String? // 위키데이터 시민권(P27). 화면 표기는 nationalTeam 우선
-  nationalTeam  String? // 대표팀 기준 국적 (위키데이터 P54 성인 국가대표팀, 한국어 국가명). 2026-12-05 사용자 결정
-  nationalTeamQid String? // 그 국가대표팀의 위키데이터 QID
+  id                     Int       @id @default(autoincrement())
+  slug                   String    @unique
+  nameKo                 String?
+  nameEn                 String
+  birthDate              DateTime?
+  nationality            String? // 위키데이터 시민권(P27). 화면 표기는 nationalTeam 우선
+  nationalTeam           String? // 대표팀 기준 국적 (위키데이터 P54 성인 국가대표팀, 한국어 국가명). 2026-12-05 사용자 결정
+  nationalTeamQid        String? // 그 국가대표팀의 위키데이터 QID
   // Phase 1c 추가
-  fplStatus     String? // FPL status: a d i s u n. u(팀을 떠남)·n(자격 없음)은 스쿼드에서 뺀다 (lib/league/squad.ts)
-  contractUntil DateTime? // 계약 만료일 (content/contracts, 수동 입력). 출처 없으면 저장 불가 (CHECK + zod)
+  fplStatus              String? // FPL status: a d i s u n. u(팀을 떠남)·n(자격 없음)은 스쿼드에서 뺀다 (lib/league/squad.ts)
+  contractUntil          DateTime? // 계약 만료일 (content/contracts, 수동 입력). 출처 없으면 저장 불가 (CHECK + zod)
   contractUntilPrecision Int? // 9 = 연("2028년까지"만 발표), 11 = 일
-  contractSourceUrl  String?
-  contractSourceName String?
-  contractAnnouncedAt DateTime? // 발표일
-  position      Position // FPL element_type 기준 4분류
-  positionDetail String? // 위키데이터 P413 세부 포지션 (한국어 라벨, 없으면 영어)
-  foot          Foot?
-  currentClubId Int?
-  currentClub   Club?     @relation("CurrentClub", fields: [currentClubId], references: [id])
+  contractSourceUrl      String?
+  contractSourceName     String?
+  contractAnnouncedAt    DateTime? // 발표일
+  position               Position // FPL element_type 기준 4분류
+  positionDetail         String? // 위키데이터 P413 세부 포지션 (한국어 라벨, 없으면 영어)
+  foot                   Foot?
+  currentClubId          Int?
+  currentClub            Club?     @relation("CurrentClub", fields: [currentClubId], references: [id])
 
-  fplId         Int?      @unique
-  fplCode       Int?      @unique // FPL element.code = Opta 숫자 ID. reep key_opta_numeric 와 연결
-  wikidataQid   String?   @unique
-  apiFootballId Int?      @unique
+  fplId         Int?    @unique
+  fplCode       Int?    @unique // FPL element.code = Opta 숫자 ID. reep key_opta_numeric 와 연결
+  wikidataQid   String? @unique
+  apiFootballId Int?    @unique
 
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  stints      CareerStint[]
-  transfers   Transfer[]
-  valuations  Valuation[]
-  matchStats  PlayerMatchStat[]
-  issues      Issue[]
-  photo       Photo?
+  stints        CareerStint[]
+  transfers     Transfer[]
+  valuations    Valuation[]
+  matchStats    PlayerMatchStat[]
+  issues        Issue[]
+  photo         Photo?
   seasonHistory PlayerSeasonHistory[]
-  events      CareerEvent[]
+  events        CareerEvent[]
   // Phase 9 게시판
   postTags      PostTag[]
   evidenceCards EvidenceCard[]
@@ -182,35 +182,35 @@ model Player {
 }
 
 model CareerStint {
-  id        Int       @id @default(autoincrement())
-  playerId  Int
-  player    Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  clubId    Int
-  club      Club      @relation(fields: [clubId], references: [id])
-  startDate DateTime?
+  id             Int       @id @default(autoincrement())
+  playerId       Int
+  player         Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  clubId         Int
+  club           Club      @relation(fields: [clubId], references: [id])
+  startDate      DateTime?
   startPrecision Int? // 위키데이터 날짜 정밀도: 9 = 연, 10 = 월, 11 = 일. 연 정밀도면 "2019년"처럼만 표시
-  endDate   DateTime? // null = 현재 소속
-  endPrecision Int?
-  type      StintType
-  source    String   @default("wikidata")
+  endDate        DateTime? // null = 현재 소속
+  endPrecision   Int?
+  type           StintType
+  source         String    @default("wikidata")
 
   @@index([playerId])
 }
 
 model Transfer {
-  id          Int          @id @default(autoincrement())
-  playerId    Int
-  player      Player       @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  fromClubId  Int?
-  fromClub    Club?        @relation("TransferFrom", fields: [fromClubId], references: [id])
-  toClubId    Int?
-  toClub      Club?        @relation("TransferTo", fields: [toClubId], references: [id])
-  date        DateTime
-  fee         Float? // null = 비공개·정보 없음
-  currency    String? // 예: EUR, GBP
-  type        TransferType
-  sourceUrl   String // 필수: 구단 공식 발표 등
-  sourceName  String
+  id         Int          @id @default(autoincrement())
+  playerId   Int
+  player     Player       @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  fromClubId Int?
+  fromClub   Club?        @relation("TransferFrom", fields: [fromClubId], references: [id])
+  toClubId   Int?
+  toClub     Club?        @relation("TransferTo", fields: [toClubId], references: [id])
+  date       DateTime
+  fee        Float? // null = 비공개·정보 없음
+  currency   String? // 예: EUR, GBP
+  type       TransferType
+  sourceUrl  String // 필수: 구단 공식 발표 등
+  sourceName String
 
   @@index([playerId])
 }
@@ -233,47 +233,48 @@ model Valuation {
 }
 
 model Match {
-  id         Int      @id @default(autoincrement())
-  fplFixtureId Int?   @unique
-  apiFootballFixtureId Int? @unique
-  date       DateTime
-  gameweek   Int? // 라운드
-  homeClubId Int
-  homeClub   Club     @relation("HomeClub", fields: [homeClubId], references: [id])
-  awayClubId Int
-  awayClub   Club     @relation("AwayClub", fields: [awayClubId], references: [id])
-  homeScore  Int?
-  awayScore  Int?
-  finished   Boolean  @default(false)
+  id                   Int      @id @default(autoincrement())
+  fplFixtureId         Int?     @unique
+  apiFootballFixtureId Int?     @unique
+  date                 DateTime
+  gameweek             Int? // 라운드
+  homeClubId           Int
+  homeClub             Club     @relation("HomeClub", fields: [homeClubId], references: [id])
+  awayClubId           Int
+  awayClub             Club     @relation("AwayClub", fields: [awayClubId], references: [id])
+  homeScore            Int?
+  awayScore            Int?
+  finished             Boolean  @default(false)
 
-  stats PlayerMatchStat[]
+  stats   PlayerMatchStat[]
   ratings MatchRating[]
+  thread  Post? // 승부예측 댓글방 (Phase 11)
 
   @@index([date])
 }
 
 model PlayerMatchStat {
-  id            Int     @id @default(autoincrement())
-  playerId      Int
-  player        Player  @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  matchId       Int
-  match         Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
-  source        String // fpl | api-football
-  minutes       Int     @default(0)
-  goals         Int     @default(0)
-  assists       Int     @default(0)
-  shots         Int?
-  xg            Float?
-  xa            Float?
-  yellowCards   Int     @default(0)
-  redCards      Int     @default(0)
-  extra         String? // 소스별 추가 필드 JSON 문자열 (SQLite 호환)
+  id             Int      @id @default(autoincrement())
+  playerId       Int
+  player         Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  matchId        Int
+  match          Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  source         String // fpl | api-football
+  minutes        Int      @default(0)
+  goals          Int      @default(0)
+  assists        Int      @default(0)
+  shots          Int?
+  xg             Float?
+  xa             Float?
+  yellowCards    Int      @default(0)
+  redCards       Int      @default(0)
+  extra          String? // 소스별 추가 필드 JSON 문자열 (SQLite 호환)
   // Phase 1c 추가 (FPL element-summary 의 was_home·opponent_team). api-football 행은 비어 있을 수 있다
   wasHome        Boolean?
   clubId         Int? // 이 경기에서 뛴 팀
-  club           Club?   @relation("MatchStatClub", fields: [clubId], references: [id])
+  club           Club?    @relation("MatchStatClub", fields: [clubId], references: [id])
   opponentClubId Int? // 상대 팀
-  opponentClub   Club?   @relation("MatchStatOpponent", fields: [opponentClubId], references: [id])
+  opponentClub   Club?    @relation("MatchStatOpponent", fields: [opponentClubId], references: [id])
 
   @@unique([playerId, matchId, source])
   @@index([matchId])
@@ -295,16 +296,16 @@ model Issue {
 }
 
 model Photo {
-  id          Int      @id @default(autoincrement())
-  playerId    Int      @unique
-  player      Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  imageUrl    String
-  author      String // 촬영자
-  license     String // CC0 1.0 | CC BY x.x | CC BY-SA x.x | Public domain 만 허용
-  licenseUrl  String?
-  fileName    String // 커먼즈 파일명
-  sourcePageUrl String // 커먼즈 원본 페이지
-  checkedAt   DateTime // 라이선스 확인일
+  id             Int       @id @default(autoincrement())
+  playerId       Int       @unique
+  player         Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  imageUrl       String
+  author         String // 촬영자
+  license        String // CC0 1.0 | CC BY x.x | CC BY-SA x.x | Public domain 만 허용
+  licenseUrl     String?
+  fileName       String // 커먼즈 파일명
+  sourcePageUrl  String // 커먼즈 원본 페이지
+  checkedAt      DateTime // 라이선스 확인일
   // Phase 9 사진 "먼저 내리기" (삭제 요청 대응). 값이 있으면 화면 조회 함수는 사진 대신 null(이니셜 아바타)을 돌려준다.
   // 주간 사진 갱신·사진 고르기 스크립트는 내린 선수의 행을 고치거나 지우지 않는다 (되돌리기는 운영자만).
   takenDownAt    DateTime?
@@ -313,12 +314,12 @@ model Photo {
 }
 
 model SourceLog {
-  id         Int      @id @default(autoincrement())
-  source     String // fpl | wikidata | commons | api-football | football-data | reep | premierleague(구단 배지 이미지)
-  endpoint   String
-  calledAt   DateTime @default(now())
-  status     Int // HTTP 상태 코드 (네트워크 오류는 0)
-  cached     Boolean  @default(false)
+  id       Int      @id @default(autoincrement())
+  source   String // fpl | wikidata | commons | api-football | football-data | reep | premierleague(구단 배지 이미지)
+  endpoint String
+  calledAt DateTime @default(now())
+  status   Int // HTTP 상태 코드 (네트워크 오류는 0)
+  cached   Boolean  @default(false)
 
   @@index([source, calledAt])
 }
@@ -327,34 +328,34 @@ model SourceLog {
 // 백분위 비교군(같은 포지션 + 최소 출전시간)을 리그 전체 기준으로 계산하기 위한 테이블.
 // 시드 대상이 아닌 선수도 들어 있으므로 Player 와 FK 로 묶지 않고 fplId 로 연결한다.
 model FplSeasonStat {
-  id             Int      @id @default(autoincrement())
-  season         String // 예: 2026/27
-  fplId          Int
-  fplCode        Int
-  webName        String
-  firstName      String
-  secondName     String
-  fplTeamId      Int
-  position       Position
-  status         String // FPL status: a(가용) d(불확실) i(부상) s(징계) u(이적·임대) n(자격 없음)
-  minutes        Int
-  starts         Int
-  goals          Int
-  assists        Int
-  xg             Float
-  xa             Float
-  xgi            Float
-  yellowCards    Int
-  redCards       Int
-  cleanSheets    Int
-  goalsConceded  Int
-  saves          Int
-  tackles        Int?
-  recoveries     Int?
+  id                            Int       @id @default(autoincrement())
+  season                        String // 예: 2026/27
+  fplId                         Int
+  fplCode                       Int
+  webName                       String
+  firstName                     String
+  secondName                    String
+  fplTeamId                     Int
+  position                      Position
+  status                        String // FPL status: a(가용) d(불확실) i(부상) s(징계) u(이적·임대) n(자격 없음)
+  minutes                       Int
+  starts                        Int
+  goals                         Int
+  assists                       Int
+  xg                            Float
+  xa                            Float
+  xgi                           Float
+  yellowCards                   Int
+  redCards                      Int
+  cleanSheets                   Int
+  goalsConceded                 Int
+  saves                         Int
+  tackles                       Int?
+  recoveries                    Int?
   clearancesBlocksInterceptions Int?
-  defensiveContribution Int?
-  birthDate      DateTime?
-  snapshotAt     DateTime // bootstrap-static 응답을 받은 시각
+  defensiveContribution         Int?
+  birthDate                     DateTime?
+  snapshotAt                    DateTime // bootstrap-static 응답을 받은 시각
 
   @@unique([season, fplId])
   @@index([season, position, minutes])
@@ -366,33 +367,33 @@ model FplSeasonStat {
 // - FPL 이 그 시즌에 집계하지 않은 지표는 0 이 아니라 null 로 저장한다:
 //   xG·xA·xGI·선발은 2022/23 부터, 수비 기여는 2024/25 부터, 태클·볼 회수·CBI 는 2025/26 부터.
 model PlayerSeasonHistory {
-  id             Int     @id @default(autoincrement())
-  playerId       Int
-  player         Player  @relation(fields: [playerId], references: [id], onDelete: Cascade)
-  season         String // 예: 2025/26
-  source         String  @default("fpl")
-  fplCode        Int // FPL element_code
-  minutes        Int
-  starts         Int?
-  goals          Int
-  assists        Int
-  xg             Float?
-  xa             Float?
-  xgi            Float?
-  cleanSheets    Int
-  goalsConceded  Int
-  ownGoals       Int
-  penaltiesSaved Int
-  penaltiesMissed Int
-  yellowCards    Int
-  redCards       Int
-  saves          Int
-  bonus          Int
-  totalPoints    Int
-  tackles        Int?
-  recoveries     Int?
+  id                            Int    @id @default(autoincrement())
+  playerId                      Int
+  player                        Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  season                        String // 예: 2025/26
+  source                        String @default("fpl")
+  fplCode                       Int // FPL element_code
+  minutes                       Int
+  starts                        Int?
+  goals                         Int
+  assists                       Int
+  xg                            Float?
+  xa                            Float?
+  xgi                           Float?
+  cleanSheets                   Int
+  goalsConceded                 Int
+  ownGoals                      Int
+  penaltiesSaved                Int
+  penaltiesMissed               Int
+  yellowCards                   Int
+  redCards                      Int
+  saves                         Int
+  bonus                         Int
+  totalPoints                   Int
+  tackles                       Int?
+  recoveries                    Int?
   clearancesBlocksInterceptions Int?
-  defensiveContribution Int?
+  defensiveContribution         Int?
 
   @@unique([playerId, season, source])
   @@index([season])
@@ -467,28 +468,28 @@ enum UserStatus {
 
 // 회원. 화면에는 닉네임만 보인다. 메일은 로그인에만 쓰고 어떤 화면 함수도 돌려주지 않는다.
 model User {
-  id              Int        @id @default(autoincrement())
-  email           String     @unique // 소문자로 저장
-  passwordHash    String // argon2id (@node-rs/argon2). 원문 비밀번호는 저장·기록하지 않는다
-  nickname        String     @unique
+  id                Int        @id @default(autoincrement())
+  email             String     @unique // 소문자로 저장
+  passwordHash      String // argon2id (@node-rs/argon2). 원문 비밀번호는 저장·기록하지 않는다
+  nickname          String     @unique
   nicknameChangedAt DateTime? // 마지막으로 닉네임을 바꾼 시각 (30일에 1번, 메인 기본값)
-  ageConfirmedAt  DateTime // 가입 때 "만 14세 이상입니다" 확인 시각 (만 14세 미만 가입 막음)
-  termsAgreedAt   DateTime // 이용약관 동의 시각
-  privacyAgreedAt DateTime // 개인정보처리방침 동의 시각
-  termsVersion    String // 동의한 약관·방침 판 (lib/community/config.ts TERMS_VERSION)
-  status          UserStatus @default(active)
-  suspendedUntil  DateTime?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  ageConfirmedAt    DateTime // 가입 때 "만 14세 이상입니다" 확인 시각 (만 14세 미만 가입 막음)
+  termsAgreedAt     DateTime // 이용약관 동의 시각
+  privacyAgreedAt   DateTime // 개인정보처리방침 동의 시각
+  termsVersion      String // 동의한 약관·방침 판 (lib/community/config.ts TERMS_VERSION)
+  status            UserStatus @default(active)
+  suspendedUntil    DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 
-  accounts    UserAccount[]
-  sessions    UserSession[]
-  posts       Post[]
-  comments    Comment[]
-  judgments   EvidenceJudgment[]
-  likes       Like[]
-  ratings     MatchRating[]
-  reports     Report[]
+  accounts  UserAccount[]
+  sessions  UserSession[]
+  posts     Post[]
+  comments  Comment[]
+  judgments EvidenceJudgment[]
+  likes     Like[]
+  ratings   MatchRating[]
+  reports   Report[]
 }
 
 // 소셜 로그인(카카오·네이버·구글) 연결 자리. 환경 변수가 있을 때만 켠다 (지금은 비어 있음).
@@ -556,6 +557,9 @@ model Post {
   officialLinks     String? // 공식 출처 링크 JSON 배열 (최대 3개, 공식 도메인만)
   acceptedCommentId Int? // 질문 답변 채택
   similarityKey     String // 비슷한 글 검사용 정규화 글자 (공백·기호 제거, 앞 500자)
+  // Phase 11: 승부예측 댓글방. 값이 있으면 그 경기의 "예측 토론" 글(운영자 글, 게시판 목록에는 나오지 않음). 경기당 1개.
+  matchId           Int?          @unique
+  match             Match?        @relation(fields: [matchId], references: [id], onDelete: Cascade)
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
@@ -756,10 +760,10 @@ model AuthAttempt {
 
 // 운영자 세션 (운영자는 1명, 비밀번호 해시는 환경 변수 ADMIN_PASSWORD_HASH). 30분 쉬면 만료.
 model AdminSession {
-  id         Int      @id @default(autoincrement())
-  tokenHash  String   @unique
-  createdAt  DateTime @default(now())
-  lastSeenAt DateTime @default(now())
+  id         Int       @id @default(autoincrement())
+  tokenHash  String    @unique
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
   expiresAt  DateTime // 최대 유지 시각 (로그인 + 12시간)
   endedAt    DateTime? // 로그아웃·시간 초과
 }

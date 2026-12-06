@@ -12,5 +12,8 @@ export const SQUAD_EXCLUDED_FPL_STATUS = ["u", "n"] as const;
 
 /** FPL 상태로 1군 스쿼드 소속인지. 상태를 모르면(null) 소속으로 본다. */
 export function isSquadMember(fplStatus: string | null | undefined): boolean {
-  return !fplStatus || !(SQUAD_EXCLUDED_FPL_STATUS as readonly string[]).includes(fplStatus);
+  return (
+    !fplStatus ||
+    !(SQUAD_EXCLUDED_FPL_STATUS as readonly string[]).includes(fplStatus)
+  );
 }

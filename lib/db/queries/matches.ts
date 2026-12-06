@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/db/client";
 
 export interface MatchRow {
+  id: number;
   date: Date;
   finished: boolean;
   homeScore: number | null;
@@ -29,6 +30,7 @@ export async function listMatchesBetween(
     where: { date: { gte: new Date(fromIso), lt: new Date(toIso) } },
     orderBy: { date: "asc" },
     select: {
+      id: true,
       date: true,
       finished: true,
       homeScore: true,
@@ -44,6 +46,7 @@ const clubSel = {
   select: { nameKo: true, shortName: true, color: true },
 } as const;
 const matchSel = {
+  id: true,
   date: true,
   finished: true,
   homeScore: true,
