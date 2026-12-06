@@ -8,20 +8,28 @@ import { FieldError } from "./AuthForms";
 
 export function NicknameForm({ current, blockedNote }: { current: string; blockedNote: string | null }) {
   const [state, dispatch, pending] = useActionState<AccountFormState, FormData>(changeNicknameAction, { status: "idle" });
-  const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const error = state.status === "error" ? (state.fieldErrors.nickname ?? null) : null;
+  const okBox =
+    state.status === "ok" ? (
+      <p role="status" className="cm-okbox mb-3" data-testid="nickname-ok">
+        {state.message}
+      </p>
+    ) : null;
 
   useEffect(() => {
     if (state.status === "error") inputRef.current?.focus();
-    if (state.status === "ok") setValue("");
   }, [state]);
 
+  // 바꾼 뒤에는 화면이 다시 그려지며 30일 안내로 바뀐다. 성공 문장은 그 위에 남긴다.
   if (blockedNote) {
     return (
-      <p className="cm-note" data-testid="nickname-blocked">
-        {blockedNote}
-      </p>
+      <>
+        {okBox}
+        <p className="cm-note" data-testid="nickname-blocked">
+          {blockedNote}
+        </p>
+      </>
     );
   }
   return (
@@ -35,8 +43,6 @@ export function NicknameForm({ current, blockedNote }: { current: string; blocke
           className="cm-input"
           autoComplete="nickname"
           placeholder={current}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
           maxLength={COMMUNITY_LIMITS.nicknameMax * 2}
           aria-invalid={error ? true : undefined}
           aria-describedby={["nick-hint", error ? "nick-error" : null].filter(Boolean).join(" ")}
@@ -52,12 +58,8 @@ export function NicknameForm({ current, blockedNote }: { current: string; blocke
           {state.message}
         </p>
       ) : null}
-      {state.status === "ok" ? (
-        <p role="status" className="cm-okbox mb-3" data-testid="nickname-ok">
-          {state.message}
-        </p>
-      ) : null}
-      <button type="submit" className="cm-btn" disabled={pending || !value.trim()}>
+      {okBox}
+      <button type="submit" className="cm-btn" disabled={pending}>
         {pending ? "바꾸는 중…" : "닉네임 바꾸기"}
       </button>
     </form>
