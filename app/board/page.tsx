@@ -82,7 +82,7 @@ async function BoardList({
       clubId: club ?? undefined,
       playerId: player ?? undefined,
       page,
-      pageSize: 20,
+      pageSize: 10,
       viewerId: viewer?.id ?? null,
     }),
     loadTagOptions(),

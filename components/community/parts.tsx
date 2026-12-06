@@ -257,6 +257,7 @@ export function Pager({
   const pages = Array.from({ length: Math.min(5, last) }, (_, i) => from + i);
   return (
     <nav className="cm-pager" aria-label="쪽">
+      {page > 1 ? <Link href={hrefFor(1)}>처음</Link> : null}
       {page > 1 ? <Link href={hrefFor(page - 1)}>이전</Link> : null}
       {pages.map((p) => (
         <Link
@@ -268,6 +269,7 @@ export function Pager({
         </Link>
       ))}
       {page < last ? <Link href={hrefFor(page + 1)}>다음</Link> : null}
+      {page < last ? <Link href={hrefFor(last)}>마지막</Link> : null}
     </nav>
   );
 }

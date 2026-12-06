@@ -5,13 +5,19 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { listPosts } from "@/lib/community/posts";
-import { BoardHead, NoteHow, Pager, PostRow } from "@/components/community/parts";
+import {
+  BoardHead,
+  NoteHow,
+  Pager,
+  PostRow,
+} from "@/components/community/parts";
 import { pickParam, positiveInt } from "@/components/community/format";
 import { requestMember } from "@/components/community/data";
 
 export const metadata: Metadata = {
   title: "게시판 · 분석 노트",
-  description: "주장마다 터치라인 수치를 근거 카드로 붙이는 글. 읽은 사람이 근거가 충분한지 판정합니다.",
+  description:
+    "주장마다 터치라인 수치를 근거 카드로 붙이는 글. 읽은 사람이 근거가 충분한지 판정합니다.",
 };
 
 const SORTS = [
@@ -37,36 +43,63 @@ const href = (sort: Sort, label: LabelFilter, page = 1) => {
   return s ? `/board/notes?${s}` : "/board/notes";
 };
 
-async function NoteList({ searchParams }: { searchParams: PageProps<"/board/notes">["searchParams"] }) {
+async function NoteList({
+  searchParams,
+}: {
+  searchParams: PageProps<"/board/notes">["searchParams"];
+}) {
   const sp = await searchParams;
   const viewer = await requestMember();
   const now = new Date();
-  const sort = pickParam(sp.sort, SORTS.map((s) => s.value), "evidence");
-  const label = pickParam(sp.label, LABEL_FILTERS.map((l) => l.value), "all");
+  const sort = pickParam(
+    sp.sort,
+    SORTS.map((s) => s.value),
+    "evidence",
+  );
+  const label = pickParam(
+    sp.label,
+    LABEL_FILTERS.map((l) => l.value),
+    "all",
+  );
   const page = positiveInt(sp.page) ?? 1;
   const list = await listPosts(prisma, {
     kind: "note",
     sort,
     label: label === "all" ? undefined : label,
     page,
-    pageSize: 20,
+    pageSize: 10,
     viewerId: viewer?.id ?? null,
   });
   return (
-    <section className="card col-span-12 board:col-span-8" aria-labelledby="notes-list">
+    <section
+      className="card col-span-12 board:col-span-8"
+      aria-labelledby="notes-list"
+    >
       <h2 id="notes-list" className="sr-only">
         노트 목록
       </h2>
       <nav className="cm-seg mb-1" aria-label="정렬">
         {SORTS.map((s) => (
-          <Link key={s.value} href={href(s.value, label)} aria-current={sort === s.value ? "true" : undefined}>
+          <Link
+            key={s.value}
+            href={href(s.value, label)}
+            aria-current={sort === s.value ? "true" : undefined}
+          >
             {s.label}
           </Link>
         ))}
       </nav>
-      <nav className="cm-seg mb-1" aria-label="라벨 걸러 보기" data-testid="note-label-filter">
+      <nav
+        className="cm-seg mb-1"
+        aria-label="라벨 걸러 보기"
+        data-testid="note-label-filter"
+      >
         {LABEL_FILTERS.map((l) => (
-          <Link key={l.value} href={href(sort, l.value)} aria-current={label === l.value ? "true" : undefined}>
+          <Link
+            key={l.value}
+            href={href(sort, l.value)}
+            aria-current={label === l.value ? "true" : undefined}
+          >
             {l.label}
           </Link>
         ))}
@@ -90,7 +123,12 @@ async function NoteList({ searchParams }: { searchParams: PageProps<"/board/note
               : "아직 노트가 없습니다. 근거 카드를 붙여 첫 노트를 남겨 주세요."}
         </p>
       )}
-      <Pager page={list.page} total={list.total} pageSize={list.pageSize} hrefFor={(p) => href(sort, label, p)} />
+      <Pager
+        page={list.page}
+        total={list.total}
+        pageSize={list.pageSize}
+        hrefFor={(p) => href(sort, label, p)}
+      />
     </section>
   );
 }
@@ -108,10 +146,20 @@ export default function NotesPage(props: PageProps<"/board/notes">) {
           </Link>
         }
       />
-      <Suspense fallback={<div className="card col-span-12 h-60 animate-pulse board:col-span-8" aria-busy="true" />}>
+      <Suspense
+        fallback={
+          <div
+            className="card col-span-12 h-60 animate-pulse board:col-span-8"
+            aria-busy="true"
+          />
+        }
+      >
         <NoteList searchParams={props.searchParams} />
       </Suspense>
-      <aside className="card col-span-12 board:col-span-4 board:self-start" aria-labelledby="notes-how">
+      <aside
+        className="card col-span-12 board:col-span-4 board:self-start"
+        aria-labelledby="notes-how"
+      >
         <h2 id="notes-how" className="m-0 mb-3 text-[16px] font-bold">
           분석 노트는 이렇게 다릅니다
         </h2>
@@ -127,7 +175,11 @@ export default function NotesPage(props: PageProps<"/board/notes">) {
             <span>배팅·광고 링크, 도배, 개인정보</span>
           </li>
         </ul>
-        <p className="cm-note mt-4">근거 카드의 수치는 터치라인 분석 규칙(같은 포지션·최소 출전시간)을 그대로 따릅니다. 표본 부족이면 카드에도 &quot;표본 부족&quot;이 붙습니다.</p>
+        <p className="cm-note mt-4">
+          근거 카드의 수치는 터치라인 분석 규칙(같은 포지션·최소 출전시간)을
+          그대로 따릅니다. 표본 부족이면 카드에도 &quot;표본 부족&quot;이
+          붙습니다.
+        </p>
       </aside>
     </div>
   );
