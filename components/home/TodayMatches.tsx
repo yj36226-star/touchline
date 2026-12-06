@@ -50,7 +50,7 @@ export function TodayMatchList({
                     <time dateTime={m.date.toISOString()} className="font-num">
                       {kstTime(m.date)}
                     </time>
-                    {" 킥오프 · "}
+                    {" · "}
                     {status}
                   </p>
                 </div>
