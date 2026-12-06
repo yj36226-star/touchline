@@ -144,7 +144,7 @@ export function TakedownForm({ clubs, players }: { clubs: TakedownClubOption[]; 
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="예: 문의 #12 권리자 삭제 요청 — 확인 전 먼저 내림"
-          required
+          aria-required="true"
         />
       </div>
       <button type="submit" className="cm-btn warnb" disabled={pending}>
@@ -194,7 +194,7 @@ function RestoreRow({ row }: { row: TakedownRowView }) {
             <label htmlFor={`${uid}-r`}>
               되돌리는 사유 <span className="cm-opt">필수</span>
             </label>
-            <input id={`${uid}-r`} className="cm-input" value={reason} onChange={(e) => setReason(e.target.value)} required />
+            <input id={`${uid}-r`} className="cm-input" value={reason} onChange={(e) => setReason(e.target.value)} aria-required="true" />
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="cm-btn sm" disabled={pending}>
