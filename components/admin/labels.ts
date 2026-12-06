@@ -35,4 +35,10 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   admin_locked: "운영자 잠금",
   admin_logout: "운영자 로그아웃",
   admin_timeout: "운영자 자동 로그아웃",
+  member_nickname: "회원 닉네임 바꿈",
+  member_withdraw: "회원 탈퇴",
+  crest_takedown: "엠블럼 먼저 내리기",
+  crest_restore: "엠블럼 되돌리기",
+  photo_takedown: "선수 사진 먼저 내리기",
+  photo_restore: "선수 사진 되돌리기",
 };

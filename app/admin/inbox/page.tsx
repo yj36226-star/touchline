@@ -1,5 +1,6 @@
 // 문의 함 (/admin/inbox, 시안 admin/a-inbox.html). 문의하기 양식(ContactMessage)으로 받은 것.
-// 답장 메일은 가린 값(e•••@example.com)만 보인다. 엠블럼·사진 삭제 요청은 "먼저 내리고 나중에 확인".
+// 답장 메일은 가린 값(e•••@example.com)만 보인다. 엠블럼·사진 삭제 요청은 "먼저 내리고 나중에 확인":
+// 삭제 요청 문의에는 "먼저 내리기" 버튼(DB 내림 표시, 사유 필수)과 지금 내려 둔 목록·되돌리기를 둔다(Phase 9 보충).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -12,6 +13,12 @@ import { ContactEditor } from "@/components/admin/ContactEditor";
 import { AUDIT_ACTION_LABELS } from "@/components/admin/labels";
 import { TextBody } from "@/components/community/parts";
 import { formatDateTime, pickParam, positiveInt, relativeTime } from "@/components/community/format";
+import { TakedownForm, TakedownList, type TakedownRowView } from "@/components/admin/TakedownForms";
+import { listTakedowns } from "@/lib/community/takedown";
+import { getLeagueClubData } from "@/lib/db/queries/clubs";
+import { listPlayers } from "@/lib/db/queries/players";
+import { crestPath } from "@/lib/view-models/crests";
+import type { AdminViewer } from "@/lib/community/adminAuth";
 
 export const metadata: Metadata = { title: "문의 함" };
 
@@ -112,18 +119,7 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/inbox">
               <div className="cm-msg" data-testid="contact-body">
                 <TextBody segments={c.bodySegments} />
               </div>
-              {c.kind === "takedown" ? (
-                <div className="cm-warnbox mt-3" data-testid="takedown-box">
-                  <b>권리자 삭제 요청 — 먼저 내리고 나중에 확인합니다.</b>
-                  <ol className="m-0 mt-1 pl-5">
-                    <li>
-                      엠블럼: 터미널에서 <code className="font-mono">npm run crests:takedown -- 구단약칭 &quot;사유&quot;</code> → 색상 칩으로 바뀝니다.
-                    </li>
-                    <li>선수 사진: 아직 버튼·명령이 없습니다. 데이터 담당에게 해당 선수 사진 내리기를 요청해 주세요(이니셜 아바타로 바뀜).</li>
-                    <li>내린 뒤 상태를 &quot;확인 중&quot;으로 두고 메모에 내린 시각·대상을 적어 주세요.</li>
-                  </ol>
-                </div>
-              ) : null}
+              {c.kind === "takedown" ? <TakedownPanel admin={admin} contactId={c.id} /> : null}
               <ContactEditor key={c.id} id={c.id} status={c.status} note={c.adminNote} hasEmail={c.maskedEmail !== null} />
               {c.history.length ? (
                 <>
@@ -147,6 +143,55 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/admin/inbox">
         </section>
       </div>
     </AdminFrame>
+  );
+}
+
+/** 삭제 요청 문의: 엠블럼·선수 사진 먼저 내리기 + 내려 둔 목록(되돌리기) */
+async function TakedownPanel({ admin, contactId }: { admin: AdminViewer; contactId: number }) {
+  const [league, players, downs] = await Promise.all([getLeagueClubData(), listPlayers(), listTakedowns(prisma, admin)]);
+  if (!downs.ok) return <p className="cm-warnbox mt-3">{downs.message}</p>;
+  const downCrests = new Set(downs.data.crests.map((c) => c.shortName));
+  // 엠블럼 파일이 있고 아직 안 내린 구단만 (리그 20개 구단 — 경기 행에 상대 구단 엠블럼도 나온다)
+  const clubs = league.clubs
+    .filter((c) => crestPath(c.shortName) !== null && !downCrests.has(c.shortName))
+    .map((c) => ({ shortName: c.shortName, nameKo: c.nameKo }))
+    .sort((a, b) => a.nameKo.localeCompare(b.nameKo, "ko"));
+  // 사진이 보이는 선수만 (내린 사진은 조회 함수가 이미 null)
+  const photoPlayers = players
+    .filter((p) => p.photo !== null)
+    .map((p) => ({ slug: p.slug, name: p.nameKo ?? p.nameEn, clubName: p.currentClub?.nameKo ?? null }))
+    .sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  const rows: TakedownRowView[] = [
+    ...downs.data.crests.map((c) => ({
+      kind: "crest" as const,
+      key: c.shortName,
+      title: c.nameKo,
+      detail: c.shortName,
+      when: formatDateTime(c.takenDownAt),
+      reason: c.reason,
+      by: c.by,
+    })),
+    ...downs.data.photos.map((p) => ({
+      kind: "photo" as const,
+      key: p.slug,
+      title: p.name,
+      detail: p.fileName,
+      when: formatDateTime(p.takenDownAt),
+      reason: p.reason,
+      by: p.by,
+    })),
+  ];
+  return (
+    <div className="cm-warnbox mt-3" data-testid="takedown-box">
+      <b>권리자 삭제 요청 — 먼저 내리고 나중에 확인합니다 (문의 #{contactId}).</b>
+      <p className="m-0 mt-1">
+        내리면 화면에서 엠블럼은 색상 칩, 선수 사진은 이니셜 아바타로 바로 바뀝니다. 파일은 저장소에 남으니, 확인 뒤 완전히 지우려면 다음 배포 전에 터미널 명령(
+        <code className="font-mono">npm run crests:takedown</code>)을 씁니다.
+      </p>
+      <TakedownForm clubs={clubs} players={photoPlayers} />
+      <h3 className="m-0 mt-5 text-[14px] font-bold">지금 내려 둔 것</h3>
+      <TakedownList rows={rows} />
+    </div>
   );
 }
 
