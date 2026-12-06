@@ -100,11 +100,14 @@ export async function improvePhotos(
 ): Promise<{ misses: PhotoMiss[]; results: ImproveResult[] }> {
   const today = opts.today ?? new Date();
   const client = opts.client ?? createPhotoCandidateClient(ctx.http);
-  const players = await ctx.db.player.findMany({
+  const allPlayers = await ctx.db.player.findMany({
     where: opts.playerIds ? { id: { in: opts.playerIds } } : undefined,
     include: { currentClub: true, photo: true, stints: { include: { club: true } } },
     orderBy: { slug: "asc" },
   });
+  // 운영자가 내린 사진은 다시 고르지 않는다 (Phase 9 보충: 삭제 요청 대응, 되돌리기는 운영자만)
+  const players = allPlayers.filter((p) => !p.photo?.takenDownAt);
+  for (const p of allPlayers) if (p.photo?.takenDownAt) ctx.log.info("photos", `${p.slug}: 운영자가 내린 사진 → 건너뜀`);
   const qids = players.map((p) => p.wikidataQid).filter((q): q is string => !!q);
 
   let p18 = opts.p18;
@@ -241,7 +244,7 @@ export async function improvePhotos(
       });
       ctx.log.count("photos");
     } else {
-      await ctx.db.photo.deleteMany({ where: { playerId: p.id } });
+      await ctx.db.photo.deleteMany({ where: { playerId: p.id, takenDownAt: null } });
       misses.push({ playerId: p.id, reason: r.why });
     }
     const after = chosen?.fileName ?? null;

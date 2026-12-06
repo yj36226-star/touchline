@@ -56,7 +56,7 @@ export async function saveContact(db: Db, input: ContactInput, ipHash: string) {
 
 export async function listContacts(db: Db, opts: { limit: number; includeDone: boolean }) {
   return db.contactMessage.findMany({
-    where: opts.includeDone ? {} : { status: "received" },
+    where: opts.includeDone ? {} : { status: { not: "done" } }, // 새 문의·확인 중·답장함 (Phase 9 에서 상태가 4단계로 늘었다)
     orderBy: { createdAt: "desc" },
     take: opts.limit,
     select: { id: true, kind: true, subject: true, body: true, pageUrl: true, replyEmail: true, status: true, createdAt: true, handledAt: true },

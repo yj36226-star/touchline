@@ -25,9 +25,12 @@
     "crests:takedown": "tsx scripts/crests.ts takedown",
     "contact:list": "tsx scripts/contact.ts list",
     "contact:done": "tsx scripts/contact.ts done",
-    "photos:improve": "tsx scripts/photos-improve.ts"
+    "admin:hash": "tsx scripts/admin-hash.ts",
+    "photos:improve": "tsx scripts/photos-improve.ts",
+    "photos:takedown": "tsx scripts/photos-takedown.ts"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.10",

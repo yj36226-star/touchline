@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import type { Analysis, ClubChip as ClubChipData } from "@/lib/view-models/common";
 import { crestPath } from "@/lib/view-models/crests";
+import { listTakenDownCrestShortNames } from "@/lib/db/queries/clubs";
 
 /** 섹션 카드: 제목(h2) + 오른쪽 보조 문구 */
 export function SectionCard({
@@ -101,16 +102,20 @@ export function SampleBadge({ title }: { title?: string }) {
  * 구단 표시 기호: 엠블럼이 있으면 엠블럼(장식, 옆에 구단 이름이 있으므로 alt=""), 없으면 색상 칩.
  * 엠블럼은 색·모양을 바꾸지 않는다(상표 변형 금지). 칩은 엠블럼 상자 안 가운데에 둬 이름 시작 위치를 맞춘다.
  */
-export function ClubMark({
-  club,
-  size,
-  chipSize,
-}: {
+type ClubMarkProps = {
   club: Pick<ClubChipData, "shortName" | "color">;
   size: 16 | 20 | 24 | 28 | 32 | 40 | 48 | 64;
   chipSize?: 12 | 16;
-}) {
-  const src = crestPath(club.shortName);
+};
+
+/** 운영자가 DB 에서 "먼저 내린" 엠블럼은 색상 칩으로 (Phase 9 보충, 'use cache' 태그 clubs → 내리기 액션이 updateTag) */
+export async function ClubMark(props: ClubMarkProps) {
+  return <ClubMarkView {...props} takenDown={await listTakenDownCrestShortNames()} />;
+}
+
+/** ClubMark 의 그리기 부분 (동기). takenDown = 내린 구단 약칭 목록 */
+export function ClubMarkView({ club, size, chipSize, takenDown }: ClubMarkProps & { takenDown?: readonly string[] }) {
+  const src = crestPath(club.shortName, takenDown);
   if (src) {
     // 어두운 바탕에서 남색·검정 엠블럼(토트넘·뉴캐슬·풀럼 등)이 묻히지 않게 모든 엠블럼을 같은 밝은 받침 위에 둔다.
     // 받침 크기는 size 그대로라 줄 맞춤이 바뀌지 않는다. 엠블럼 자체 색·모양은 그대로(상표 변형 금지).

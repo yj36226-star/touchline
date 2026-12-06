@@ -70,6 +70,11 @@ model Club {
   fplTeamId  Int?    @unique
   wikidataQid String? @unique
   apiFootballTeamId Int? @unique
+  // Phase 9 엠블럼 "먼저 내리기" (운영자 문의 함 버튼). 배포 뒤에는 서버가 파일을 못 바꿀 수 있어 DB 에 표시한다.
+  // 값이 있으면 화면은 엠블럼 대신 색상 칩. crests 스크립트는 이 칸을 건드리지 않고, 내린 구단은 ClubCrest 행을 만들지 않는다.
+  crestTakenDownAt    DateTime?
+  crestTakedownReason String?
+  crestTakedownBy     String? // 처리한 운영자 이름 (ADMIN_NAME) 또는 "터미널"
 
   players         Player[]       @relation("CurrentClub")
   stints          CareerStint[]
@@ -84,6 +89,8 @@ model Club {
   events          CareerEvent[]
   // Phase 4d 추가
   crest           ClubCrest?
+  // Phase 9 게시판
+  postTags        PostTag[]
 }
 
 // 구단 엠블럼 (Phase 4d, 2026-12-05 사용자 결정: 구단 엠블럼 허용·상표권 위험 감수, 리그 로고 금지).
@@ -165,6 +172,10 @@ model Player {
   photo       Photo?
   seasonHistory PlayerSeasonHistory[]
   events      CareerEvent[]
+  // Phase 9 게시판
+  postTags      PostTag[]
+  evidenceCards EvidenceCard[]
+  matchRatings  MatchRating[]
 
   @@index([currentClubId])
   @@index([position])
@@ -236,6 +247,7 @@ model Match {
   finished   Boolean  @default(false)
 
   stats PlayerMatchStat[]
+  ratings MatchRating[]
 
   @@index([date])
 }
@@ -293,6 +305,11 @@ model Photo {
   fileName    String // 커먼즈 파일명
   sourcePageUrl String // 커먼즈 원본 페이지
   checkedAt   DateTime // 라이선스 확인일
+  // Phase 9 사진 "먼저 내리기" (삭제 요청 대응). 값이 있으면 화면 조회 함수는 사진 대신 null(이니셜 아바타)을 돌려준다.
+  // 주간 사진 갱신·사진 고르기 스크립트는 내린 선수의 행을 고치거나 지우지 않는다 (되돌리기는 운영자만).
+  takenDownAt    DateTime?
+  takedownReason String?
+  takedownBy     String?
 }
 
 model SourceLog {
@@ -411,8 +428,10 @@ enum ContactKind {
 }
 
 enum ContactStatus {
-  received // 접수
-  done // 처리 완료 (답장 메일은 지운다)
+  received // 새 문의
+  reviewing // 확인 중 (Phase 9 운영자 문의 함)
+  replied // 답장함 (Phase 9)
+  done // 종결 (답장 메일은 지운다)
 }
 
 // 문의 (Phase 7). 저장은 서버 액션만(app/contact/actions.ts), 읽기는 npm run contact:list.
@@ -426,9 +445,321 @@ model ContactMessage {
   replyEmail String? // 답장 받을 메일 (선택). 처리 완료(contact:done) 때 지운다
   ipHash     String // HMAC-SHA256(IP). 원문 IP 는 저장하지 않는다
   status     ContactStatus @default(received)
+  adminNote  String? // 운영자끼리만 보는 메모 (Phase 9, 1,000자 이하)
   createdAt  DateTime      @default(now())
   handledAt  DateTime?
 
   @@index([ipHash, createdAt])
   @@index([createdAt])
+}
+
+// ───────────────────────────────────────────────────────────────
+// Phase 9 게시판 (A 태그 토론판 · B 경기 후 평점 · C 분석 노트) + 운영자.
+// 인터페이스: docs/community-interface.md. 서버 코드: lib/community/*.
+// 길이·값 규칙은 zod(lib/community/rules.ts) + 마이그레이션 CHECK 두 겹으로 막는다.
+// ───────────────────────────────────────────────────────────────
+
+enum UserStatus {
+  active
+  suspended // 글쓰기 정지 (suspendedUntil 까지)
+  withdrawn // 쓰지 않음: 탈퇴는 회원 행을 바로 지운다 (withdraw, 개인정보처리방침 "탈퇴 시 바로 삭제")
+}
+
+// 회원. 화면에는 닉네임만 보인다. 메일은 로그인에만 쓰고 어떤 화면 함수도 돌려주지 않는다.
+model User {
+  id              Int        @id @default(autoincrement())
+  email           String     @unique // 소문자로 저장
+  passwordHash    String // argon2id (@node-rs/argon2). 원문 비밀번호는 저장·기록하지 않는다
+  nickname        String     @unique
+  nicknameChangedAt DateTime? // 마지막으로 닉네임을 바꾼 시각 (30일에 1번, 메인 기본값)
+  ageConfirmedAt  DateTime // 가입 때 "만 14세 이상입니다" 확인 시각 (만 14세 미만 가입 막음)
+  termsAgreedAt   DateTime // 이용약관 동의 시각
+  privacyAgreedAt DateTime // 개인정보처리방침 동의 시각
+  termsVersion    String // 동의한 약관·방침 판 (lib/community/config.ts TERMS_VERSION)
+  status          UserStatus @default(active)
+  suspendedUntil  DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  accounts    UserAccount[]
+  sessions    UserSession[]
+  posts       Post[]
+  comments    Comment[]
+  judgments   EvidenceJudgment[]
+  likes       Like[]
+  ratings     MatchRating[]
+  reports     Report[]
+}
+
+// 소셜 로그인(카카오·네이버·구글) 연결 자리. 환경 변수가 있을 때만 켠다 (지금은 비어 있음).
+model UserAccount {
+  id                Int      @id @default(autoincrement())
+  userId            Int
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String // kakao | naver | google
+  providerAccountId String
+  createdAt         DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+// 회원 세션. 원문 토큰은 쿠키에만 있고 DB 에는 SHA-256 해시만 둔다.
+model UserSession {
+  id         Int      @id @default(autoincrement())
+  tokenHash  String   @unique
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+enum PostKind {
+  board // A 태그 토론판
+  note // C 분석 노트
+}
+
+enum PostCategory {
+  discussion // 토론
+  question // 질문
+  column // 칼럼
+}
+
+enum ContentStatus {
+  public // 공개
+  hidden // 가림 (자동 규칙·신고·운영자). 지우지 않고 사유만 보인다
+  deleted // 지움 (운영자만)
+}
+
+enum PostLabel {
+  opinion // 의견 (근거 카드 0개)
+  analysis // 분석 (근거 카드 1개 이상)
+}
+
+model Post {
+  id                Int           @id @default(autoincrement())
+  kind              PostKind
+  category          PostCategory? // board 만. note 는 null
+  title             String
+  body              String
+  status            ContentStatus @default(public)
+  hiddenReason      String? // transfer_rumor_unverified | reports_threshold | personal_info_report | admin
+  label             PostLabel     @default(opinion)
+  isNotice          Boolean       @default(false)
+  authorId          Int? // null = 운영자 글 또는 탈퇴 회원 (byAdmin 으로 구분)
+  byAdmin           Boolean       @default(false) // 운영자 공지 글 (Phase 9 보충: 탈퇴로 authorId 가 비는 글과 구분)
+  author            User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  officialLinks     String? // 공식 출처 링크 JSON 배열 (최대 3개, 공식 도메인만)
+  acceptedCommentId Int? // 질문 답변 채택
+  similarityKey     String // 비슷한 글 검사용 정규화 글자 (공백·기호 제거, 앞 500자)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  tags      PostTag[]
+  comments  Comment[]
+  evidence  EvidenceCard[]
+  judgments EvidenceJudgment[]
+
+  @@index([kind, status, createdAt])
+  @@index([authorId, createdAt])
+}
+
+// 선수·구단 태그 (글당 최대 5개, 빅6 1군·빅6 구단만 — 서버 검사). playerId 와 clubId 중 하나만.
+model PostTag {
+  id       Int     @id @default(autoincrement())
+  postId   Int
+  post     Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  playerId Int?
+  player   Player? @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  clubId   Int?
+  club     Club?   @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, playerId])
+  @@unique([postId, clubId])
+  @@index([playerId])
+  @@index([clubId])
+}
+
+model Comment {
+  id            Int           @id @default(autoincrement())
+  postId        Int
+  post          Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parentId      Int? // 답글이면 부모 댓글 (한 단계만)
+  parent        Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       Comment[]     @relation("CommentReplies")
+  authorId      Int?
+  author        User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body          String
+  status        ContentStatus @default(public)
+  hiddenReason  String?
+  similarityKey String
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  evidence EvidenceCard[]
+
+  @@index([postId, createdAt])
+  @@index([authorId, createdAt])
+}
+
+// 근거 카드 = 터치라인 DB 수치 스냅숏. 사용자는 선수·지표만 고르고, 숫자는 서버가 FplSeasonStat 으로 계산해 채운다.
+// 붙인 순간의 수치로 고정된다 ("지금 수치 보기"는 따로 계산). postId 와 commentId 중 하나만.
+model EvidenceCard {
+  id              Int      @id @default(autoincrement())
+  postId          Int?
+  post            Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId       Int?
+  comment         Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  position        Int // 글 안 순서 (근거1, 근거2 …)
+  playerId        Int
+  player          Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  metricKey       String // lib/analysis MetricKey
+  label           String
+  value           Float?
+  display         String
+  percentile      Int?
+  poolMean        Float?
+  poolMeanDisplay String
+  poolSize        Int
+  poolDescription String
+  minutes         Int
+  lowSample       Boolean
+  ratingWithheld  Boolean
+  season          String
+  asOf            DateTime // 수치 기준일 (FPL 스냅숏 시각)
+  createdAt       DateTime @default(now())
+
+  @@index([postId])
+  @@index([commentId])
+}
+
+enum EvidenceVerdict {
+  sufficient // 근거 충분
+  insufficient // 근거 부족
+}
+
+model EvidenceJudgment {
+  id        Int             @id @default(autoincrement())
+  postId    Int
+  post      Post            @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verdict   EvidenceVerdict
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([postId, userId])
+}
+
+enum ModTarget {
+  post
+  comment
+  rating // 평점의 한 줄 평
+}
+
+// 공감. 대상당 1인 1번.
+model Like {
+  id         Int       @id @default(autoincrement())
+  targetType ModTarget
+  targetId   Int
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+
+  @@unique([targetType, targetId, userId])
+  @@index([targetType, targetId])
+}
+
+// 경기 후 평점 (B). (경기, 선수, 회원) 하나에 1표. 닫히기 전까지 고칠 수 있다.
+// 팬 평점은 분석이 아니다: lib/analysis 는 이 표를 읽지 않는다.
+model MatchRating {
+  id                  Int           @id @default(autoincrement())
+  matchId             Int
+  match               Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  playerId            Int
+  player              Player        @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  userId              Int? // 탈퇴하면 비운다 (평점·한 줄 평은 "탈퇴 회원"으로 남김)
+  user                User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  score               Int // 1~10
+  comment             String? // 한 줄 평 (60자 이하)
+  commentStatus       ContentStatus @default(public)
+  commentHiddenReason String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@unique([matchId, playerId, userId])
+  @@index([matchId, playerId])
+}
+
+enum ReportReason {
+  rumor // 루머·확인 안 된 이적설
+  abuse // 선수·사람 비하
+  privacy // 사생활 침해
+  spam // 광고·배팅·도배
+  personal_info // 개인정보 노출 (1건이면 즉시 가림)
+  other // 기타
+}
+
+enum ReportStatus {
+  open
+  resolved
+}
+
+model Report {
+  id         Int          @id @default(autoincrement())
+  targetType ModTarget
+  targetId   Int
+  reporterId Int? // 신고자가 탈퇴하면 비운다 (신고 기록·자동 가림 근거는 남김)
+  reporter   User?        @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  reason     ReportReason
+  detail     String? // 기타 사유 (200자 이하)
+  status     ReportStatus @default(open)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  @@unique([targetType, targetId, reporterId])
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+// 처리 기록: 누가·언제·왜. 자동 가림(system), 운영자 처리·로그인(admin), 회원 행동 일부(member).
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorType  String // admin | system | member
+  actorName  String // 운영자 이름(ADMIN_NAME) · "자동 규칙" · 회원 id
+  action     String // lib/community/config.ts AUDIT_ACTIONS
+  targetType String?
+  targetId   Int?
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([targetType, targetId])
+  @@index([action, createdAt])
+}
+
+// 로그인 시도 (잠금 계산). 메일·IP 원문 없이 HMAC 해시만.
+model AuthAttempt {
+  id        Int      @id @default(autoincrement())
+  scope     String // admin | member
+  keyHash   String // admin 은 "admin" 의 해시, member 는 메일 해시
+  ipHash    String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([scope, keyHash, createdAt])
+}
+
+// 운영자 세션 (운영자는 1명, 비밀번호 해시는 환경 변수 ADMIN_PASSWORD_HASH). 30분 쉬면 만료.
+model AdminSession {
+  id         Int      @id @default(autoincrement())
+  tokenHash  String   @unique
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime // 최대 유지 시각 (로그인 + 12시간)
+  endedAt    DateTime? // 로그아웃·시간 초과
 }

@@ -389,7 +389,13 @@ export async function syncPhotos(ctx: Ctx, photosWanted: Map<number, string>, op
   const info = files.length ? await ctx.commons.imageInfo(files, opts) : new Map();
   const checkedAt = new Date();
   const misses: { playerId: number; reason: string }[] = [];
+  // 운영자가 내린 사진은 갱신·삭제하지 않는다 (Phase 9 보충: 삭제 요청 대응, 되돌리기는 운영자만)
+  const takenDown = new Set((await ctx.db.photo.findMany({ where: { takenDownAt: { not: null } }, select: { playerId: true } })).map((p) => p.playerId));
   for (const [playerId, file] of photosWanted) {
+    if (takenDown.has(playerId)) {
+      ctx.log.info("photos", `${slugById.get(playerId)}: 운영자가 내린 사진 → 건너뜀`);
+      continue;
+    }
     const r = info.get(file);
     if (!r || "rejected" in r) {
       const reason =
@@ -400,7 +406,7 @@ export async function syncPhotos(ctx: Ctx, photosWanted: Map<number, string>, op
             : `촬영자 정보 없음: ${file}`;
       misses.push({ playerId, reason });
       // 기존 사진이 있어도 라이선스가 바뀌었을 수 있으므로 지운다 → 이니셜 아바타
-      await ctx.db.photo.deleteMany({ where: { playerId } });
+      await ctx.db.photo.deleteMany({ where: { playerId, takenDownAt: null } });
       ctx.log.warn("photos", `${slugById.get(playerId)}: ${reason} → 이니셜 아바타`);
       continue;
     }

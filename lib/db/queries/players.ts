@@ -5,10 +5,12 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/db/client";
 import type { PlayerDetailRecord, PlayerRecord } from "@/lib/view-models/records";
+import { PHOTO_TAKEDOWN_FIELDS, withVisiblePhoto } from "@/lib/db/takedowns";
 
 const playerInclude = {
   currentClub: { select: { id: true, nameKo: true, nameEn: true, shortName: true, color: true } },
-  photo: { select: { imageUrl: true, author: true, license: true, licenseUrl: true, sourcePageUrl: true } },
+  // 내린 사진(takenDownAt)은 withVisiblePhoto 가 null 로 바꾼다 → 이니셜 아바타
+  photo: { select: { imageUrl: true, author: true, license: true, licenseUrl: true, sourcePageUrl: true, ...PHOTO_TAKEDOWN_FIELDS } },
 } as const;
 
 /** 시드된 선수 전체 (구단 → 포지션 → 이름 순) */
@@ -20,7 +22,7 @@ export async function listPlayers(): Promise<PlayerRecord[]> {
     include: playerInclude,
     orderBy: [{ currentClubId: "asc" }, { position: "asc" }, { nameEn: "asc" }],
   });
-  return rows;
+  return rows.map(withVisiblePhoto);
 }
 
 export async function listPlayerSlugs(): Promise<string[]> {
@@ -120,8 +122,9 @@ export async function getPlayerDetailRecord(slug: string): Promise<PlayerDetailR
   cacheLife("hours");
   cacheTag("players", `player:${slug}`);
 
-  const player = await prisma.player.findUnique({ where: { slug }, include: playerInclude });
-  if (!player) return null;
+  const found = await prisma.player.findUnique({ where: { slug }, include: playerInclude });
+  if (!found) return null;
+  const player = withVisiblePhoto(found);
 
   const season = await latestSeason();
   const [stints, transfers, valuations, issues, matchStats, appearances, seasonStat, pastSeasons] = await Promise.all([

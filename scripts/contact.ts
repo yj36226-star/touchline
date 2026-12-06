@@ -8,6 +8,7 @@ import "./lib/loadEnv";
 import { prisma } from "../lib/db/client";
 import { contactKindLabel, safeForTerminal } from "../lib/contact/rules";
 import { listContacts, markContactDone } from "../lib/contact/store";
+import { CONTACT_STATUS_LABELS } from "../lib/community/labels";
 
 const kst = (d: Date) =>
   new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "short", timeStyle: "short" }).format(d);
@@ -23,7 +24,7 @@ async function list(args: string[]) {
   }
   console.log(`${includeDone ? "최근 문의" : "처리 전 문의"} ${rows.length}건 (최근 순)\n`);
   for (const r of rows) {
-    const state = r.status === "done" ? `처리 완료 ${r.handledAt ? kst(r.handledAt) : ""}` : "접수";
+    const state = r.status === "done" ? `처리 완료 ${r.handledAt ? kst(r.handledAt) : ""}` : CONTACT_STATUS_LABELS[r.status];
     console.log(`#${r.id}  [${contactKindLabel(r.kind)}]  ${kst(r.createdAt)}  · ${state}`);
     if (r.subject) console.log(`  제목: ${safeForTerminal(r.subject)}`);
     if (r.pageUrl) console.log(`  화면: ${safeForTerminal(r.pageUrl)}`);

@@ -11,6 +11,7 @@ import { analyzeRecord } from "@/lib/view-models/build-analysis";
 import { buildPlayerDetail } from "@/lib/view-models/build-player";
 import { PlayerPhoto, ProfileInfo, SeasonPanel, ValuePanel } from "@/components/player/ProfileHeader";
 import { PlayerSections } from "@/components/player/sections";
+import { FanTalk, FanTalkFallback } from "@/components/community/FanTalk";
 
 export async function generateStaticParams() {
   const slugs = await listPlayerSlugs();
@@ -51,6 +52,10 @@ async function PlayerDetail({ params }: { params: PageProps<"/players/[slug]">["
       </div>
       <PlayerSections view={view} compareHref={compareHref} />
       {view.dataAsOfText ? <p className="col-span-12 m-0 px-2 pt-1 text-[13px] text-ink-muted">{view.dataAsOfText}</p> : null}
+      {/* Phase 9: 분석 영역 아래, 줄로 나눈 팬 토론 칸 (회원 글은 분석이 아님) */}
+      <Suspense fallback={<FanTalkFallback />}>
+        <FanTalk playerId={rec.player.id} playerName={rec.player.nameKo ?? rec.player.nameEn} />
+      </Suspense>
     </div>
   );
 }
