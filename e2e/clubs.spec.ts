@@ -23,10 +23,8 @@ test("빅6 구단 페이지가 섹션·선수단·순위와 함께 렌더링된�
       name,
     );
     for (const title of [
-      "구단 내 주요 선수",
+      "이 팀을 읽는 단서",
       /^선수단 \d+명$/,
-      "구단 지표",
-      "소속 선수 이슈",
       "기준·출처",
     ]) {
       await expect(
@@ -52,22 +50,23 @@ test("빅6 구단 페이지가 섹션·선수단·순위와 함께 렌더링된�
         href,
       ).toBeVisible();
     } else {
-      // 포지션별 선수단 묶음 4개
-      for (const pos of ["골키퍼", "수비수", "미드필더", "공격수"]) {
-        await expect(
-          page.getByRole("heading", {
-            level: 3,
-            name: new RegExp(`^${pos} \\d+명$`),
-          }),
-          `${href} ${pos}`,
-        ).toBeVisible();
+      // 포지션 탭 5개(전체·골키퍼·수비수·미드필더·공격수), 전체는 상위 10명까지
+      for (const pos of ["전체", "골키퍼", "수비수", "미드필더", "공격수"]) {
+        await expect(page.getByRole("tab", { name: new RegExp(`^${pos}`) }), `${href} ${pos}`).toBeVisible();
       }
+      expect(await page.locator("section#squad tbody tr").count(), href).toBeLessThanOrEqual(10);
+      await page.getByRole("tab", { name: /^수비수/ }).click();
+      await expect(page.getByRole("tab", { name: /^수비수/ })).toHaveAttribute("aria-selected", "true");
       // 선수단 선수 이름은 선수 상세로 링크
       await expect(
         page.locator('section#squad a[href^="/players/"]').first(),
         href,
       ).toBeVisible();
     }
+    // 구단 지표·이슈는 탭으로 번갈아 본다
+    await expect(page.getByRole("tab", { name: "구단 지표" }), href).toBeVisible();
+    await page.getByRole("tab", { name: /^소속 선수 이슈/ }).click();
+    await expect(page.getByRole("tabpanel", { name: /소속 선수 이슈/ }), href).toBeVisible();
     // 순위표: 이 구단 행 표시 + 자체 계산 안내
     await expect(
       page.locator('tr[aria-current="true"]').first(),

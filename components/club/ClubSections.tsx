@@ -8,12 +8,12 @@ import type {
   ClubPageView,
   KeyPlayerView,
   MetricTileView,
-  SquadGroupView,
-  SquadRowView,
   StandingRowView,
 } from "@/lib/view-models/club";
 import { RESULT_LABEL } from "@/lib/view-models/club";
 import { NAVER_EPL_SCHEDULE_URL } from "@/lib/view-models/links";
+import { SquadTabs } from "./SquadTabs";
+import { DetailTabs } from "./DetailTabs";
 import { TermTooltip } from "@/components/ui/TermTooltip";
 import {
   Badge,
@@ -21,7 +21,6 @@ import {
   ClubMark,
   ExternalLink,
   NoData,
-  SampleBadge,
   SectionCard,
 } from "@/components/ui/primitives";
 
@@ -68,51 +67,70 @@ export function ClubGlance({ view }: { view: ClubPageView }) {
     pick("clean-sheets"),
   ].filter((m): m is MetricTileView => !!m);
   if (view.preseason || items.length === 0) return null;
+  const f = view.facts;
+  const gap = f ? Math.round((f.goalsFor - f.xg) * 10) / 10 : 0;
   return (
-    <section
-      aria-label="한눈에 보기"
-      className="card flex flex-wrap items-center gap-x-8 gap-y-3"
-    >
-      {view.form.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-bold text-ink-muted">
-            최근 {view.form.length}경기
-          </span>
-          <span
-            role="img"
-            aria-label={
-              view.form.map((f) => RESULT_LABEL[f]).join(" ") +
-              " (최근 경기부터)"
-            }
-            className="flex gap-1.5"
-          >
-            {view.form.map((f, i) => (
-              <span
-                key={i}
-                aria-hidden="true"
-                className={`flex h-8 w-8 items-center justify-center rounded-md text-[14px] font-bold ${FORM_TONE[f]}`}
-              >
-                {RESULT_LABEL[f]}
-              </span>
-            ))}
-          </span>
+    <section aria-label="한눈에 보기" className="card flex flex-col gap-3">
+      {f ? (
+        <div>
+          <p className="m-0 text-[clamp(18px,2vw,22px)] leading-snug font-bold">
+            {view.summary.rankText ? <>리그 {view.summary.rankText}. </> : null}
+            득점은 기대 득점(xG)보다{" "}
+            {Math.abs(gap) < 1
+              ? "비슷하고"
+              : `${Math.abs(gap).toFixed(1)}골 ${gap < 0 ? "적고" : "많고"}`}
+            , 실점은 경기당 {f.concededPerGame.toFixed(2)}
+            {f.concededRank ? ` (적은 순 ${f.concededRank}위)` : ""}입니다.
+          </p>
+          <p className="m-0 mt-1 text-[13px] text-ink-muted">
+            득점 {f.goalsFor}골 vs xG {f.xg.toFixed(1)} · 실점 {f.goalsAgainst}
+            골 · {f.played}경기 기준. xG는 소속 선수(FPL) 시즌 합계라 이적생
+            기록이 섞일 수 있습니다.
+          </p>
         </div>
       ) : null}
-      {items.map((m) => (
-        <div key={m.key} className="flex flex-col gap-0.5">
-          <span className="text-[13px] font-bold text-ink-muted">
-            {m.label}
-          </span>
-          <span className="font-num text-[22px] leading-tight font-bold">
-            {m.valueText}
-          </span>
-          {m.rankText ? (
-            <span className="text-[12px] text-ink-muted">
-              {m.rankText.split(" · ")[0]}
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        {view.form.length > 0 ? (
+          <div className="flex flex-col gap-1">
+            <span className="text-[13px] font-bold text-ink-muted">
+              최근 {view.form.length}경기
             </span>
-          ) : null}
-        </div>
-      ))}
+            <span
+              role="img"
+              aria-label={
+                view.form.map((f) => RESULT_LABEL[f]).join(" ") +
+                " (최근 경기부터)"
+              }
+              className="flex gap-1.5"
+            >
+              {view.form.map((f, i) => (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className={`flex h-8 w-8 items-center justify-center rounded-md text-[14px] font-bold ${FORM_TONE[f]}`}
+                >
+                  {RESULT_LABEL[f]}
+                </span>
+              ))}
+            </span>
+          </div>
+        ) : null}
+        {items.map((m) => (
+          <div key={m.key} className="flex flex-col gap-0.5">
+            <span className="text-[13px] font-bold text-ink-muted">
+              {m.label}
+            </span>
+            <span className="font-num text-[22px] leading-tight font-bold">
+              {m.valueText}
+            </span>
+            {m.rankText ? (
+              <span className="text-[12px] text-ink-muted">
+                {m.rankText.split(" · ")[0]}
+              </span>
+            ) : null}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -152,8 +170,8 @@ export function KeyPlayersSection({ view }: { view: ClubPageView }) {
   return (
     <SectionCard
       id="key-players"
-      title="구단 내 주요 선수"
-      aside="이번 시즌 FPL 기록 기준"
+      title="이 팀을 읽는 단서"
+      aside="구단 내 주요 선수 · 이번 시즌 FPL 기록 기준"
     >
       {view.keyPlayers.length === 0 ? (
         <p className="m-0">
@@ -177,244 +195,6 @@ export function KeyPlayersSection({ view }: { view: ClubPageView }) {
 const stickyCell =
   "sticky left-0 z-[1] bg-card shadow-[1px_0_0_var(--color-line)]";
 
-function SquadRow({
-  r,
-  gk,
-  minMinutes,
-}: {
-  r: SquadRowView;
-  gk: boolean;
-  minMinutes: number;
-}) {
-  return (
-    <tr>
-      <th scope="row" className={`${stickyCell} !text-left`}>
-        <span className="flex items-center gap-2">
-          <Thumb url={r.photoUrl} initials={r.initials} w={32} h={38} />
-          <span className="flex flex-col">
-            <span className="flex items-center gap-1.5">
-              <Link
-                href={`/players/${r.slug}`}
-                className="inline-flex min-h-11 items-center font-bold text-ink underline decoration-1 underline-offset-2 hover:text-accent"
-              >
-                {r.name}
-              </Link>
-              {r.midSeasonArrival ? (
-                <span title="이번 시즌 다른 구단에서도 뛰어 시즌 합계에 이전 구단 기록이 포함됨">
-                  <Badge className="!px-1.5 !py-0.5 !text-[11px]">이적생</Badge>
-                </span>
-              ) : null}
-            </span>
-            {r.positionDetail ? (
-              <span className="text-[12px] font-normal text-ink-muted">
-                {r.positionDetail}
-              </span>
-            ) : null}
-          </span>
-        </span>
-      </th>
-      <td className="text-right font-num">
-        {r.age ?? (
-          <span title="정보 없음">
-            –<span className="sr-only">정보 없음</span>
-          </span>
-        )}
-      </td>
-      <td>{r.nationality ?? <NoData>–</NoData>}</td>
-      <td className="text-right font-num">
-        {r.minutesText}
-        <span
-          aria-hidden="true"
-          className="mt-1 block h-1 w-full min-w-12 rounded bg-track"
-        >
-          <span
-            className="block h-full rounded bg-accent"
-            style={{
-              width: `${Math.max(2, Math.round(r.minutesShare * 100))}%`,
-            }}
-          />
-        </span>
-      </td>
-      <td className="text-right font-num">{r.starts}</td>
-      {gk ? (
-        <>
-          <td className="text-right font-num">{r.saves}</td>
-          <td className="text-right font-num">{r.cleanSheets}</td>
-          <td className="text-right font-num">{r.goalsConceded}</td>
-        </>
-      ) : (
-        <>
-          <td className="text-right font-num">
-            {r.goals} · {r.assists}
-          </td>
-          <td className="text-right font-num">
-            {r.xgText} · {r.xaText}
-          </td>
-        </>
-      )}
-      <td>
-        {r.lowSample ? (
-          <SampleBadge
-            title={`이번 시즌 ${minMinutes.toLocaleString("ko-KR")}분 미만 출전`}
-          />
-        ) : null}
-      </td>
-    </tr>
-  );
-}
-
-function SquadTable({
-  g,
-  rows,
-  clubName,
-  minMinutes,
-}: {
-  g: SquadGroupView;
-  rows: SquadRowView[];
-  clubName: string;
-  minMinutes: number;
-}) {
-  const gk = g.position === "GK";
-  return (
-    <div
-      role="region"
-      aria-label={`${clubName} ${g.label} 표, 좁은 화면에서 가로 스크롤`}
-      tabIndex={0}
-      className="overflow-x-auto"
-    >
-      <table className="data-table w-full">
-        <caption className="sr-only">
-          {clubName} {g.label} {rows.length}명, 출전시간 순
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col" className={`${stickyCell} !text-left`}>
-              선수
-            </th>
-            <th scope="col" className="text-right">
-              나이
-            </th>
-            <th scope="col">국적</th>
-            <th scope="col" className="text-right">
-              출전
-            </th>
-            <th scope="col" className="text-right">
-              선발
-            </th>
-            {gk ? (
-              <>
-                <th scope="col" className="text-right">
-                  선방
-                </th>
-                <th scope="col" className="text-right">
-                  <TermTooltip termKey="clean-sheet">무실점 경기</TermTooltip>
-                </th>
-                <th scope="col" className="text-right">
-                  실점
-                </th>
-              </>
-            ) : (
-              <>
-                <th scope="col" className="text-right">
-                  골 · 도움
-                </th>
-                <th scope="col" className="text-right">
-                  <TermTooltip termKey="xg">xG</TermTooltip> ·{" "}
-                  <TermTooltip termKey="xa">xA</TermTooltip>
-                </th>
-              </>
-            )}
-            <th scope="col">상태</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <SquadRow key={r.slug} r={r} gk={gk} minMinutes={minMinutes} />
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function SquadGroup({
-  g,
-  clubName,
-  minMinutes,
-}: {
-  g: SquadGroupView;
-  clubName: string;
-  minMinutes: number;
-}) {
-  const main = g.rows.filter((r) => !r.lowSample);
-  const few = g.rows.filter((r) => r.lowSample);
-  const total = g.rows.length + g.unused.length;
-  const headingId = `squad-${g.position.toLowerCase()}`;
-  return (
-    <div className="flex flex-col gap-2">
-      <h3 id={headingId} className="text-[18px] font-bold">
-        {g.label} {total}명
-      </h3>
-      {total === 0 ? (
-        <p className="m-0">
-          <NoData>이 포지션 선수 정보 없음</NoData>
-        </p>
-      ) : null}
-      {main.length > 0 ? (
-        <SquadTable
-          g={g}
-          rows={main}
-          clubName={clubName}
-          minMinutes={minMinutes}
-        />
-      ) : null}
-      {few.length > 0 ? (
-        <details className="rounded-[10px] border border-line-soft px-3">
-          <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-bold">
-            출전 적은 선수 {few.length}명 (표본 부족) 펼치기
-          </summary>
-          <div className="pb-3">
-            <SquadTable
-              g={g}
-              rows={few}
-              clubName={clubName}
-              minMinutes={minMinutes}
-            />
-          </div>
-        </details>
-      ) : null}
-      {g.unused.length > 0 ? (
-        <details className="rounded-[10px] border border-line-soft px-3">
-          <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-bold">
-            이번 시즌 미출전 {g.unused.length}명
-          </summary>
-          <ul className="m-0 flex list-none flex-col gap-1 p-0 pb-3 text-[14px]">
-            {g.unused.map((u) => (
-              <li key={u.slug} className="flex flex-wrap items-center gap-x-2">
-                <Link
-                  href={`/players/${u.slug}`}
-                  className="inline-flex min-h-11 items-center font-bold text-accent underline underline-offset-2"
-                >
-                  {u.name}
-                </Link>
-                <span className="text-ink-muted">
-                  {[
-                    u.positionDetail,
-                    u.age !== null ? `${u.age}세` : "나이 정보 없음",
-                    u.nationality ?? "국적 정보 없음",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-    </div>
-  );
-}
-
 export function SquadSection({ view }: { view: ClubPageView }) {
   const { squad } = view;
   return (
@@ -428,14 +208,11 @@ export function SquadSection({ view }: { view: ClubPageView }) {
           <NoData>선수단 정보를 준비하고 있습니다.</NoData>
         </p>
       ) : (
-        squad.groups.map((g) => (
-          <SquadGroup
-            key={g.position}
-            g={g}
-            clubName={view.nameKo}
-            minMinutes={squad.minMinutes}
-          />
-        ))
+        <SquadTabs
+          groups={squad.groups}
+          clubName={view.nameKo}
+          minMinutes={squad.minMinutes}
+        />
       )}
     </SectionCard>
   );
@@ -740,13 +517,9 @@ function MetricTile({ t }: { t: MetricTileView }) {
   );
 }
 
-export function ClubMetricsSection({ view }: { view: ClubPageView }) {
+function ClubMetricsBody({ view }: { view: ClubPageView }) {
   return (
-    <SectionCard
-      id="club-metrics"
-      title="구단 지표"
-      aside="리그 20개 구단 중 순위 함께 표기"
-    >
+    <>
       <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 min-[400px]:grid-cols-2 lg:grid-cols-4">
         {view.metrics.slice(0, 4).map((t) => (
           <li key={t.key}>
@@ -768,26 +541,15 @@ export function ClubMetricsSection({ view }: { view: ClubPageView }) {
           </ul>
         </details>
       ) : null}
-    </SectionCard>
+    </>
   );
 }
 
 // ── 이슈 ──────────────────────────────────────────────────
 
-export function ClubIssuesSection({ view }: { view: ClubPageView }) {
+function ClubIssuesBody({ view }: { view: ClubPageView }) {
   return (
-    <SectionCard
-      id="issues"
-      title="소속 선수 이슈"
-      aside={
-        <Link
-          href="/issues"
-          className="inline-flex min-h-11 items-center text-accent hover:underline"
-        >
-          이슈 모음 전체 보기 →
-        </Link>
-      }
-    >
+    <>
       {view.issues.length === 0 ? (
         <p className="m-0 text-ink-muted">
           등록된 이슈가 없습니다. 이슈는 구단·리그 공식 발표나 확인된 사실만
@@ -808,7 +570,32 @@ export function ClubIssuesSection({ view }: { view: ClubPageView }) {
           </ul>
         </details>
       ) : null}
-    </SectionCard>
+      <Link
+        href="/issues"
+        className="inline-flex min-h-11 w-fit items-center text-accent hover:underline"
+      >
+        이슈 모음 전체 보기 →
+      </Link>
+    </>
+  );
+}
+
+export function ClubMoreSection({ view }: { view: ClubPageView }) {
+  return (
+    <DetailTabs
+      tabs={[
+        {
+          id: "metrics",
+          label: "구단 지표",
+          content: <ClubMetricsBody view={view} />,
+        },
+        {
+          id: "issues",
+          label: `소속 선수 이슈 ${view.issues.length}`,
+          content: <ClubIssuesBody view={view} />,
+        },
+      ]}
+    />
   );
 }
 

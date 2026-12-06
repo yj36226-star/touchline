@@ -11,8 +11,7 @@ import { ClubHeader, ClubJumpNav } from "@/components/club/ClubHeader";
 import {
   ClubBasis,
   ClubGlance,
-  ClubIssuesSection,
-  ClubMetricsSection,
+  ClubMoreSection,
   KeyPlayersSection,
   SeasonSection,
   SquadSection,
@@ -51,8 +50,7 @@ async function ClubDetail({
       <KeyPlayersSection view={view} />
       <SeasonSection view={view} />
       <SquadSection view={view} />
-      <ClubMetricsSection view={view} />
-      <ClubIssuesSection view={view} />
+      <ClubMoreSection view={view} />
       <ClubBasis view={view} />
     </>
   );

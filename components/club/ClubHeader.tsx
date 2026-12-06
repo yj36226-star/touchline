@@ -165,8 +165,7 @@ export function ClubJumpNav({ squadCount }: { squadCount: number }) {
     { href: "#key-players", label: "주요 선수" },
     { href: "#season", label: "시즌 성적" },
     { href: "#squad", label: `선수단 ${squadCount}` },
-    { href: "#club-metrics", label: "구단 지표" },
-    { href: "#issues", label: "이슈" },
+    { href: "#club-more", label: "구단 지표·이슈" },
   ];
   return (
     <nav

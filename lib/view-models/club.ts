@@ -257,6 +257,17 @@ export interface ClubMatchView {
   resultKind: FormResult | null;
 }
 
+export interface ClubFactsView {
+  played: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  /** 소속 선수 xG 합계 (FPL) */
+  xg: number;
+  concededPerGame: number;
+  /** 경기당 실점이 적은 순 리그 순위 */
+  concededRank: number | null;
+}
+
 export interface MetricTileView {
   key: string;
   label: string;
@@ -289,6 +300,8 @@ export interface ClubPageView {
   recent: ClubMatchView[];
   next: ClubMatchView | null;
   metrics: MetricTileView[];
+  /** "한 줄 판정"에 쓰는 사실 숫자 (치른 경기가 없으면 null) */
+  facts: ClubFactsView | null;
   /** 시즌 시작 전(치른 경기 0) */
   preseason: boolean;
   issues: {
@@ -845,6 +858,29 @@ function buildMatches(
   };
 }
 
+function buildFacts(
+  rec: ClubPageRecord,
+  standings: StandingsRow[],
+): ClubFactsView | null {
+  const aggs = aggregate(rec.league, standings);
+  const me = aggs.get(rec.club.id);
+  if (!me || me.played === 0) return null;
+  const values = new Map(
+    [...aggs.entries()].map(([id, a]) => [
+      id,
+      a.played > 0 ? a.goalsAgainst / a.played : null,
+    ]),
+  );
+  return {
+    played: me.played,
+    goalsFor: me.goalsFor,
+    goalsAgainst: me.goalsAgainst,
+    xg: me.xg,
+    concededPerGame: me.goalsAgainst / me.played,
+    concededRank: competitionRanks(values, false).get(rec.club.id) ?? null,
+  };
+}
+
 function buildMetrics(
   rec: ClubPageRecord,
   standings: StandingsRow[],
@@ -1032,6 +1068,7 @@ export function buildClubPage(rec: ClubPageRecord): ClubPageView {
     summary,
     keyPlayers: buildKeyPlayers(entries),
     squad,
+    facts: buildFacts(rec, standings),
     standings: anyPlayed
       ? {
           mini: miniStandings(full, currentIndex, big6Indices),

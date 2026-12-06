@@ -432,7 +432,7 @@ function ReportList({
         <ol className="m-0 flex list-decimal flex-col gap-1 pl-5">
           {items.map((it) => (
             <li key={it.text}>
-              <InsightText insight={it} />
+              <InsightText insight={it} showEvidence={false} />
             </li>
           ))}
         </ol>
@@ -502,7 +502,7 @@ export function ScoutingSection({
       <div className="rounded-[10px] bg-tile2 px-[18px] py-4">
         <h3 className="m-0 mb-1 text-[14px] font-bold text-ink-muted">총평</h3>
         <div className="text-[16px] font-medium">
-          <InsightText insight={s.overall} />
+          <InsightText insight={s.overall} showEvidence={false} />
         </div>
       </div>
       {s.notes.length > 0 ? (
@@ -553,65 +553,85 @@ export function ValueMetricsSection({
   const reason = m.reasons[0];
   return (
     <SectionCard id="value-metrics" title="가성비 지표" className={className}>
-      <div className="flex flex-col">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="text-[14px] text-ink-muted">
-            {VALUE_METRIC_LABEL}
+      <details className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-[14px] font-bold text-ink-muted hover:text-accent [&::-webkit-details-marker]:hidden">
+          <span>
+            {m.pointsPer10BillionKrw || m.estimateVsFee
+              ? "이적료 대비 값 보기"
+              : "계산할 수 없는 이유 보기"}
           </span>
-          {m.pointsPer10BillionKrw ? (
-            <span className="font-num text-[24px] font-bold">
-              {m.pointsPer10BillionKrw.valueText}
-            </span>
-          ) : (
-            <NoData className="font-bold">정보 없음</NoData>
-          )}
-        </div>
-        {m.pointsPer10BillionKrw ? (
-          <>
-            {m.pointsPer10BillionKrw.context ? (
-              <p className="m-0 text-[13px] text-ink-muted">
-                {m.pointsPer10BillionKrw.context}
-              </p>
-            ) : null}
-            <EvidenceDetails items={m.pointsPer10BillionKrw.evidence} />
-          </>
-        ) : null}
-      </div>
-      <div className="flex flex-col pt-3 shadow-[inset_0_1px_0_var(--color-tile2)]">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="flex flex-wrap items-center gap-1.5 text-[14px] text-ink-muted">
-            이적료 대비{" "}
-            <TermTooltip termKey="estimated-value">추정가치</TermTooltip>{" "}
-            <EstimateBadge />
-            {draft ? <DraftBadge /> : null}
+          <span aria-hidden="true" className="font-num group-open:hidden">
+            ↓
           </span>
-          {m.estimateVsFee ? (
-            <span className="font-num text-[24px] font-bold">
-              {m.estimateVsFee.valueText}
-            </span>
-          ) : (
-            <NoData className="font-bold">정보 없음</NoData>
-          )}
-        </div>
-        {m.estimateVsFee ? (
-          <>
-            {m.estimateVsFee.context ? (
-              <p className="m-0 text-[13px] text-ink-muted">
-                {m.estimateVsFee.context}
-              </p>
+          <span
+            aria-hidden="true"
+            className="hidden font-num group-open:inline"
+          >
+            ↑
+          </span>
+        </summary>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-col">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className="text-[14px] text-ink-muted">
+                {VALUE_METRIC_LABEL}
+              </span>
+              {m.pointsPer10BillionKrw ? (
+                <span className="font-num text-[24px] font-bold">
+                  {m.pointsPer10BillionKrw.valueText}
+                </span>
+              ) : (
+                <NoData className="font-bold">정보 없음</NoData>
+              )}
+            </div>
+            {m.pointsPer10BillionKrw ? (
+              <>
+                {m.pointsPer10BillionKrw.context ? (
+                  <p className="m-0 text-[13px] text-ink-muted">
+                    {m.pointsPer10BillionKrw.context}
+                  </p>
+                ) : null}
+                <EvidenceDetails items={m.pointsPer10BillionKrw.evidence} />
+              </>
             ) : null}
-            <EvidenceDetails items={m.estimateVsFee.evidence} />
-          </>
-        ) : null}
-      </div>
-      {reason && (!m.pointsPer10BillionKrw || !m.estimateVsFee) ? (
-        <p className="m-0 text-[13px] text-ink-muted">{reason}</p>
-      ) : null}
-      {m.verdict ? (
-        <div className="rounded-[10px] bg-tile2 p-3.5">
-          <InsightText insight={m.verdict} label="판정" />
+          </div>
+          <div className="flex flex-col pt-3 shadow-[inset_0_1px_0_var(--color-tile2)]">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span className="flex flex-wrap items-center gap-1.5 text-[14px] text-ink-muted">
+                이적료 대비{" "}
+                <TermTooltip termKey="estimated-value">추정가치</TermTooltip>{" "}
+                <EstimateBadge />
+                {draft ? <DraftBadge /> : null}
+              </span>
+              {m.estimateVsFee ? (
+                <span className="font-num text-[24px] font-bold">
+                  {m.estimateVsFee.valueText}
+                </span>
+              ) : (
+                <NoData className="font-bold">정보 없음</NoData>
+              )}
+            </div>
+            {m.estimateVsFee ? (
+              <>
+                {m.estimateVsFee.context ? (
+                  <p className="m-0 text-[13px] text-ink-muted">
+                    {m.estimateVsFee.context}
+                  </p>
+                ) : null}
+                <EvidenceDetails items={m.estimateVsFee.evidence} />
+              </>
+            ) : null}
+          </div>
+          {reason && (!m.pointsPer10BillionKrw || !m.estimateVsFee) ? (
+            <p className="m-0 text-[13px] text-ink-muted">{reason}</p>
+          ) : null}
+          {m.verdict ? (
+            <div className="rounded-[10px] bg-tile2 p-3.5">
+              <InsightText insight={m.verdict} label="판정" />
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </details>
     </SectionCard>
   );
 }

@@ -114,11 +114,13 @@ describe("분석 결과가 붙으면", () => {
   const view = withFakeAnalysis(buildPlayerDetail(fakeRecord()));
   const out = html(createElement(PlayerSections, { view, compareHref: "/compare" }));
 
-  it("스카우팅 리포트 문장마다 근거 보기가 붙는다", () => {
+  it("스카우팅 리포트는 카드 아래 '이 판단의 근거' 한 번으로 근거를 모은다", () => {
     expect(out).toContain("가상 강점 1");
     expect(out).toContain("가상 총평");
     expect(out).toContain("이 판단의 근거");
-    expect((out.match(/<details/g) ?? []).length).toBeGreaterThanOrEqual(6);
+    const scouting = out.slice(out.indexOf('id="scouting"'));
+    const card = scouting.slice(0, scouting.indexOf("</section>"));
+    expect((card.match(/<details/g) ?? []).length).toBe(1);
   });
 
   it("포지션 맞춤 지표는 백분위 막대(meter)와 목록 라벨을 갖는다", () => {
