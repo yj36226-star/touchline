@@ -70,6 +70,8 @@ const describedBy = (id: string, error?: string, hint?: boolean) =>
     .filter(Boolean)
     .join(" ") || undefined;
 
+const CONSENT_FIELDS = ["ageOver14", "agreeTerms", "agreePrivacy"] as const;
+
 const SIGNUP_ORDER = [
   "email",
   "nickname",
@@ -114,6 +116,24 @@ export function SignUpForm({ next }: { next: string }) {
   function focusFirst(errs: Record<string, string>) {
     const first = SIGNUP_ORDER.find((k) => errs[k]);
     if (first) document.getElementById(`su-${first}`)?.focus();
+  }
+
+  // "모두 동의": 세 칸을 한꺼번에 켜고 끈다. 세 칸을 하나씩 바꾸면 "모두 동의" 칸도 따라간다.
+  const allRef = useRef<HTMLInputElement>(null);
+  const consentBox = (name: string) =>
+    formRef.current?.elements.namedItem(name) as HTMLInputElement | null;
+  function toggleAll(checked: boolean) {
+    for (const n of CONSENT_FIELDS) {
+      const box = consentBox(n);
+      if (box) box.checked = checked;
+    }
+    if (checked) setClientErrors(null);
+  }
+  function syncAll() {
+    if (allRef.current)
+      allRef.current.checked = CONSENT_FIELDS.every(
+        (n) => consentBox(n)?.checked,
+      );
   }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -229,9 +249,19 @@ export function SignUpForm({ next }: { next: string }) {
         <legend className="mb-1 text-[14px] font-bold">
           확인과 동의 <span className="cm-req">모두 필수</span>
         </legend>
+        <label className="cm-check font-bold">
+          <input
+            id="su-agreeAll"
+            ref={allRef}
+            type="checkbox"
+            onChange={(e) => toggleAll(e.target.checked)}
+          />
+          <span>모두 동의합니다 (아래 세 가지)</span>
+        </label>
         <label className="cm-check">
           <input
             id="su-ageOver14"
+            onChange={syncAll}
             type="checkbox"
             name="ageOver14"
             aria-invalid={errors.ageOver14 ? true : undefined}
@@ -245,6 +275,7 @@ export function SignUpForm({ next }: { next: string }) {
         <label className="cm-check">
           <input
             id="su-agreeTerms"
+            onChange={syncAll}
             type="checkbox"
             name="agreeTerms"
             aria-invalid={errors.agreeTerms ? true : undefined}
@@ -267,6 +298,7 @@ export function SignUpForm({ next }: { next: string }) {
         <label className="cm-check">
           <input
             id="su-agreePrivacy"
+            onChange={syncAll}
             type="checkbox"
             name="agreePrivacy"
             aria-invalid={errors.agreePrivacy ? true : undefined}

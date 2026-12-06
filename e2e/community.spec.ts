@@ -335,3 +335,23 @@ test("게시판 화면: 탭 3개, 모바일에서 가로 넘침 없음, 손님 �
   await page.goto("/board/write");
   await expect(page).toHaveURL(/\/login\?next=/);
 });
+
+test("가입: '모두 동의' 한 번으로 세 동의 칸이 켜지고, 하나를 끄면 '모두 동의'도 꺼진다", async ({
+  page,
+}) => {
+  await page.goto("/signup?next=/board");
+  const all = page.getByLabel("모두 동의합니다");
+  const boxes = [
+    page.getByLabel(/만 14세 이상입니다/),
+    page.locator("#su-agreeTerms"),
+    page.locator("#su-agreePrivacy"),
+  ];
+  await all.check();
+  for (const b of boxes) await expect(b).toBeChecked();
+  await boxes[1].uncheck();
+  await expect(all).not.toBeChecked();
+  await boxes[1].check();
+  await expect(all).toBeChecked();
+  await all.uncheck();
+  for (const b of boxes) await expect(b).not.toBeChecked();
+});
