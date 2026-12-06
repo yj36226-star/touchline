@@ -1,12 +1,28 @@
 // 구단 페이지(/clubs/[slug])·구단 목록(/clubs)이 받는 데이터 모양과 DB 원자료 → 화면 모양 변환. 순수 함수.
 // 명세: docs/design/club-page.md. 구단 단위 해석 문장은 만들지 않는다(사용자 결정 Q4: 사실 숫자와 순위만).
 // 순위는 lib/league/standings.ts 로 FPL 경기 결과에서 직접 계산한다(사용자 결정 Q2: "우리 계산" 표기).
-import { MIN_MINUTES_FLOOR, MIN_MINUTES_RATIO, minMinutesForPool, type Position } from "@/lib/analysis";
-import { computeStandings, type FormResult, type StandingsRow } from "@/lib/league/standings";
+import {
+  MIN_MINUTES_FLOOR,
+  MIN_MINUTES_RATIO,
+  minMinutesForPool,
+  type Position,
+} from "@/lib/analysis";
+import {
+  computeStandings,
+  type FormResult,
+  type StandingsRow,
+} from "@/lib/league/standings";
 import { isSquadMember } from "@/lib/league/squad";
 import { BIG6_CLUBS, clubHref, type Big6Club } from "./club-slugs";
 import type { ClubChip, SourceLink } from "./common";
-import { POSITION_LABEL, ageOn, formatDate, formatInt, formatShortDate, initialsOf } from "./format";
+import {
+  POSITION_LABEL,
+  ageOn,
+  formatDate,
+  formatInt,
+  formatShortDate,
+  initialsOf,
+} from "./format";
 import { commonsImageSrc } from "./photo";
 
 // ── 원자료 (lib/db/queries/clubs.ts 가 돌려주는 모양) ─────────────────────
@@ -225,7 +241,8 @@ export interface StandingRowView {
   current: boolean;
 }
 
-export type MiniStandingRow = { kind: "row"; row: StandingRowView } | { kind: "gap"; key: string };
+export type MiniStandingRow =
+  { kind: "row"; row: StandingRowView } | { kind: "gap"; key: string };
 
 export interface ClubMatchView {
   key: string;
@@ -263,7 +280,11 @@ export interface ClubPageView {
   summary: ClubSummaryView;
   keyPlayers: KeyPlayerView[];
   squad: { total: number; minMinutes: number; groups: SquadGroupView[] };
-  standings: { mini: MiniStandingRow[]; full: StandingRowView[]; gameweekText: string } | null;
+  standings: {
+    mini: MiniStandingRow[];
+    full: StandingRowView[];
+    gameweekText: string;
+  } | null;
   form: FormResult[];
   recent: ClubMatchView[];
   next: ClubMatchView | null;
@@ -297,7 +318,11 @@ export interface ClubCardView {
 
 const POSITIONS: Position[] = ["GK", "DEF", "MID", "FWD"];
 
-export const RESULT_LABEL: Record<FormResult, string> = { W: "승", D: "무", L: "패" };
+export const RESULT_LABEL: Record<FormResult, string> = {
+  W: "승",
+  D: "무",
+  L: "패",
+};
 
 /** 숫자 부호: 양수 +, 음수 U+2212 (system.md 표 규칙) */
 export function signed(n: number, digits = 0): string {
@@ -306,7 +331,12 @@ export function signed(n: number, digits = 0): string {
 }
 
 export function chipOf(c: LeagueClubRecord): ClubChip {
-  return { nameKo: c.nameKo, shortName: c.shortName, color: c.color, href: clubHref(c.shortName) };
+  return {
+    nameKo: c.nameKo,
+    shortName: c.shortName,
+    color: c.color,
+    href: clubHref(c.shortName),
+  };
 }
 
 function kstTime(d: Date): string {
@@ -323,11 +353,18 @@ export function leagueStandings(league: LeagueClubData): StandingsRow[] {
 }
 
 /** 경쟁 순위 (동률은 같은 순위). higherFirst 면 큰 값이 1위 */
-function competitionRanks(values: Map<number, number | null>, higherFirst: boolean): Map<number, number> {
-  const entries = [...values.entries()].filter((e): e is [number, number] => e[1] !== null && Number.isFinite(e[1]));
+function competitionRanks(
+  values: Map<number, number | null>,
+  higherFirst: boolean,
+): Map<number, number> {
+  const entries = [...values.entries()].filter(
+    (e): e is [number, number] => e[1] !== null && Number.isFinite(e[1]),
+  );
   const ranks = new Map<number, number>();
   for (const [id, v] of entries) {
-    const better = entries.filter(([, o]) => (higherFirst ? o > v + 1e-9 : o < v - 1e-9)).length;
+    const better = entries.filter(([, o]) =>
+      higherFirst ? o > v + 1e-9 : o < v - 1e-9,
+    ).length;
     ranks.set(id, better + 1);
   }
   return ranks;
@@ -338,13 +375,23 @@ function mean(xs: number[]): number | null {
 }
 
 /** 출전시간 가중 평균 나이 (소수 연). 생년월일 없는 선수 수도 돌려준다 */
-function weightedAge(stats: ClubSeasonStatRecord[], asOf: Date | null): { age: number | null; excluded: number } {
+function weightedAge(
+  stats: ClubSeasonStatRecord[],
+  asOf: Date | null,
+): { age: number | null; excluded: number } {
   const played = stats.filter((s) => s.minutes > 0);
   const withBirth = played.filter((s) => s.birthDate);
   const excluded = played.length - withBirth.length;
   if (!asOf || withBirth.length === 0) return { age: null, excluded };
   const total = withBirth.reduce((a, s) => a + s.minutes, 0);
-  const sum = withBirth.reduce((a, s) => a + ((asOf.getTime() - (s.birthDate as Date).getTime()) / (365.2425 * 864e5)) * s.minutes, 0);
+  const sum = withBirth.reduce(
+    (a, s) =>
+      a +
+      ((asOf.getTime() - (s.birthDate as Date).getTime()) /
+        (365.2425 * 864e5)) *
+        s.minutes,
+    0,
+  );
   return { age: sum / total, excluded };
 }
 
@@ -360,19 +407,29 @@ interface ClubAggregate {
   top11Share: number | null;
 }
 
-function aggregate(league: LeagueClubData, standings: StandingsRow[]): Map<number, ClubAggregate> {
+function aggregate(
+  league: LeagueClubData,
+  standings: StandingsRow[],
+): Map<number, ClubAggregate> {
   const byClub = new Map<number, ClubAggregate>();
   for (const c of league.clubs) {
     const row = standings.find((r) => r.clubId === c.id);
-    const stats = c.fplTeamId === null ? [] : league.stats.filter((s) => s.fplTeamId === c.fplTeamId);
+    const stats =
+      c.fplTeamId === null
+        ? []
+        : league.stats.filter((s) => s.fplTeamId === c.fplTeamId);
     const cleanSheets = league.matches.filter(
       (m) =>
         m.finished &&
         m.homeScore !== null &&
         m.awayScore !== null &&
-        ((m.homeClubId === c.id && m.awayScore === 0) || (m.awayClubId === c.id && m.homeScore === 0)),
+        ((m.homeClubId === c.id && m.awayScore === 0) ||
+          (m.awayClubId === c.id && m.homeScore === 0)),
     ).length;
-    const minutes = stats.map((s) => s.minutes).filter((x) => x > 0).sort((a, b) => b - a);
+    const minutes = stats
+      .map((s) => s.minutes)
+      .filter((x) => x > 0)
+      .sort((a, b) => b - a);
     const totalMin = minutes.reduce((a, b) => a + b, 0);
     const { age, excluded } = weightedAge(stats, league.snapshotAt);
     byClub.set(c.id, {
@@ -384,7 +441,10 @@ function aggregate(league: LeagueClubData, standings: StandingsRow[]): Map<numbe
       age,
       ageExcluded: excluded,
       used: minutes.length,
-      top11Share: totalMin > 0 ? minutes.slice(0, 11).reduce((a, b) => a + b, 0) / totalMin : null,
+      top11Share:
+        totalMin > 0
+          ? minutes.slice(0, 11).reduce((a, b) => a + b, 0) / totalMin
+          : null,
     });
   }
   return byClub;
@@ -401,7 +461,9 @@ export function buildClubCards(
   return BIG6_CLUBS.map((b) => {
     const club = league.clubs.find((c) => c.shortName === b.shortName);
     const row = club ? standings.find((r) => r.clubId === club.id) : undefined;
-    const manager = profiles.find((p) => p.wikidataQid === b.wikidataQid)?.managerName ?? null;
+    const manager =
+      profiles.find((p) => p.wikidataQid === b.wikidataQid)?.managerName ??
+      null;
     const rank = anyPlayed && row ? row.rank : null;
     return {
       slug: b.slug,
@@ -430,7 +492,10 @@ function buildInfo(rec: ClubPageRecord): ClubInfoView {
       name: rec.managerEvent.title,
       sinceText: `${formatDate(rec.managerEvent.date)} 발표`,
       basis: "official",
-      source: { url: rec.managerEvent.sourceUrl, name: rec.managerEvent.sourceName },
+      source: {
+        url: rec.managerEvent.sourceUrl,
+        name: rec.managerEvent.sourceName,
+      },
       checkedText: null,
     };
   } else if (p && (p.headCoachNameKo || p.headCoachNameEn)) {
@@ -443,23 +508,37 @@ function buildInfo(rec: ClubPageRecord): ClubInfoView {
           : `${formatDate(p.headCoachSince, 10)} 부임`
         : null,
       basis: "wikidata",
-      source: p.headCoachQid ? { url: `https://www.wikidata.org/wiki/${p.headCoachQid}`, name: "위키데이터" } : null,
+      source: p.headCoachQid
+        ? {
+            url: `https://www.wikidata.org/wiki/${p.headCoachQid}`,
+            name: "위키데이터",
+          }
+        : null,
       checkedText,
     };
   }
   const stadiumName = p?.stadiumNameKo ?? p?.stadiumNameEn ?? null;
   return {
-    stadium: stadiumName ? (p?.stadiumCapacity ? `${stadiumName} (${formatInt(p.stadiumCapacity)}석)` : stadiumName) : null,
-    founded: p?.foundedDate ? formatFounded(p.foundedDate, p.foundedPrecision) : null,
+    stadium: stadiumName
+      ? p?.stadiumCapacity
+        ? `${stadiumName} (${formatInt(p.stadiumCapacity)}석)`
+        : stadiumName
+      : null,
+    founded: p?.foundedDate
+      ? formatFounded(p.foundedDate, p.foundedPrecision)
+      : null,
     manager,
-    wikidataUrl: rec.club.wikidataQid ? `https://www.wikidata.org/wiki/${rec.club.wikidataQid}` : null,
+    wikidataUrl: rec.club.wikidataQid
+      ? `https://www.wikidata.org/wiki/${rec.club.wikidataQid}`
+      : null,
     checkedText,
   };
 }
 
 function formatFounded(d: Date, precision: number | null): string {
   if (precision === 9) return `${d.getUTCFullYear()}년`;
-  if (precision === 10) return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월`;
+  if (precision === 10)
+    return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월`;
   return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`;
 }
 
@@ -473,8 +552,16 @@ interface SquadEntry {
 }
 
 function buildKeyPlayers(entries: SquadEntry[]): KeyPlayerView[] {
-  const played = entries.filter((e): e is SquadEntry & { stat: ClubSeasonStatRecord } => e.stat !== null && e.stat.minutes > 0);
-  const card = (e: SquadEntry & { stat: ClubSeasonStatRecord }, label: string, valueText: string, termKey?: string): KeyPlayerView => ({
+  const played = entries.filter(
+    (e): e is SquadEntry & { stat: ClubSeasonStatRecord } =>
+      e.stat !== null && e.stat.minutes > 0,
+  );
+  const card = (
+    e: SquadEntry & { stat: ClubSeasonStatRecord },
+    label: string,
+    valueText: string,
+    termKey?: string,
+  ): KeyPlayerView => ({
     label,
     ...(termKey ? { termKey } : {}),
     slug: e.player.slug,
@@ -485,36 +572,94 @@ function buildKeyPlayers(entries: SquadEntry[]): KeyPlayerView[] {
     initials: initialsOf(e.player.nameEn),
     valueText,
   });
-  const byName = (a: SquadEntry, b: SquadEntry) => a.player.nameEn.localeCompare(b.player.nameEn);
-  const top = <T extends SquadEntry & { stat: ClubSeasonStatRecord }>(xs: T[], cmp: (a: T, b: T) => number) => xs.slice().sort(cmp)[0];
+  const byName = (a: SquadEntry, b: SquadEntry) =>
+    a.player.nameEn.localeCompare(b.player.nameEn);
+  const top = <T extends SquadEntry & { stat: ClubSeasonStatRecord }>(
+    xs: T[],
+    cmp: (a: T, b: T) => number,
+  ) => xs.slice().sort(cmp)[0];
   const out: KeyPlayerView[] = [];
 
-  const most = top(played, (a, b) => b.stat.minutes - a.stat.minutes || byName(a, b));
-  if (most) out.push(card(most, "최다 출전", `${formatInt(most.stat.minutes)}분 · 선발 ${most.stat.starts}경기`));
-
-  const ga = (e: SquadEntry & { stat: ClubSeasonStatRecord }) => e.stat.goals + e.stat.assists;
-  const scorer = top(played, (a, b) => ga(b) - ga(a) || a.stat.minutes - b.stat.minutes || byName(a, b));
-  if (scorer && ga(scorer) > 0) {
-    out.push(card(scorer, "최다 공격포인트", `${scorer.stat.goals}골 ${scorer.stat.assists}도움`, "attacking-points"));
-  }
-
-  const creator = top(played, (a, b) => b.stat.xgi - a.stat.xgi || byName(a, b));
-  if (creator && creator.stat.xgi > 0) {
+  const most = top(
+    played,
+    (a, b) => b.stat.minutes - a.stat.minutes || byName(a, b),
+  );
+  if (most)
     out.push(
-      card(creator, "기회 관여 1위", `xGI ${creator.stat.xgi.toFixed(1)} (xG ${creator.stat.xg.toFixed(1)} · xA ${creator.stat.xa.toFixed(1)})`, "xgi"),
+      card(
+        most,
+        "최다 출전",
+        `${formatInt(most.stat.minutes)}분 · 선발 ${most.stat.starts}경기`,
+      ),
+    );
+
+  const ga = (e: SquadEntry & { stat: ClubSeasonStatRecord }) =>
+    e.stat.goals + e.stat.assists;
+  const scorer = top(
+    played,
+    (a, b) => ga(b) - ga(a) || a.stat.minutes - b.stat.minutes || byName(a, b),
+  );
+  if (scorer && ga(scorer) > 0) {
+    out.push(
+      card(
+        scorer,
+        "최다 공격포인트",
+        `${scorer.stat.goals}골 ${scorer.stat.assists}도움`,
+        "attacking-points",
+      ),
     );
   }
 
-  const outfield = played.filter((e) => e.player.position !== "GK" && e.stat.defensiveContribution !== null);
-  const defender = top(outfield, (a, b) => (b.stat.defensiveContribution ?? 0) - (a.stat.defensiveContribution ?? 0) || byName(a, b));
+  const creator = top(
+    played,
+    (a, b) => b.stat.xgi - a.stat.xgi || byName(a, b),
+  );
+  if (creator && creator.stat.xgi > 0) {
+    out.push(
+      card(
+        creator,
+        "기회 관여 1위",
+        `xGI ${creator.stat.xgi.toFixed(1)} (xG ${creator.stat.xg.toFixed(1)} · xA ${creator.stat.xa.toFixed(1)})`,
+        "xgi",
+      ),
+    );
+  }
+
+  const outfield = played.filter(
+    (e) => e.player.position !== "GK" && e.stat.defensiveContribution !== null,
+  );
+  const defender = top(
+    outfield,
+    (a, b) =>
+      (b.stat.defensiveContribution ?? 0) -
+        (a.stat.defensiveContribution ?? 0) || byName(a, b),
+  );
   if (defender && (defender.stat.defensiveContribution ?? 0) > 0) {
-    out.push(card(defender, "수비 기여 1위 (필드)", `수비 기여 ${formatInt(defender.stat.defensiveContribution ?? 0)}`, "defensive-contribution"));
+    out.push(
+      card(
+        defender,
+        "수비 기여 1위 (필드)",
+        `수비 기여 ${formatInt(defender.stat.defensiveContribution ?? 0)}`,
+        "defensive-contribution",
+      ),
+    );
   } else {
     const keeper = top(
       played.filter((e) => e.player.position === "GK"),
-      (a, b) => b.stat.cleanSheets - a.stat.cleanSheets || b.stat.minutes - a.stat.minutes || byName(a, b),
+      (a, b) =>
+        b.stat.cleanSheets - a.stat.cleanSheets ||
+        b.stat.minutes - a.stat.minutes ||
+        byName(a, b),
     );
-    if (keeper) out.push(card(keeper, "최다 무실점 경기 (골키퍼)", `무실점 경기 ${keeper.stat.cleanSheets}`, "clean-sheet"));
+    if (keeper)
+      out.push(
+        card(
+          keeper,
+          "최다 무실점 경기 (골키퍼)",
+          `무실점 경기 ${keeper.stat.cleanSheets}`,
+          "clean-sheet",
+        ),
+      );
   }
   return out;
 }
@@ -522,7 +667,10 @@ function buildKeyPlayers(entries: SquadEntry[]): KeyPlayerView[] {
 function buildSquad(rec: ClubPageRecord): ClubPageView["squad"] {
   const statByFpl = new Map(rec.league.stats.map((s) => [s.fplId, s]));
   const members = rec.players.filter((p) => isSquadMember(p.fplStatus));
-  const entries: SquadEntry[] = members.map((player) => ({ player, stat: player.fplId !== null ? (statByFpl.get(player.fplId) ?? null) : null }));
+  const entries: SquadEntry[] = members.map((player) => ({
+    player,
+    stat: player.fplId !== null ? (statByFpl.get(player.fplId) ?? null) : null,
+  }));
   const minMinutes = minMinutesForPool(rec.league.gameweeksPlayed);
   const maxMinutes = Math.max(1, ...entries.map((e) => e.stat?.minutes ?? 0));
   const asOf = rec.league.snapshotAt;
@@ -531,50 +679,57 @@ function buildSquad(rec: ClubPageRecord): ClubPageView["squad"] {
   const groups = POSITIONS.map((position): SquadGroupView => {
     const inPos = entries.filter((e) => e.player.position === position);
     const rows = inPos
-      .filter((e): e is SquadEntry & { stat: ClubSeasonStatRecord } => e.stat !== null && e.stat.minutes > 0)
-      .sort((a, b) => b.stat.minutes - a.stat.minutes || a.player.nameEn.localeCompare(b.player.nameEn))
-      .map(
-        ({ player: p, stat: s }): SquadRowView => ({
-          slug: p.slug,
-          name: nameOf(p),
-          positionDetail: p.positionDetail,
-          photoUrl: commonsImageSrc(p.photo?.imageUrl, 120),
-          initials: initialsOf(p.nameEn),
-          age: p.birthDate && asOf ? ageOn(p.birthDate, asOf) : null,
-          nationality: p.nationalTeam ?? p.nationality,
-          minutes: s.minutes,
-          minutesText: `${formatInt(s.minutes)}분`,
-          minutesShare: s.minutes / maxMinutes,
-          starts: s.starts,
-          goals: s.goals,
-          assists: s.assists,
-          xgText: s.xg.toFixed(1),
-          xaText: s.xa.toFixed(1),
-          saves: s.saves,
-          cleanSheets: s.cleanSheets,
-          goalsConceded: s.goalsConceded,
-          lowSample: s.minutes < minMinutes,
-          midSeasonArrival: midSeason.has(p.id),
-        }),
-      );
+      .filter(
+        (e): e is SquadEntry & { stat: ClubSeasonStatRecord } =>
+          e.stat !== null && e.stat.minutes > 0,
+      )
+      .sort(
+        (a, b) =>
+          b.stat.minutes - a.stat.minutes ||
+          a.player.nameEn.localeCompare(b.player.nameEn),
+      )
+      .map(({ player: p, stat: s }): SquadRowView => ({
+        slug: p.slug,
+        name: nameOf(p),
+        positionDetail: p.positionDetail,
+        photoUrl: commonsImageSrc(p.photo?.imageUrl, 120),
+        initials: initialsOf(p.nameEn),
+        age: p.birthDate && asOf ? ageOn(p.birthDate, asOf) : null,
+        nationality: p.nationalTeam ?? p.nationality,
+        minutes: s.minutes,
+        minutesText: `${formatInt(s.minutes)}분`,
+        minutesShare: s.minutes / maxMinutes,
+        starts: s.starts,
+        goals: s.goals,
+        assists: s.assists,
+        xgText: s.xg.toFixed(1),
+        xaText: s.xa.toFixed(1),
+        saves: s.saves,
+        cleanSheets: s.cleanSheets,
+        goalsConceded: s.goalsConceded,
+        lowSample: s.minutes < minMinutes,
+        midSeasonArrival: midSeason.has(p.id),
+      }));
     const unused = inPos
       .filter((e) => !e.stat || e.stat.minutes === 0)
       .sort((a, b) => a.player.nameEn.localeCompare(b.player.nameEn))
-      .map(
-        ({ player: p }): SquadUnusedView => ({
-          slug: p.slug,
-          name: nameOf(p),
-          positionDetail: p.positionDetail,
-          age: p.birthDate && asOf ? ageOn(p.birthDate, asOf) : null,
-          nationality: p.nationalTeam ?? p.nationality,
-        }),
-      );
+      .map(({ player: p }): SquadUnusedView => ({
+        slug: p.slug,
+        name: nameOf(p),
+        positionDetail: p.positionDetail,
+        age: p.birthDate && asOf ? ageOn(p.birthDate, asOf) : null,
+        nationality: p.nationalTeam ?? p.nationality,
+      }));
     return { position, label: POSITION_LABEL[position], rows, unused };
   });
   return { total: members.length, minMinutes, groups };
 }
 
-function toStandingRow(r: StandingsRow, clubs: Map<number, LeagueClubRecord>, currentId: number): StandingRowView {
+function toStandingRow(
+  r: StandingsRow,
+  clubs: Map<number, LeagueClubRecord>,
+  currentId: number,
+): StandingRowView {
   const c = clubs.get(r.clubId) as LeagueClubRecord;
   return {
     rank: r.rank,
@@ -590,47 +745,87 @@ function toStandingRow(r: StandingsRow, clubs: Map<number, LeagueClubRecord>, cu
 }
 
 /** 홈 순위표: 빅6만, 리그 전체 순위 그대로 (우리 계산). 경기 전이면 null */
-export function buildBig6Standings(league: LeagueClubData): { rows: StandingRowView[]; gameweekText: string } | null {
+export function buildBig6Standings(
+  league: LeagueClubData,
+): { rows: StandingRowView[]; gameweekText: string } | null {
   const standings = leagueStandings(league);
   if (!standings.some((r) => r.played > 0)) return null;
   const clubs = new Map(league.clubs.map((c) => [c.id, c]));
-  const rows = standings.filter((r) => clubHref(clubs.get(r.clubId)?.shortName ?? "")).map((r) => toStandingRow(r, clubs, -1));
-  const finishedGw = league.matches.filter((m) => m.finished && m.gameweek !== null).map((m) => m.gameweek as number);
+  const rows = standings
+    .filter((r) => clubHref(clubs.get(r.clubId)?.shortName ?? ""))
+    .map((r) => toStandingRow(r, clubs, -1));
+  const finishedGw = league.matches
+    .filter((m) => m.finished && m.gameweek !== null)
+    .map((m) => m.gameweek as number);
+  const maxGw = finishedGw.length ? Math.max(...finishedGw) : 0;
+  return { rows, gameweekText: `${maxGw}라운드까지 · 순위는 우리 계산` };
+}
+
+/** 홈 순위표: 프리미어리그 20개 구단 전체 (우리 계산, 확정 경기만). 빅6만 구단 페이지 링크가 있다. 경기 전이면 null */
+export function buildLeagueTable(
+  league: LeagueClubData,
+): { rows: StandingRowView[]; gameweekText: string } | null {
+  const standings = leagueStandings(league);
+  if (!standings.some((r) => r.played > 0)) return null;
+  const clubs = new Map(league.clubs.map((c) => [c.id, c]));
+  const rows = standings.map((r) => toStandingRow(r, clubs, -1));
+  const finishedGw = league.matches
+    .filter((m) => m.finished && m.gameweek !== null)
+    .map((m) => m.gameweek as number);
   const maxGw = finishedGw.length ? Math.max(...finishedGw) : 0;
   return { rows, gameweekText: `${maxGw}라운드까지 · 순위는 우리 계산` };
 }
 
 /** 미니 순위표: 이 구단 위아래 2팀 + 빅6 나머지, 순위 순, 최대 8행. 끊기는 곳에 "⋯" */
-export function miniStandings(full: StandingRowView[], currentIndex: number, big6Indices: number[]): MiniStandingRow[] {
+export function miniStandings(
+  full: StandingRowView[],
+  currentIndex: number,
+  big6Indices: number[],
+): MiniStandingRow[] {
   const pick = new Set<number>();
-  for (let i = currentIndex - 2; i <= currentIndex + 2; i++) if (i >= 0 && i < full.length) pick.add(i);
+  for (let i = currentIndex - 2; i <= currentIndex + 2; i++)
+    if (i >= 0 && i < full.length) pick.add(i);
   for (const i of big6Indices) pick.add(i);
   const sorted = [...pick].sort((a, b) => a - b).slice(0, 8);
   const out: MiniStandingRow[] = [];
   sorted.forEach((i, k) => {
-    if (k > 0 && i - sorted[k - 1] > 1) out.push({ kind: "gap", key: `gap-${i}` });
+    if (k > 0 && i - sorted[k - 1] > 1)
+      out.push({ kind: "gap", key: `gap-${i}` });
     out.push({ kind: "row", row: full[i] });
   });
   return out;
 }
 
-function buildMatches(rec: ClubPageRecord, clubs: Map<number, LeagueClubRecord>) {
+function buildMatches(
+  rec: ClubPageRecord,
+  clubs: Map<number, LeagueClubRecord>,
+) {
   const id = rec.club.id;
-  const mine = rec.league.matches.filter((m) => m.homeClubId === id || m.awayClubId === id);
+  const mine = rec.league.matches.filter(
+    (m) => m.homeClubId === id || m.awayClubId === id,
+  );
   const toView = (m: LeagueMatchRecord, withTime: boolean): ClubMatchView => {
     const home = m.homeClubId === id;
     const opp = clubs.get(home ? m.awayClubId : m.homeClubId);
     const done = m.finished && m.homeScore !== null && m.awayScore !== null;
     const ours = home ? m.homeScore : m.awayScore;
     const theirs = home ? m.awayScore : m.homeScore;
-    const kind: FormResult | null = done ? ((ours as number) > (theirs as number) ? "W" : ours === theirs ? "D" : "L") : null;
+    const kind: FormResult | null = done
+      ? (ours as number) > (theirs as number)
+        ? "W"
+        : ours === theirs
+          ? "D"
+          : "L"
+      : null;
     return {
       key: String(m.id),
       dateText: formatShortDate(m.date),
       ...(withTime ? { timeText: kstTime(m.date) } : {}),
       gameweek: m.gameweek,
       venueLabel: home ? "홈" : "원정",
-      opponent: opp ? chipOf(opp) : { nameKo: "정보 없음", shortName: "?", color: "#8A93A0", href: null },
+      opponent: opp
+        ? chipOf(opp)
+        : { nameKo: "정보 없음", shortName: "?", color: "#8A93A0", href: null },
       resultText: kind ? `${RESULT_LABEL[kind]} ${ours}–${theirs}` : null,
       resultKind: kind,
     };
@@ -638,7 +833,9 @@ function buildMatches(rec: ClubPageRecord, clubs: Map<number, LeagueClubRecord>)
   const finished = mine
     .filter((m) => m.finished && m.homeScore !== null && m.awayScore !== null)
     .sort((a, b) => b.date.getTime() - a.date.getTime());
-  const upcoming = mine.filter((m) => !m.finished).sort((a, b) => a.date.getTime() - b.date.getTime());
+  const upcoming = mine
+    .filter((m) => !m.finished)
+    .sort((a, b) => a.date.getTime() - b.date.getTime());
   const recent = finished.slice(0, 5).map((m) => toView(m, false));
   return {
     recent,
@@ -648,7 +845,10 @@ function buildMatches(rec: ClubPageRecord, clubs: Map<number, LeagueClubRecord>)
   };
 }
 
-function buildMetrics(rec: ClubPageRecord, standings: StandingsRow[]): MetricTileView[] {
+function buildMetrics(
+  rec: ClubPageRecord,
+  standings: StandingsRow[],
+): MetricTileView[] {
   const aggs = aggregate(rec.league, standings);
   const me = aggs.get(rec.club.id);
   if (!me) return [];
@@ -659,9 +859,13 @@ function buildMetrics(rec: ClubPageRecord, standings: StandingsRow[]): MetricTil
     order: string,
     fmt: (n: number) => string,
   ): string | null => {
-    const values = new Map([...aggs.entries()].map(([id, a]) => [id, a.played > 0 ? pick(a) : null]));
+    const values = new Map(
+      [...aggs.entries()].map(([id, a]) => [id, a.played > 0 ? pick(a) : null]),
+    );
     const rank = competitionRanks(values, higherFirst).get(rec.club.id);
-    const avg = mean([...values.values()].filter((v): v is number => v !== null));
+    const avg = mean(
+      [...values.values()].filter((v): v is number => v !== null),
+    );
     if (rank === undefined || avg === null) return null;
     return `리그 ${rank}위 (${order}) · 리그 평균 ${fmt(avg)}`;
   };
@@ -673,15 +877,27 @@ function buildMetrics(rec: ClubPageRecord, standings: StandingsRow[]): MetricTil
       key: "goals-per-game",
       label: "경기당 득점",
       valueText: none ? dash : dec2(perGame(me.goalsFor, me.played) as number),
-      rankText: rankLine((a) => perGame(a.goalsFor, a.played), true, "많은 순", dec2),
+      rankText: rankLine(
+        (a) => perGame(a.goalsFor, a.played),
+        true,
+        "많은 순",
+        dec2,
+      ),
       note: none ? "시즌 시작 전" : `${me.goalsFor}골 · ${me.played}경기`,
     },
     {
       key: "conceded-per-game",
       label: "경기당 실점",
       termKey: "goals-conceded",
-      valueText: none ? dash : dec2(perGame(me.goalsAgainst, me.played) as number),
-      rankText: rankLine((a) => perGame(a.goalsAgainst, a.played), false, "적은 순", dec2),
+      valueText: none
+        ? dash
+        : dec2(perGame(me.goalsAgainst, me.played) as number),
+      rankText: rankLine(
+        (a) => perGame(a.goalsAgainst, a.played),
+        false,
+        "적은 순",
+        dec2,
+      ),
       note: none ? "시즌 시작 전" : `${me.goalsAgainst}실점 · ${me.played}경기`,
     },
     {
@@ -689,7 +905,12 @@ function buildMetrics(rec: ClubPageRecord, standings: StandingsRow[]): MetricTil
       label: "무실점 경기",
       termKey: "clean-sheet",
       valueText: none ? dash : String(me.cleanSheets),
-      rankText: rankLine((a) => a.cleanSheets, true, "많은 순", (n) => n.toFixed(1)),
+      rankText: rankLine(
+        (a) => a.cleanSheets,
+        true,
+        "많은 순",
+        (n) => n.toFixed(1),
+      ),
       note: none ? "시즌 시작 전" : `${me.played}경기 중`,
     },
     {
@@ -697,7 +918,12 @@ function buildMetrics(rec: ClubPageRecord, standings: StandingsRow[]): MetricTil
       label: "선수 xG 합계 vs 득점",
       termKey: "xg",
       valueText: none ? dash : `득점 ${me.goalsFor} · xG ${me.xg.toFixed(1)}`,
-      rankText: rankLine((a) => a.xg, true, "xG 많은 순", (n) => n.toFixed(1)),
+      rankText: rankLine(
+        (a) => a.xg,
+        true,
+        "xG 많은 순",
+        (n) => n.toFixed(1),
+      ),
       note: none ? "시즌 시작 전" : "xG 는 이 구단 소속 선수(FPL)의 시즌 합계",
       caution: "시즌 중 이적한 선수의 이전 구단 xG 가 섞일 수 있음",
     },
@@ -705,15 +931,34 @@ function buildMetrics(rec: ClubPageRecord, standings: StandingsRow[]): MetricTil
       key: "weighted-age",
       label: "출전시간 가중 평균 나이",
       valueText: none || me.age === null ? dash : `${me.age.toFixed(1)}세`,
-      rankText: rankLine((a) => a.age, false, "어린 순", (n) => `${n.toFixed(1)}세`),
-      note: none ? "시즌 시작 전" : me.ageExcluded > 0 ? `생년월일 없는 ${me.ageExcluded}명 제외` : "출전한 선수 전원 반영",
+      rankText: rankLine(
+        (a) => a.age,
+        false,
+        "어린 순",
+        (n) => `${n.toFixed(1)}세`,
+      ),
+      note: none
+        ? "시즌 시작 전"
+        : me.ageExcluded > 0
+          ? `생년월일 없는 ${me.ageExcluded}명 제외`
+          : "출전한 선수 전원 반영",
     },
     {
       key: "squad-usage",
       label: "기용 선수 수 · 상위 11명 출전 비중",
-      valueText: none || me.top11Share === null ? dash : `${me.used}명 · ${Math.round(me.top11Share * 100)}%`,
-      rankText: rankLine((a) => a.used, true, "기용 선수 많은 순", (n) => `${n.toFixed(1)}명`),
-      note: none ? "시즌 시작 전" : "1분 이상 뛴 선수 수 · 출전시간 상위 11명 합 ÷ 전체 출전시간",
+      valueText:
+        none || me.top11Share === null
+          ? dash
+          : `${me.used}명 · ${Math.round(me.top11Share * 100)}%`,
+      rankText: rankLine(
+        (a) => a.used,
+        true,
+        "기용 선수 많은 순",
+        (n) => `${n.toFixed(1)}명`,
+      ),
+      note: none
+        ? "시즌 시작 전"
+        : "1분 이상 뛴 선수 수 · 출전시간 상위 11명 합 ÷ 전체 출전시간",
     },
   ];
 }
@@ -728,27 +973,47 @@ export function buildClubPage(rec: ClubPageRecord): ClubPageView {
 
   const full = standings.map((r) => toStandingRow(r, clubs, rec.club.id));
   const currentIndex = standings.findIndex((r) => r.clubId === rec.club.id);
-  const big6Ids = new Set(league.clubs.filter((c) => clubHref(c.shortName)).map((c) => c.id));
-  const big6Indices = standings.map((r, i) => (big6Ids.has(r.clubId) ? i : -1)).filter((i) => i >= 0);
-  const finishedGw = league.matches.filter((m) => m.finished && m.gameweek !== null).map((m) => m.gameweek as number);
+  const big6Ids = new Set(
+    league.clubs.filter((c) => clubHref(c.shortName)).map((c) => c.id),
+  );
+  const big6Indices = standings
+    .map((r, i) => (big6Ids.has(r.clubId) ? i : -1))
+    .filter((i) => i >= 0);
+  const finishedGw = league.matches
+    .filter((m) => m.finished && m.gameweek !== null)
+    .map((m) => m.gameweek as number);
   const maxGw = finishedGw.length ? Math.max(...finishedGw) : 0;
 
   const played = myRow?.played ?? 0;
   const tied = (myRow?.tiedWith.length ?? 0) > 0;
   const summary: ClubSummaryView = {
-    rankText: anyPlayed && myRow && played > 0 ? `${myRow.rank}위${tied ? " (동률)" : ""}` : null,
+    rankText:
+      anyPlayed && myRow && played > 0
+        ? `${myRow.rank}위${tied ? " (동률)" : ""}`
+        : null,
     pointsText: played > 0 && myRow ? String(myRow.points) : "–",
-    recordText: played > 0 && myRow ? `${myRow.won}승 ${myRow.drawn}무 ${myRow.lost}패` : "–",
+    recordText:
+      played > 0 && myRow
+        ? `${myRow.won}승 ${myRow.drawn}무 ${myRow.lost}패`
+        : "–",
     goalDiffText: played > 0 && myRow ? signed(myRow.goalDifference) : "–",
     basisText:
-      played > 0 && lastFinished ? `${played}경기 기준 · ${formatDate(lastFinished.date)} 경기까지` : "아직 치른 경기가 없습니다",
+      played > 0 && lastFinished
+        ? `${played}경기 기준 · ${formatDate(lastFinished.date)} 경기까지`
+        : "아직 치른 경기가 없습니다",
     tied,
   };
 
   const squad = buildSquad(rec);
   const entries: SquadEntry[] = rec.players
     .filter((p) => isSquadMember(p.fplStatus))
-    .map((player) => ({ player, stat: player.fplId !== null ? (league.stats.find((s) => s.fplId === player.fplId) ?? null) : null }));
+    .map((player) => ({
+      player,
+      stat:
+        player.fplId !== null
+          ? (league.stats.find((s) => s.fplId === player.fplId) ?? null)
+          : null,
+    }));
 
   const big6 = rec.big6;
   const asOfText = league.snapshotAt ? formatDate(league.snapshotAt) : null;
@@ -760,12 +1025,20 @@ export function buildClubPage(rec: ClubPageRecord): ClubPageView {
     nameEn: big6.nameEnFull,
     shortName: rec.club.shortName,
     color: rec.club.color,
-    seasonLabel: league.season ? `프리미어리그 ${league.season}` : "프리미어리그",
+    seasonLabel: league.season
+      ? `프리미어리그 ${league.season}`
+      : "프리미어리그",
     info: buildInfo(rec),
     summary,
     keyPlayers: buildKeyPlayers(entries),
     squad,
-    standings: anyPlayed ? { mini: miniStandings(full, currentIndex, big6Indices), full, gameweekText: `${maxGw}라운드 · 우리 계산` } : null,
+    standings: anyPlayed
+      ? {
+          mini: miniStandings(full, currentIndex, big6Indices),
+          full,
+          gameweekText: `${maxGw}라운드 · 우리 계산`,
+        }
+      : null,
     form,
     recent,
     next,

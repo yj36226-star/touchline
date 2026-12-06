@@ -28,7 +28,7 @@ export function TodayMatchList({
           <NoData className="font-bold">오늘 경기 정보 없음</NoData>
         </p>
       ) : (
-        <ul className="m-0 flex list-none flex-col p-0">
+        <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 xl:grid-cols-4">
           {matches.map((m) => {
             const scored = m.homeScore !== null && m.awayScore !== null;
             // FPL 은 보너스 확정 뒤에야 finished 를 켠다. 점수가 있고 킥오프 2시간 10분이 지났으면 끝난 경기로 본다.
@@ -39,7 +39,7 @@ export function TodayMatchList({
             return (
               <li
                 key={`${m.date.toISOString()}-${m.homeClub.shortName}`}
-                className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3 text-center shadow-[inset_0_1px_0_var(--color-line)] first:pt-1 first:shadow-none"
+                className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-[10px] bg-tile2 px-3 py-3 text-center"
               >
                 <TeamCell club={m.homeClub} />
                 <div className="min-w-[88px]">

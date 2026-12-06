@@ -17,7 +17,10 @@ export interface MatchRow {
  * [from, to) 사이 경기. 호출하는 쪽이 한국 날짜 하루 범위를 넘긴다.
  * 범위가 인자라 캐시 키에 들어간다. 스코어는 DB 갱신 주기만큼 늦을 수 있다(지연 허용).
  */
-export async function listMatchesBetween(fromIso: string, toIso: string): Promise<MatchRow[]> {
+export async function listMatchesBetween(
+  fromIso: string,
+  toIso: string,
+): Promise<MatchRow[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("matches");
@@ -34,5 +37,54 @@ export async function listMatchesBetween(fromIso: string, toIso: string): Promis
       homeClub: club,
       awayClub: club,
     },
+  });
+}
+
+const clubSel = {
+  select: { nameKo: true, shortName: true, color: true },
+} as const;
+const matchSel = {
+  date: true,
+  finished: true,
+  homeScore: true,
+  awayScore: true,
+  gameweek: true,
+  homeClub: clubSel,
+  awayClub: clubSel,
+} as const;
+
+/** `toIso` 이전에 끝난 경기 중 점수가 있는 최근 경기 (최신순). 홈 "최근 경기 결과"용 */
+export async function listResultsBefore(
+  toIso: string,
+  limit: number,
+): Promise<MatchRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("matches");
+  return prisma.match.findMany({
+    where: {
+      date: { lt: new Date(toIso) },
+      homeScore: { not: null },
+      awayScore: { not: null },
+    },
+    orderBy: { date: "desc" },
+    take: limit,
+    select: matchSel,
+  });
+}
+
+/** `fromIso` 이후 예정 경기 (빠른 순). 홈 "예정 경기"용 */
+export async function listUpcomingFrom(
+  fromIso: string,
+  limit: number,
+): Promise<MatchRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("matches");
+  return prisma.match.findMany({
+    where: { date: { gte: new Date(fromIso) } },
+    orderBy: { date: "asc" },
+    take: limit,
+    select: matchSel,
   });
 }
