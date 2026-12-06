@@ -118,8 +118,8 @@ test("근거 보기·용어 툴팁은 키보드로 쓸 수 있다", async ({ pag
 test("주요 메뉴 페이지가 열린다", async ({ page }) => {
   for (const [href, h1] of [
     ["/clubs", "구단"],
-    ["/compare", "선수 비교"],
-    ["/issues", "이슈 모음"],
+    ["/compare", "선수비교"],
+    ["/issues", "이슈모음"],
     ["/value/method", "추정가치 계산 방법"],
     ["/glossary", "지표 사전"],
   ] as const) {
@@ -178,5 +178,5 @@ test("가성비 순위는 삭제됐다: 메뉴·홈·사이트 안 링크가 없
 test("상단 메뉴 순서: 구단 → 선수 → 선수 비교 → 이슈 모음 → 지표 사전 → 게시판(맨 뒤)", async ({ page }) => {
   await page.goto("/glossary");
   const labels = await page.getByRole("navigation", { name: "주요 메뉴" }).getByRole("link").allTextContents();
-  expect(labels.map((t) => t.trim())).toEqual(["구단", "선수", "선수 비교", "이슈 모음", "지표 사전", "게시판"]);
+  expect(labels.map((t) => t.trim())).toEqual(["구단", "선수", "선수비교", "이슈모음", "지표 사전", "게시판"]);
 });

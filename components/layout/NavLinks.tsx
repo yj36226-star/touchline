@@ -9,8 +9,8 @@ import { usePathname } from "next/navigation";
 export const NAV_ITEMS = [
   { href: "/clubs", label: "구단" },
   { href: "/players", label: "선수" },
-  { href: "/compare", label: "선수 비교" },
-  { href: "/issues", label: "이슈 모음" },
+  { href: "/compare", label: "선수비교" },
+  { href: "/issues", label: "이슈모음" },
   { href: "/glossary", label: "지표 사전" },
   // 게시판은 맨 뒤 (2026-12-05 게시판 결정, 시안 board/*.html)
   { href: "/board", label: "게시판" },

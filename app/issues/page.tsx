@@ -14,7 +14,7 @@ import { IssueItem } from "@/components/player/sections";
 import { ClubChip, NoData, SectionCard } from "@/components/ui/primitives";
 
 export const metadata: Metadata = {
-  title: "이슈 모음",
+  title: "이슈모음",
   description:
     "빅6 선수 이슈·논란 모음. 구단·리그 공식 발표와 확인된 사실만 요약하고 원문 출처를 붙입니다. 루머는 다루지 않습니다.",
 };
@@ -191,7 +191,7 @@ export default function IssuesPage(props: PageProps<"/issues">) {
   return (
     <>
       <div className="card">
-        <h1 className="text-[32px] font-bold tracking-[-0.03em]">이슈 모음</h1>
+        <h1 className="text-[32px] font-bold tracking-[-0.03em]">이슈모음</h1>
         <p className="mt-1 text-[15px] text-ink-muted">
           루머는 다루지 않습니다. 구단·리그 공식 발표와 확인된 사실만 요약하고
           원문 링크를 붙입니다.

@@ -17,7 +17,7 @@ test("두 선수를 골라 지표별 비교·겹친 방사형 그래프·기준�
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/compare");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("선수 비교");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("선수비교");
   await expect(page.getByText("준비 중")).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "두 선수를 골라 주세요" }),

@@ -37,7 +37,7 @@ import {
 } from "@/components/compare/RecentCompares";
 
 export const metadata: Metadata = {
-  title: "선수 비교",
+  title: "선수비교",
   description:
     "같은 포지션 선수 두 명을 같은 기준(최소 출전시간, 90분당 환산)으로 나란히 비교합니다. 지표별 수치·백분위와 겹친 방사형 그래프.",
 };
@@ -464,7 +464,7 @@ export default function ComparePage(props: PageProps<"/compare">) {
   return (
     <>
       <div className="card">
-        <h1 className="text-[32px] font-bold tracking-[-0.03em]">선수 비교</h1>
+        <h1 className="text-[32px] font-bold tracking-[-0.03em]">선수비교</h1>
         <p className="mt-1 text-[15px] text-ink-muted">
           같은 포지션 선수 두 명을 같은 기준(최소 출전시간, 90분당 환산)으로
           나란히 봅니다.

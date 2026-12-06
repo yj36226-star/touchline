@@ -61,8 +61,8 @@ const FOOTER_COLUMNS: {
     links: [
       { href: "/clubs", label: "구단" },
       { href: "/players", label: "선수" },
-      { href: "/compare", label: "선수 비교" },
-      { href: "/issues", label: "이슈 모음" },
+      { href: "/compare", label: "선수비교" },
+      { href: "/issues", label: "이슈모음" },
     ],
   },
   {

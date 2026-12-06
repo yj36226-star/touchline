@@ -6,7 +6,7 @@ test("이슈 모음: 0건이면 안내 문구, 있으면 구단·상태 거르�
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/issues");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("이슈 모음");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("이슈모음");
   await expect(page.getByText("준비 중")).toHaveCount(0);
 
   const empty = page.getByRole("heading", { level: 2, name: "등록된 이슈가 아직 없습니다" });
@@ -35,5 +35,5 @@ test("이슈 모음: 0건이면 안내 문구, 있으면 구단·상태 거르�
 test("이슈 모음: 모르는 거르기 값은 무시하고 깨지지 않는다", async ({ page }) => {
   const res = await page.goto("/issues?club=%3Cscript%3E&status=rumor&sort=zzz");
   expect(res?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("이슈 모음");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("이슈모음");
 });
