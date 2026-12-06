@@ -34,7 +34,10 @@ export function hashPassword(password: string): Promise<string> {
   return argonHash(password);
 }
 
-export async function verifyPassword(hashed: string, password: string): Promise<boolean> {
+export async function verifyPassword(
+  hashed: string,
+  password: string,
+): Promise<boolean> {
   try {
     return await argonVerify(hashed, password);
   } catch {
@@ -93,7 +96,8 @@ export function computeLock(
     if (a.success) break;
     consecutiveFailures += 1;
   }
-  if (consecutiveFailures < opts.maxFailures) return { locked: false, lockedUntil: null, consecutiveFailures };
+  if (consecutiveFailures < opts.maxFailures)
+    return { locked: false, lockedUntil: null, consecutiveFailures };
   const lastFailure = attempts[0].createdAt;
   const lockedUntil = new Date(lastFailure.getTime() + opts.lockMs);
   return { locked: now < lockedUntil, lockedUntil, consecutiveFailures };
@@ -106,7 +110,10 @@ const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 /** 한국 시간 그날 0시 (UTC Date) */
 export function kstDayStart(now: Date, daysAgo = 0): Date {
   const k = new Date(now.getTime() + KST_OFFSET_MS);
-  return new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() - daysAgo) - KST_OFFSET_MS);
+  return new Date(
+    Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() - daysAgo) -
+      KST_OFFSET_MS,
+  );
 }
 
 /** 화면 문장용 한국 시간 "12월 6일 21:30" */
@@ -119,5 +126,9 @@ export function formatKst(d: Date): string {
 
 /** Prisma 유일 제약 위반(P2002)인지 */
 export function isUniqueViolation(err: unknown): boolean {
-  return typeof err === "object" && err !== null && (err as { code?: string }).code === "P2002";
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    (err as { code?: string }).code === "P2002"
+  );
 }

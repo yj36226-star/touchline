@@ -24,8 +24,17 @@ export async function getCurrentMember(): Promise<Viewer | null> {
 }
 
 /** 서버 액션에서만 부를 수 있다 (서버 컴포넌트는 쿠키를 쓸 수 없다) */
-export async function setMemberSessionCookie(token: string, expiresAt: Date): Promise<void> {
-  (await cookies()).set(MEMBER_SESSION.cookie, token, { httpOnly: true, secure, sameSite: "lax", path: "/", expires: expiresAt });
+export async function setMemberSessionCookie(
+  token: string,
+  expiresAt: Date,
+): Promise<void> {
+  (await cookies()).set(MEMBER_SESSION.cookie, token, {
+    httpOnly: true,
+    secure,
+    sameSite: "lax",
+    path: "/",
+    expires: expiresAt,
+  });
 }
 
 export async function clearMemberSessionCookie(): Promise<string | undefined> {
@@ -42,8 +51,17 @@ export async function getCurrentAdmin(): Promise<AdminViewer | null> {
   return getAdminBySessionToken(prisma, token);
 }
 
-export async function setAdminSessionCookie(token: string, expiresAt: Date): Promise<void> {
-  (await cookies()).set(ADMIN_SESSION.cookie, token, { httpOnly: true, secure, sameSite: "strict", path: "/", expires: expiresAt });
+export async function setAdminSessionCookie(
+  token: string,
+  expiresAt: Date,
+): Promise<void> {
+  (await cookies()).set(ADMIN_SESSION.cookie, token, {
+    httpOnly: true,
+    secure,
+    sameSite: "strict",
+    path: "/",
+    expires: expiresAt,
+  });
 }
 
 export async function clearAdminSessionCookie(): Promise<string | undefined> {

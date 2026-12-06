@@ -115,7 +115,7 @@ export function RatingForm({
           })}
         </div>
       ))}
-      <p className="cm-warnbox mt-3">한 줄 평에 경기 밖 이야기(외모·가족·이적설)나 욕설이 있으면 평점은 남고 한 줄 평만 가려집니다.</p>
+      <p className="cm-warnbox mt-3">한 줄 평에 경기 밖 이야기(외모·가족)나 욕설이 있으면 평점은 남고 한 줄 평만 가려집니다.</p>
       <ActionError failure={failure} />
       {done ? (
         <p className="cm-okbox mt-3" role="status">

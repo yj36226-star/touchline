@@ -120,7 +120,7 @@ export default function NotesPage(props: PageProps<"/board/notes">) {
         <ul className="cm-rules">
           <li>
             <span className="x">×</span>
-            <span>이적설·루머, 선수 인격 비하, 사생활</span>
+            <span>선수 인격 비하, 사생활</span>
           </li>
           <li>
             <span className="x">×</span>

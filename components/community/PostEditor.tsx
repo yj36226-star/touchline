@@ -167,7 +167,7 @@ export function PostEditor({
               </label>
             ))}
           </div>
-          <span className="hint">이적설·루머 분류는 없습니다. 확인된 소식은 이슈 모음에서 다룹니다.</span>
+          <span className="hint">이적설 이야기는 토론에 써 주세요. 공식 발표로 확인된 소식은 이슈 모음에 정리됩니다.</span>
           {err("category")}
         </fieldset>
       ) : null}
@@ -356,7 +356,7 @@ export function PostEditor({
 
       <label className="cm-check mt-2">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} data-field="agreeRules" aria-invalid={fieldErrors.agreeRules ? true : undefined} />
-        <span>게시판 규칙(이적설·비하·사생활·배팅 광고·개인정보 금지)을 읽었습니다</span>
+        <span>게시판 규칙(비하·사생활·배팅 광고·개인정보 금지)을 읽었습니다</span>
       </label>
       {err("agreeRules")}
 

@@ -48,9 +48,22 @@ async function findClub(db: DbOrTx, clubSlug: string) {
   const key = String(clubSlug ?? "").trim();
   if (!key) return null;
   const big6 = BIG6_CLUBS.find((c) => c.slug === key.toLowerCase());
-  const select = { id: true, shortName: true, nameKo: true, crestTakenDownAt: true } as const;
-  if (big6) return db.club.findUnique({ where: { wikidataQid: big6.wikidataQid }, select });
-  const rows = await db.club.findMany({ where: { shortName: key.toUpperCase() }, select, take: 2 });
+  const select = {
+    id: true,
+    shortName: true,
+    nameKo: true,
+    crestTakenDownAt: true,
+  } as const;
+  if (big6)
+    return db.club.findUnique({
+      where: { wikidataQid: big6.wikidataQid },
+      select,
+    });
+  const rows = await db.club.findMany({
+    where: { shortName: key.toUpperCase() },
+    select,
+    take: 2,
+  });
   return rows.length === 1 ? rows[0] : null;
 }
 
@@ -66,9 +79,25 @@ export async function applyCrestTakedown(
   if (typeof reason !== "string") return reason;
   const club = await findClub(db, input?.clubSlug);
   if (!club) return FAILURES.notFound("구단");
-  if (club.crestTakenDownAt) return ok({ shortName: club.shortName, alreadyTakenDown: true });
-  await db.club.update({ where: { id: club.id }, data: { crestTakenDownAt: now, crestTakedownReason: reason, crestTakedownBy: actor.name } });
-  await audit(db, { actorType: "admin", actorName: actor.name, action: "crest_takedown", targetType: "club", targetId: club.id, reason, at: now });
+  if (club.crestTakenDownAt)
+    return ok({ shortName: club.shortName, alreadyTakenDown: true });
+  await db.club.update({
+    where: { id: club.id },
+    data: {
+      crestTakenDownAt: now,
+      crestTakedownReason: reason,
+      crestTakedownBy: actor.name,
+    },
+  });
+  await audit(db, {
+    actorType: "admin",
+    actorName: actor.name,
+    action: "crest_takedown",
+    targetType: "club",
+    targetId: club.id,
+    reason,
+    at: now,
+  });
   return ok({ shortName: club.shortName, alreadyTakenDown: false });
 }
 
@@ -82,20 +111,42 @@ export async function applyCrestRestore(
   if (typeof reason !== "string") return reason;
   const club = await findClub(db, input?.clubSlug);
   if (!club) return FAILURES.notFound("구단");
-  if (!club.crestTakenDownAt) return fail("VALIDATION", "내린 엠블럼이 아닙니다.");
-  await db.club.update({ where: { id: club.id }, data: { crestTakenDownAt: null, crestTakedownReason: null, crestTakedownBy: null } });
-  await audit(db, { actorType: "admin", actorName: actor.name, action: "crest_restore", targetType: "club", targetId: club.id, reason, at: now });
+  if (!club.crestTakenDownAt)
+    return fail("VALIDATION", "내린 엠블럼이 아닙니다.");
+  await db.club.update({
+    where: { id: club.id },
+    data: {
+      crestTakenDownAt: null,
+      crestTakedownReason: null,
+      crestTakedownBy: null,
+    },
+  });
+  await audit(db, {
+    actorType: "admin",
+    actorName: actor.name,
+    action: "crest_restore",
+    targetType: "club",
+    targetId: club.id,
+    reason,
+    at: now,
+  });
   return ok({ shortName: club.shortName });
 }
 
 // ---------------------------------------------------------------- 선수 사진
 
 async function findPlayerPhoto(db: DbOrTx, playerSlug: string) {
-  const slug = String(playerSlug ?? "").trim().toLowerCase();
+  const slug = String(playerSlug ?? "")
+    .trim()
+    .toLowerCase();
   if (!slug) return null;
   return db.player.findUnique({
     where: { slug },
-    select: { id: true, slug: true, photo: { select: { id: true, fileName: true, takenDownAt: true } } },
+    select: {
+      id: true,
+      slug: true,
+      photo: { select: { id: true, fileName: true, takenDownAt: true } },
+    },
   });
 }
 
@@ -104,16 +155,39 @@ export async function applyPhotoTakedown(
   actor: TakedownActor,
   input: { playerSlug: string; reason: string },
   now = new Date(),
-): Promise<Result<{ slug: string; fileName: string; alreadyTakenDown: boolean }>> {
+): Promise<
+  Result<{ slug: string; fileName: string; alreadyTakenDown: boolean }>
+> {
   const reason = parseReason(input?.reason);
   if (typeof reason !== "string") return reason;
   const p = await findPlayerPhoto(db, input?.playerSlug);
   if (!p) return FAILURES.notFound("선수");
-  if (!p.photo) return fail("NOT_FOUND", "이 선수는 사진이 없습니다 (이미 이니셜 아바타).");
-  if (p.photo.takenDownAt) return ok({ slug: p.slug, fileName: p.photo.fileName, alreadyTakenDown: true });
-  await db.photo.update({ where: { id: p.photo.id }, data: { takenDownAt: now, takedownReason: reason, takedownBy: actor.name } });
-  await audit(db, { actorType: "admin", actorName: actor.name, action: "photo_takedown", targetType: "player", targetId: p.id, reason: `${p.photo.fileName} · ${reason}`, at: now });
-  return ok({ slug: p.slug, fileName: p.photo.fileName, alreadyTakenDown: false });
+  if (!p.photo)
+    return fail("NOT_FOUND", "이 선수는 사진이 없습니다 (이미 이니셜 아바타).");
+  if (p.photo.takenDownAt)
+    return ok({
+      slug: p.slug,
+      fileName: p.photo.fileName,
+      alreadyTakenDown: true,
+    });
+  await db.photo.update({
+    where: { id: p.photo.id },
+    data: { takenDownAt: now, takedownReason: reason, takedownBy: actor.name },
+  });
+  await audit(db, {
+    actorType: "admin",
+    actorName: actor.name,
+    action: "photo_takedown",
+    targetType: "player",
+    targetId: p.id,
+    reason: `${p.photo.fileName} · ${reason}`,
+    at: now,
+  });
+  return ok({
+    slug: p.slug,
+    fileName: p.photo.fileName,
+    alreadyTakenDown: false,
+  });
 }
 
 export async function applyPhotoRestore(
@@ -127,43 +201,102 @@ export async function applyPhotoRestore(
   const p = await findPlayerPhoto(db, input?.playerSlug);
   if (!p) return FAILURES.notFound("선수");
   if (!p.photo?.takenDownAt) return fail("VALIDATION", "내린 사진이 아닙니다.");
-  await db.photo.update({ where: { id: p.photo.id }, data: { takenDownAt: null, takedownReason: null, takedownBy: null } });
-  await audit(db, { actorType: "admin", actorName: actor.name, action: "photo_restore", targetType: "player", targetId: p.id, reason, at: now });
+  await db.photo.update({
+    where: { id: p.photo.id },
+    data: { takenDownAt: null, takedownReason: null, takedownBy: null },
+  });
+  await audit(db, {
+    actorType: "admin",
+    actorName: actor.name,
+    action: "photo_restore",
+    targetType: "player",
+    targetId: p.id,
+    reason,
+    at: now,
+  });
   return ok({ slug: p.slug });
 }
 
 // ---------------------------------------------------------------- 운영자 함수 (운영자 세션 필수)
 
-export const takeDownCrest = (db: DbOrTx, admin: AdminViewer | null, input: { clubSlug: string; reason: string }, ctx: { now?: Date } = {}) =>
-  admin ? applyCrestTakedown(db, admin, input, ctx.now) : Promise.resolve(FAILURES.adminRequired());
+export const takeDownCrest = (
+  db: DbOrTx,
+  admin: AdminViewer | null,
+  input: { clubSlug: string; reason: string },
+  ctx: { now?: Date } = {},
+) =>
+  admin
+    ? applyCrestTakedown(db, admin, input, ctx.now)
+    : Promise.resolve(FAILURES.adminRequired());
 
-export const restoreCrest = (db: DbOrTx, admin: AdminViewer | null, input: { clubSlug: string; reason: string }, ctx: { now?: Date } = {}) =>
-  admin ? applyCrestRestore(db, admin, input, ctx.now) : Promise.resolve(FAILURES.adminRequired());
+export const restoreCrest = (
+  db: DbOrTx,
+  admin: AdminViewer | null,
+  input: { clubSlug: string; reason: string },
+  ctx: { now?: Date } = {},
+) =>
+  admin
+    ? applyCrestRestore(db, admin, input, ctx.now)
+    : Promise.resolve(FAILURES.adminRequired());
 
-export const takeDownPhoto = (db: DbOrTx, admin: AdminViewer | null, input: { playerSlug: string; reason: string }, ctx: { now?: Date } = {}) =>
-  admin ? applyPhotoTakedown(db, admin, input, ctx.now) : Promise.resolve(FAILURES.adminRequired());
+export const takeDownPhoto = (
+  db: DbOrTx,
+  admin: AdminViewer | null,
+  input: { playerSlug: string; reason: string },
+  ctx: { now?: Date } = {},
+) =>
+  admin
+    ? applyPhotoTakedown(db, admin, input, ctx.now)
+    : Promise.resolve(FAILURES.adminRequired());
 
-export const restorePhoto = (db: DbOrTx, admin: AdminViewer | null, input: { playerSlug: string; reason: string }, ctx: { now?: Date } = {}) =>
-  admin ? applyPhotoRestore(db, admin, input, ctx.now) : Promise.resolve(FAILURES.adminRequired());
+export const restorePhoto = (
+  db: DbOrTx,
+  admin: AdminViewer | null,
+  input: { playerSlug: string; reason: string },
+  ctx: { now?: Date } = {},
+) =>
+  admin
+    ? applyPhotoRestore(db, admin, input, ctx.now)
+    : Promise.resolve(FAILURES.adminRequired());
 
 /** 문의 함·되돌리기 화면용: 지금 내려 둔 엠블럼·사진 (운영자 세션 필수) */
-export async function listTakedowns(db: DbOrTx, admin: AdminViewer | null): Promise<Result<{ crests: CrestTakedownRow[]; photos: PhotoTakedownRow[] }>> {
+export async function listTakedowns(
+  db: DbOrTx,
+  admin: AdminViewer | null,
+): Promise<Result<{ crests: CrestTakedownRow[]; photos: PhotoTakedownRow[] }>> {
   if (!admin) return FAILURES.adminRequired();
   return ok(await loadTakedowns(db));
 }
 
 /** 내려 둔 목록 (터미널 명령용, 권한 검사 없음) */
-export async function loadTakedowns(db: DbOrTx): Promise<{ crests: CrestTakedownRow[]; photos: PhotoTakedownRow[] }> {
+export async function loadTakedowns(
+  db: DbOrTx,
+): Promise<{ crests: CrestTakedownRow[]; photos: PhotoTakedownRow[] }> {
   const [clubs, photos] = await Promise.all([
     db.club.findMany({
       where: { crestTakenDownAt: { not: null } },
       orderBy: { crestTakenDownAt: "desc" },
-      select: { id: true, shortName: true, nameKo: true, crestTakenDownAt: true, crestTakedownReason: true, crestTakedownBy: true },
+      select: {
+        id: true,
+        shortName: true,
+        nameKo: true,
+        crestTakenDownAt: true,
+        crestTakedownReason: true,
+        crestTakedownBy: true,
+      },
     }),
     db.photo.findMany({
       where: { takenDownAt: { not: null } },
       orderBy: { takenDownAt: "desc" },
-      select: { fileName: true, takenDownAt: true, takedownReason: true, takedownBy: true, player: { select: { id: true, slug: true, nameKo: true, nameEn: true } } },
+      select: {
+        fileName: true,
+        takenDownAt: true,
+        takedownReason: true,
+        takedownBy: true,
+        player: {
+          select: { id: true, slug: true, nameKo: true, nameEn: true },
+        },
+      },
     }),
   ]);
   return {

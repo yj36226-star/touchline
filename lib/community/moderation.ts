@@ -15,6 +15,7 @@ import {
   REPORT_IMMEDIATE_REASONS,
   SIMILARITY_KEY_LENGTH,
   TRANSFER_RUMOR_WORDS,
+  RUMOR_HOLD_ENABLED,
 } from "./config";
 
 // ── 주소 찾기 ──
@@ -22,7 +23,8 @@ import {
 /** http(s) 주소 */
 const URL_RE = /https?:\/\/[^\s<>"'`]+/gi;
 /** 프로토콜 없는 도메인 (예: abc-toto.com, www.site.kr). 숫자만 있는 것(1.5 같은 수치)은 걸리지 않게 끝은 글자 TLD */
-const BARE_DOMAIN_RE = /(?:^|[^a-z0-9@.\-가-힣])((?:[a-z0-9가-힣](?:[a-z0-9가-힣-]{0,61}[a-z0-9가-힣])?\.)+(?:[a-z]{2,12}|한국|닷컴))(?=$|[^a-z0-9가-힣-])/gi;
+const BARE_DOMAIN_RE =
+  /(?:^|[^a-z0-9@.\-가-힣])((?:[a-z0-9가-힣](?:[a-z0-9가-힣-]{0,61}[a-z0-9가-힣])?\.)+(?:[a-z]{2,12}|한국|닷컴))(?=$|[^a-z0-9가-힣-])/gi;
 
 export function hostOf(url: string): string | null {
   try {
@@ -94,7 +96,10 @@ const PHONE_RES = [
   /(?<!\d)0\d{1,2}[\s.-]\d{3,4}[\s.-]\d{4}(?!\d)/g,
 ];
 
-export function maskPersonalInfo(text: string): { text: string; masked: boolean } {
+export function maskPersonalInfo(text: string): {
+  text: string;
+  masked: boolean;
+} {
   let out = text.replace(EMAIL_RE, MASK);
   for (const re of PHONE_RES) out = out.replace(re, MASK);
   return { text: out, masked: out !== text };
@@ -162,41 +167,60 @@ export interface ModerationInput {
   officialLinks?: string[];
 }
 
-export const BETTING_MESSAGE = "배팅 사이트 주소는 올릴 수 없습니다. 주소를 지우고 다시 올려 주세요.";
+export const BETTING_MESSAGE =
+  "배팅 사이트 주소는 올릴 수 없습니다. 주소를 지우고 다시 올려 주세요.";
 export const RUMOR_MESSAGE =
   "이적설로 보이는 말이 있어요. 공식 발표 링크를 붙이거나 이 문장을 지워 주세요. 그대로 올리면 운영자 확인 전까지 가려집니다.";
-export const MASKED_MESSAGE = "전화번호·메일 모양 글자는 ●●● 로 가려서 저장합니다.";
+export const MASKED_MESSAGE =
+  "전화번호·메일 모양 글자는 ●●● 로 가려서 저장합니다.";
 
-export function moderateText(input: ModerationInput, kind: ModerationKind): ModerationResult {
+export function moderateText(
+  input: ModerationInput,
+  kind: ModerationKind,
+): ModerationResult {
   const all = [input.title ?? "", input.body].join("\n");
   const hosts = extractHosts(all);
 
   // 2) 배팅 주소: 막기 (개인정보 가림보다 먼저 — 가림 뒤에는 주소가 바뀔 수 있다)
   const bettingHost = hosts.some(isBettingHost);
-  const gamblingWithLink = hosts.length > 0 && findGamblingWords(all).length > 0;
-  const blocked = bettingHost || gamblingWithLink ? { code: "BETTING_LINK" as const, message: BETTING_MESSAGE } : null;
+  const gamblingWithLink =
+    hosts.length > 0 && findGamblingWords(all).length > 0;
+  const blocked =
+    bettingHost || gamblingWithLink
+      ? { code: "BETTING_LINK" as const, message: BETTING_MESSAGE }
+      : null;
 
   // 3) 개인정보 가림
-  const title = input.title === undefined ? undefined : maskPersonalInfo(input.title);
+  const title =
+    input.title === undefined ? undefined : maskPersonalInfo(input.title);
   const body = maskPersonalInfo(input.body);
   const maskedPersonalInfo = Boolean(title?.masked) || body.masked;
 
   const warnings: ModerationWarning[] = [];
   // 1) 이적설
-  const rumorWords = findRumorWords(all);
+  const rumorWords = RUMOR_HOLD_ENABLED ? findRumorWords(all) : [];
   let hold: ModerationResult["hold"] = null;
   if (rumorWords.length > 0) {
-    warnings.push({ kind: "transfer_rumor", message: RUMOR_MESSAGE, words: rumorWords });
+    warnings.push({
+      kind: "transfer_rumor",
+      message: RUMOR_MESSAGE,
+      words: rumorWords,
+    });
     const officialInText = hosts.some(isOfficialHost);
     const officialInField = (input.officialLinks ?? []).some(isOfficialUrl);
     // 한 줄 평에는 링크 칸이 없고, 짧아서 공식 링크를 붙일 수도 없다 → 이적설이면 가림
-    if (kind === "rating" || !(officialInText || officialInField)) hold = "transfer_rumor_unverified";
+    if (kind === "rating" || !(officialInText || officialInField))
+      hold = "transfer_rumor_unverified";
   }
-  if (maskedPersonalInfo) warnings.push({ kind: "personal_info_masked", message: MASKED_MESSAGE });
+  if (maskedPersonalInfo)
+    warnings.push({ kind: "personal_info_masked", message: MASKED_MESSAGE });
 
   return {
     blocked,
-    text: title === undefined ? { body: body.text } : { title: title.text, body: body.text },
+    text:
+      title === undefined
+        ? { body: body.text }
+        : { title: title.text, body: body.text },
     maskedPersonalInfo,
     warnings,
     hold,
@@ -212,9 +236,16 @@ export function moderateText(input: ModerationInput, kind: ModerationKind): Mode
 export function shouldAutoHide(
   openReports: { reporterId: number | null; reason: string }[],
 ): null | "reports_threshold" | "personal_info_report" {
-  if (openReports.some((r) => (REPORT_IMMEDIATE_REASONS as readonly string[]).includes(r.reason))) return "personal_info_report";
+  if (
+    openReports.some((r) =>
+      (REPORT_IMMEDIATE_REASONS as readonly string[]).includes(r.reason),
+    )
+  )
+    return "personal_info_report";
   // 탈퇴한 신고자(null)는 서로 다른 사람으로 센다 (한 사람 한 번은 신고 때 이미 막았다)
-  const reporters = new Set(openReports.map((r, i) => r.reporterId ?? `gone:${i}`));
+  const reporters = new Set(
+    openReports.map((r, i) => r.reporterId ?? `gone:${i}`),
+  );
   if (reporters.size >= REPORT_AUTO_HIDE_COUNT) return "reports_threshold";
   return null;
 }

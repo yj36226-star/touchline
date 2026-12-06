@@ -184,7 +184,22 @@ export const BETTING_HOST_PATTERNS = [
 ] as const;
 
 /** 도박 낱말: 이 낱말과 주소(링크·도메인)가 함께 있으면 막는다 */
-export const GAMBLING_WORDS = ["토토", "카지노", "바카라", "먹튀", "배팅", "베팅", "슬롯", "꽁머니", "casino", "betting"] as const;
+export const GAMBLING_WORDS = [
+  "토토",
+  "카지노",
+  "바카라",
+  "먹튀",
+  "배팅",
+  "베팅",
+  "슬롯",
+  "꽁머니",
+  "casino",
+  "betting",
+] as const;
+
+/** 이적설·루머 자동 가림. 2026-12-06 사용자 결정으로 끔: 게시판에서는 이적설 이야기를 막지 않는다.
+ *  (사이트가 직접 쓰는 이슈 모음은 여전히 공식 발표만 다룬다.) 다시 켜려면 true. */
+export const RUMOR_HOLD_ENABLED = false;
 
 /** 개인정보 가림 표시 */
 export const MASK = "●●●";

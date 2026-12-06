@@ -69,7 +69,7 @@ async function EditArea({ params }: { params: PageProps<"/board/posts/[id]/edit"
           올리기 전에 자동으로 보는 것
         </h2>
         <AutoCheckRules />
-        <p className="cm-note mt-4">신고나 운영자 처리로 가려진 글은 고쳐도 가림이 유지됩니다. 이적설 경고로 가려진 글은 공식 발표 링크를 붙여 고치면 다시 보입니다.</p>
+        <p className="cm-note mt-4">신고나 운영자 처리로 가려진 글은 고쳐도 가림이 유지됩니다.</p>
       </aside>
     </>
   );

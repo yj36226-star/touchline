@@ -5,13 +5,20 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { listPosts } from "@/lib/community/posts";
-import { BoardHead, BoardRules, CrestImg, Pager, PostRow } from "@/components/community/parts";
+import {
+  BoardHead,
+  BoardRules,
+  CrestImg,
+  Pager,
+  PostRow,
+} from "@/components/community/parts";
 import { loadTagOptions, requestMember } from "@/components/community/data";
 import { pickParam, positiveInt } from "@/components/community/format";
 
 export const metadata: Metadata = {
   title: "게시판 · 태그 토론판",
-  description: "선수·구단을 태그로 묶어 플레이와 기록을 이야기하는 게시판. 이적설·비하·배팅 광고는 가립니다.",
+  description:
+    "선수·구단을 태그로 묶어 플레이와 기록을 이야기하는 게시판. 비하·배팅 광고는 가립니다.",
 };
 
 const SORTS = [
@@ -29,7 +36,13 @@ const CATS = [
 type Sort = (typeof SORTS)[number]["value"];
 type Cat = (typeof CATS)[number]["value"];
 
-function href(q: { sort: Sort; cat: Cat; club: number | null; player: number | null; page?: number }) {
+function href(q: {
+  sort: Sort;
+  cat: Cat;
+  club: number | null;
+  player: number | null;
+  page?: number;
+}) {
   const p = new URLSearchParams();
   if (q.club) p.set("club", String(q.club));
   if (q.player) p.set("player", String(q.player));
@@ -40,12 +53,24 @@ function href(q: { sort: Sort; cat: Cat; club: number | null; player: number | n
   return s ? `/board?${s}` : "/board";
 }
 
-async function BoardList({ searchParams }: { searchParams: PageProps<"/board">["searchParams"] }) {
+async function BoardList({
+  searchParams,
+}: {
+  searchParams: PageProps<"/board">["searchParams"];
+}) {
   const sp = await searchParams;
   const viewer = await requestMember();
   const now = new Date();
-  const sort = pickParam(sp.sort, SORTS.map((s) => s.value), "latest");
-  const cat = pickParam(sp.category, CATS.map((c) => c.value), "all");
+  const sort = pickParam(
+    sp.sort,
+    SORTS.map((s) => s.value),
+    "latest",
+  );
+  const cat = pickParam(
+    sp.category,
+    CATS.map((c) => c.value),
+    "all",
+  );
   const club = positiveInt(sp.club);
   const player = positiveInt(sp.player);
   const page = positiveInt(sp.page) ?? 1;
@@ -67,22 +92,32 @@ async function BoardList({ searchParams }: { searchParams: PageProps<"/board">["
 
   return (
     <>
-
-      <section className="card col-span-12 board:col-span-6 board:col-start-4 board:row-start-2" aria-labelledby="board-list">
+      <section
+        className="card col-span-12 board:col-span-6 board:col-start-4 board:row-start-2"
+        aria-labelledby="board-list"
+      >
         <h2 id="board-list" className="sr-only">
           글 목록
         </h2>
         <div className="mb-2 flex flex-wrap justify-between gap-2">
           <nav className="cm-seg" aria-label="정렬">
             {SORTS.map((s) => (
-              <Link key={s.value} href={href({ ...q, sort: s.value })} aria-current={sort === s.value ? "true" : undefined}>
+              <Link
+                key={s.value}
+                href={href({ ...q, sort: s.value })}
+                aria-current={sort === s.value ? "true" : undefined}
+              >
                 {s.label}
               </Link>
             ))}
           </nav>
           <nav className="cm-seg" aria-label="분류">
             {CATS.map((c) => (
-              <Link key={c.value} href={href({ ...q, cat: c.value })} aria-current={cat === c.value ? "true" : undefined}>
+              <Link
+                key={c.value}
+                href={href({ ...q, cat: c.value })}
+                aria-current={cat === c.value ? "true" : undefined}
+              >
                 {c.label}
               </Link>
             ))}
@@ -100,9 +135,17 @@ async function BoardList({ searchParams }: { searchParams: PageProps<"/board">["
         ) : (
           <p className="cm-note">아직 글이 없습니다. 첫 글을 남겨 주세요.</p>
         )}
-        <Pager page={list.page} total={list.total} pageSize={list.pageSize} hrefFor={(p) => href({ ...q, page: p })} />
+        <Pager
+          page={list.page}
+          total={list.total}
+          pageSize={list.pageSize}
+          hrefFor={(p) => href({ ...q, page: p })}
+        />
       </section>
-      <aside className="card col-span-12 board:col-span-3 board:col-start-1 board:row-start-2 board:self-start" aria-labelledby="board-clubs">
+      <aside
+        className="card col-span-12 board:col-span-3 board:col-start-1 board:row-start-2 board:self-start"
+        aria-labelledby="board-clubs"
+      >
         <h2 id="board-clubs" className="m-0 mb-2 text-[16px] font-bold">
           구단으로 보기
         </h2>
@@ -132,7 +175,10 @@ async function BoardList({ searchParams }: { searchParams: PageProps<"/board">["
         {playerName ? (
           <p className="cm-note mt-4">
             <b>{playerName.nameKo ?? playerName.nameEn}</b> 태그 글만 보는 중 ·{" "}
-            <Link href={href({ ...q, player: null })} className="text-accent underline">
+            <Link
+              href={href({ ...q, player: null })}
+              className="text-accent underline"
+            >
               모두 보기
             </Link>
           </p>
@@ -155,18 +201,29 @@ export default function BoardPage(props: PageProps<"/board">) {
           </Link>
         }
       />
-      <Suspense fallback={<div className="card col-span-12 h-60 animate-pulse board:col-span-9 board:row-start-2" aria-busy="true" />}>
+      <Suspense
+        fallback={
+          <div
+            className="card col-span-12 h-60 animate-pulse board:col-span-9 board:row-start-2"
+            aria-busy="true"
+          />
+        }
+      >
         <BoardList searchParams={props.searchParams} />
       </Suspense>
-      <aside className="card col-span-12 board:col-span-3 board:col-start-10 board:row-start-2 board:self-start" aria-labelledby="board-rules">
+      <aside
+        className="card col-span-12 board:col-span-3 board:col-start-10 board:row-start-2 board:self-start"
+        aria-labelledby="board-rules"
+      >
         <h2 id="board-rules" className="m-0 mb-3 text-[16px] font-bold">
           이 게시판 규칙
         </h2>
         <BoardRules />
         <p className="cm-note mt-4">
-          <b>왜 이적설을 막나요?</b>
+          <b>이적설은 자유롭게</b>
           <br />
-          터치라인은 공식 발표와 확인된 사실만 다룹니다. 게시판도 같은 원칙을 따릅니다.
+          게시판은 팬들의 이야기 공간이라 이적설도 나눌 수 있어요. 터치라인이
+          직접 쓰는 이슈 모음은 공식 발표만 다룹니다.
         </p>
       </aside>
     </div>
