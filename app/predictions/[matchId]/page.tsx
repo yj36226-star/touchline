@@ -129,9 +129,6 @@ function ReviewBox({
             <th scope="col" className="!text-right">
               기대 득점(xG)
             </th>
-            <th scope="col" className="!text-right">
-              슈팅
-            </th>
           </tr>
         </thead>
         <tbody>
@@ -144,9 +141,6 @@ function ReviewBox({
               <td className="!text-right font-num font-bold">{s.score}</td>
               <td className="!text-right font-num">
                 {s.sum.xg === null ? "기록 없음" : s.sum.xg.toFixed(1)}
-              </td>
-              <td className="!text-right font-num">
-                {s.sum.shots === null ? "기록 없음" : s.sum.shots}
               </td>
             </tr>
           ))}
@@ -189,9 +183,9 @@ function ReviewBox({
         </>
       ) : null}
       <p className="m-0 text-[13px] text-ink-muted">
-        {review.unchecked} 선수 기록(기대 득점·슈팅·득점자)은 터치라인이
-        추적하는 빅6 선수만 있고 경기 뒤 2~4시간 지나야 들어옵니다. 그 전이거나
-        추적 대상이 아닌 구단은 &quot;기록 없음&quot;으로 표시됩니다.
+        {review.unchecked} 선수 기록(기대 득점·득점자)은 터치라인이 추적하는 빅6
+        선수만 있고 경기 뒤 2~4시간 지나야 들어옵니다. 그 전이거나 추적 대상이
+        아닌 구단은 &quot;기록 없음&quot;으로 표시됩니다.
       </p>
     </section>
   );

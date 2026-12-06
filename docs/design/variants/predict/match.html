@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 경기 기록 — 터치라인</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="banner">시안입니다 · 점수 3–0·터치라인 예측 확률·경기 전후 순위는 실제 값이고, 팀 기록 비교 수치와 선수별 골·xG·댓글 수는 모두 가상 예시입니다 · <a href="predict.html" style="color:#FDBA74">팬 승부예측 시안 →</a></div>
+<header class="top"><a class="logo" href="#">Touchline</a>
+<nav aria-label="주요 메뉴"><a href="#">구단</a><a href="#">선수</a><a href="#">선수비교</a><a href="#">이슈모음</a><a href="#">지표사전</a><a href="#">게시판</a><a href="predict.html">승부예측</a></nav></header>
+
+<main class="board">
+<section class="card" aria-labelledby="h">
+  <p class="small muted" style="margin:0 0 12px">프리미어리그 · 14라운드 · 2026.12.05 21:30 · 스탬퍼드 브리지</p>
+  <h1 id="h" class="score">
+    <span class="team"><span class="crest" style="width:72px;height:72px"><img src="../../../../public/crests/CHE.svg" alt="" width="55" height="55"></span>첼시<small class="muted" style="font-weight:400;font-size:13px">홈 · 9위 → <b class="up">6위</b></small></span>
+    <span><span class="big n">3 – 0</span><br><span class="pill miss" title="경기 직전 기록으로 계산한 예측은 원정 승(47%)">터치라인 예측 빗나감</span></span>
+    <span class="team"><span class="crest" style="width:72px;height:72px"><img src="../../../../public/crests/LIV.svg" alt="" width="55" height="55"></span>리버풀<small class="muted" style="font-weight:400;font-size:13px">원정 · 3위 유지</small></span>
+  </h1>
+  <ul class="tabs" style="margin:16px 0 0" aria-label="경기 보기">
+    <li><a href="#" aria-current="page">기록 요약</a></li><li><a href="#">선수 기록</a></li><li><a href="#">예측 점검</a></li><li><a href="#">경기 후 평점</a></li><li><a href="#">댓글 12</a></li>
+  </ul>
+</section>
+
+<section class="card c7" aria-labelledby="h2">
+  <h2 id="h2">팀 기록 비교 <span class="small muted" style="font-weight:400">· 터치라인이 가진 기록만</span></h2>
+  <div class="vs"><span class="lab">득점</span><b class="n">3</b><div class="twin"><span class="half l"><i class="h" style="width:100%"></i></span><span class="half"><i class="a" style="width:2px"></i></span></div><b class="n">0</b></div>
+  <div class="vs"><span class="lab">기대 득점 (xG) <span class="stamp">빅6 선수 기록 합</span></span><b class="n">2.4</b><div class="twin"><span class="half l"><i class="h" style="width:80%"></i></span><span class="half"><i class="a" style="width:46%"></i></span></div><b class="n">1.4</b></div>
+  <div class="vs"><span class="lab">기대 도움 (xA)</span><b class="n">1.9</b><div class="twin"><span class="half l"><i class="h" style="width:72%"></i></span><span class="half"><i class="a" style="width:40%"></i></span></div><b class="n">1.1</b></div>
+  <div class="vs"><span class="lab">태클 + 가로채기 + 걷어내기</span><b class="n">38</b><div class="twin"><span class="half l"><i class="h" style="width:62%"></i></span><span class="half"><i class="a" style="width:48%"></i></span></div><b class="n">30</b></div>
+  <div class="vs"><span class="lab">경고 · 퇴장</span><b class="n">2 · 0</b><div class="twin"><span class="half l"><i class="h" style="width:40%"></i></span><span class="half"><i class="a" style="width:60%"></i></span></div><b class="n">3 · 0</b></div>
+  <div class="dash" style="margin-top:12px"><b>점유율·슈팅·코너킥은 아직 없음</b><br>FPL 공개 데이터에는 팀 단위 점유율·슈팅이 없습니다. API-Football 무료 범위로 받을 수 있는지 확인되면 이 자리에 같은 막대로 추가합니다.</div>
+  <p class="note">막대 길이는 두 팀 중 큰 값을 100%로 맞춘 상대 비교입니다. 출처: FPL 공개 데이터, 경기 종료 2~4시간 뒤 갱신.</p>
+</section>
+
+<section class="card c5" aria-labelledby="h3">
+  <h2 id="h3">터치라인 예측 점검</h2>
+  <p style="margin:0 0 8px;font-size:15px">경기 직전 기록으로 계산한 예측</p>
+  <div class="tri" role="img" aria-label="첼시 승 30%, 무 23%, 리버풀 승 47%"><span class="h" style="width:30%"></span><span class="d" style="width:23%"></span><span class="a" style="width:47%"></span></div>
+  <div class="trinum"><span style="color:var(--hue)">첼시 30%</span><span class="muted">무 23%</span><span style="color:var(--up)">리버풀 47%</span></div>
+  <p style="margin:12px 0 4px;font-size:15px"><b>실제 결과(첼시 승)</b>에 준 확률 <b class="n">30%</b> · 예상 득점 <span class="n">1.4 : 1.8</span> → 실제 <span class="n">3 : 0</span></p>
+  <h3 style="font-size:14px;margin:12px 0 6px">빗나간 이유 (기록으로 확인된 것)</h3>
+  <ol class="reasons">
+    <li>첼시의 득점이 예상(1.4골)을 크게 웃돌아 3골이었습니다.</li>
+    <li>3골 차 대승이라 평균 득점 기준 모델은 설명하기 어렵습니다.</li>
+    <li>기대 득점(2.4)보다 0.6골 더 넣어 마무리가 잘 풀렸습니다.</li>
+  </ol>
+  <p class="note">부상·결장·전술은 계산에 없어 원인으로 확인하지 못했습니다.</p>
+</section>
+
+<section class="card c6" aria-labelledby="h4">
+  <h2 id="h4">이 경기의 선수 <span class="small muted" style="font-weight:400">· 득점·도움·기대 득점</span></h2>
+  <ul class="list">
+    <li><span class="dot" style="background:var(--hue)"></span><span class="sp"><b>콜 파머</b> <span class="muted small">첼시 · 공격형 미드필더</span></span><span class="chip"><b class="n">2</b>골</span><span class="chip">xG <b class="n">1.1</b></span></li>
+    <li><span class="dot" style="background:var(--hue)"></span><span class="sp"><b>주앙 페드루</b> <span class="muted small">첼시 · 공격수</span></span><span class="chip"><b class="n">1</b>골</span><span class="chip">xG <b class="n">0.7</b></span></li>
+    <li><span class="dot" style="background:var(--hue)"></span><span class="sp"><b>엔소 페르난데스</b> <span class="muted small">첼시 · 미드필더</span></span><span class="chip"><b class="n">2</b>도움</span><span class="chip">xA <b class="n">0.8</b></span></li>
+    <li><span class="dot" style="background:var(--up)"></span><span class="sp"><b>도미니크 소보슬러이</b> <span class="muted small">리버풀 · 미드필더</span></span><span class="chip">xG <b class="n">0.6</b></span><span class="chip">슛 0골</span></li>
+  </ul>
+  <p class="note">선수 이름을 누르면 그 선수 페이지의 근거 카드로 이어집니다. 득점 시간·장면은 데이터에 없어 적지 않습니다.</p>
+</section>
+
+<section class="card c6" aria-labelledby="h5">
+  <h2 id="h5">경기 전후 순위 변화</h2>
+  <table><thead><tr><th>구단</th><th>전</th><th>후</th><th>승점</th><th>득실</th></tr></thead><tbody>
+  <tr><td><b>첼시</b></td><td class="n">9위</td><td class="n up">6위 ▲3</td><td class="n">19 → <b>22</b></td><td class="n">0 → +3</td></tr>
+  <tr><td><b>리버풀</b></td><td class="n">3위</td><td class="n">3위 –</td><td class="n">25 → <b>25</b></td><td class="n">+9 → +6</td></tr>
+  <tr><td class="muted">그 사이 · 본머스</td><td class="n">5위</td><td class="n dn">5위 –</td><td class="n">22</td><td class="n">+5</td></tr></tbody></table>
+  <p class="note">우리 계산(확정 경기만). 같은 라운드 다른 경기까지 합친 순위는 라운드가 끝나면 갱신됩니다.</p>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><a class="chip" href="#" style="text-decoration:none">경기 후 평점 매기기 →</a><a class="chip" href="#" style="text-decoration:none">댓글 12개 보기 →</a></div>
+</section>
+</main>
+</body></html>

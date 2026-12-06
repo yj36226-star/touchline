@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 팬 승부예측 — 터치라인</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="banner">시안입니다 · 경기·터치라인 확률·결과는 실제 DB·모델 값, 팬 투표·랭킹·참여 인원은 전부 가상 값입니다 · <a href="match.html" style="color:#FDBA74">경기 기록 시안 →</a></div>
+<header class="top"><a class="logo" href="#">Touchline</a>
+<nav aria-label="주요 메뉴"><a href="#">구단</a><a href="#">선수</a><a href="#">선수비교</a><a href="#">이슈모음</a><a href="#">지표사전</a><a href="#">게시판</a><a href="#" aria-current="page">승부예측</a></nav></header>
+
+<main class="board">
+<section class="card" aria-labelledby="h">
+  <h1 id="h" style="font-size:28px">승부예측 <span class="muted" style="font-size:16px;font-weight:400">터치라인 vs 팬</span></h1>
+  <p class="muted" style="margin:6px 0 0;max-width:70ch;font-size:15px">내 예상을 고르면 터치라인의 계산과 다른 팬의 선택이 나란히 보입니다. 경기가 끝나면 누가 맞혔는지 정리합니다. 배당·베팅·포인트는 없습니다.</p>
+  <ul class="tabs" style="margin:14px 0 0"><li><a href="#" aria-current="page">15라운드 예정</a></li><li><a href="#">끝난 경기 점검</a></li><li><a href="#">내 기록</a></li></ul>
+</section>
+
+<section class="card c8" aria-label="예정 경기">
+  <div class="seg" aria-label="날짜"><a href="#" aria-current="page">전체</a><a href="#">12.13(일)</a><a href="#">12.14(월)</a><a href="#">12.15(화)</a></div>
+  <div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+
+  <article class="mcard">
+    <div class="mhead"><span>12.13(일) 00:00 · 15라운드</span><span>참여 <b class="n">1,284</b>명</span></div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;font-weight:700">
+      <span style="display:grid;gap:6px;justify-items:center"><span class="crest" style="width:44px;height:44px"><img src="../../../../public/crests/FUL.svg" alt="" width="33" height="33"></span>풀럼</span><span class="muted small">vs</span>
+      <span style="display:grid;gap:6px;justify-items:center"><span class="crest" style="width:44px;height:44px"><img src="../../../../public/crests/BRE.svg" alt="" width="33" height="33"></span>브렌트퍼드</span></div>
+    <div><div class="row3" style="margin-top:0"><span class="who">터치라인</span><div><div class="tri"><span class="h" style="width:28%"></span><span class="d" style="width:26%"></span><span class="a" style="width:46%"></span></div><div class="trinum"><span style="color:var(--hue)">28%</span><span class="muted">26%</span><span style="color:var(--up)">46%</span></div></div></div>
+    <div class="row3"><span class="who">팬 투표</span><div><div class="tri"><span class="h" style="width:51%"></span><span class="d" style="width:17%"></span><span class="a" style="width:32%"></span></div><div class="trinum"><span style="color:var(--hue)">51%</span><span class="muted">17%</span><span style="color:var(--up)">32%</span></div></div></div></div>
+    <div class="vote" role="group" aria-label="풀럼 대 브렌트퍼드 내 예상"><button aria-pressed="false">풀럼 승</button><button aria-pressed="false">무승부</button><button aria-pressed="true">브렌트퍼드 승<small>선택함</small></button></div>
+    <p class="small muted" style="margin:0">나·터치라인·팬이 <b style="color:var(--ink)">대체로 같은 쪽</b>을 봅니다(팬은 홈 쪽이 조금 더 많음) · <a href="#">근거와 댓글 7 →</a></p>
+  </article>
+
+  <article class="mcard">
+    <div class="mhead"><span>12.13(일) 02:30 · 15라운드</span><span>참여 <b class="n">2,031</b>명</span></div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;font-weight:700">
+      <span style="display:grid;gap:6px;justify-items:center"><span class="crest" style="width:44px;height:44px"><img src="../../../../public/crests/MCI.svg" alt="" width="33" height="33"></span>맨체스터 시티</span><span class="muted small">vs</span>
+      <span style="display:grid;gap:6px;justify-items:center"><span class="crest" style="width:44px;height:44px"><img src="../../../../public/crests/CHE.svg" alt="" width="33" height="33"></span>첼시</span></div>
+    <div><div class="row3" style="margin-top:0"><span class="who">터치라인</span><div><div class="tri"><span class="h" style="width:55%"></span><span class="d" style="width:21%"></span><span class="a" style="width:24%"></span></div><div class="trinum"><span style="color:var(--hue)">55%</span><span class="muted">21%</span><span style="color:var(--up)">24%</span></div></div></div>
+    <div class="row3"><span class="who">팬 투표</span><div class="dash" style="padding:8px 12px;font-size:13px">내 예상을 고르면 팬 투표가 열립니다 (1,031명 참여)</div></div></div></div>
+    <div class="vote" role="group" aria-label="맨체스터 시티 대 첼시 내 예상"><button aria-pressed="false">맨시티 승</button><button aria-pressed="false">무승부</button><button aria-pressed="false">첼시 승</button></div>
+    <p class="small" style="margin:0;color:var(--warn)"><span class="muted">먼저 내 예상을 골라 보세요 · <a href="#">근거와 댓글 23 →</a></span></p>
+  </article>
+  </div>
+  <p class="note">투표는 킥오프 전까지 바꿀 수 있고, 킥오프 뒤에는 잠깁니다. 투표는 로그인한 회원만 할 수 있고, 팬 투표 비율은 내가 고른 뒤에 열립니다(남의 선택에 끌려가지 않도록).</p>
+</section>
+
+<aside class="card c4" aria-labelledby="h6">
+  <h2 id="h6">내 예측 기록</h2>
+  <div class="kpi"><div><b class="n">58%</b><span>적중 (14/24)</span></div><div><b class="n">4</b><span>연속 적중</span></div><div><b class="n">+2</b><span>터치라인 대비</span></div></div>
+  <p class="note" style="margin-bottom:18px">같은 24경기에서 터치라인 모델은 54%. 표본이 10경기를 넘어야 랭킹에 오릅니다.</p>
+  <h2>라운드 랭킹 <span class="small muted" style="font-weight:400">· 14라운드 · 적중률</span></h2>
+  <div class="seg"><a href="#" aria-current="page">이번 라운드</a><a href="#">시즌</a></div>
+  <div class="rank"><span class="no n">1</span><span><span class="av" style="display:inline-grid;margin-right:8px">북</span>북런던토박이</span><b class="n">9/10</b><span class="pill hit">모델 격파</span></div>
+  <div class="rank"><span class="no n">2</span><span><span class="av" style="display:inline-grid;margin-right:8px">전</span>전술노트</span><b class="n">8/10</b><span class="pill hit">모델 격파</span></div>
+  <div class="rank"><span class="no n">3</span><span><span class="av" style="display:inline-grid;margin-right:8px">x</span>xG덕후</span><b class="n">7/10</b><span class="pill neutral">모델과 동률</span></div>
+  <div class="rank"><span class="no n">4</span><span><span class="av" style="display:inline-grid;margin-right:8px">쿱</span>쿱이야기</span><b class="n">6/10</b><span class="pill neutral">&nbsp;</span></div>
+  <div class="rank me"><span class="no n">12</span><span><span class="av" style="display:inline-grid;margin-right:8px">나</span><b>나</b></span><b class="n">6/10</b><span class="pill neutral">&nbsp;</span></div>
+  <p class="note">이 라운드 터치라인 모델: <b class="n">7/10</b>. "모델 격파"는 같은 경기에서 터치라인보다 많이 맞힌 사람입니다.</p>
+</aside>
+
+<section class="card" aria-labelledby="h7">
+  <h2 id="h7">끝난 경기 점검 <span class="small muted" style="font-weight:400">· 터치라인·팬이 각각 맞혔나</span></h2>
+  <table><thead><tr><th>경기</th><th>결과</th><th>터치라인</th><th>팬 다수</th><th>이유 보기</th></tr></thead><tbody>
+  <tr><td><b>첼시</b> 3–0 <b>리버풀</b></td><td>홈 승</td><td><span class="pill miss">빗나감 · 원정 승 47%</span></td><td><span class="pill miss">빗나감 · 원정 승</span></td><td><a href="match.html">점검 →</a></td></tr>
+  <tr><td><b>아스톤 빌라</b> 3–3 <b>크리스털 팰리스</b></td><td>무승부</td><td><span class="pill miss">빗나감 · 홈 승 63%</span></td><td><span class="pill miss">빗나감 · 홈 승</span></td><td><a href="#">점검 →</a></td></tr>
+  <tr><td><b>리즈</b> 2–1 <b>입스위치</b></td><td>홈 승</td><td><span class="pill hit">적중 · 홈 승 66%</span></td><td><span class="pill hit">적중 · 홈 승</span></td><td><a href="#">점검 →</a></td></tr></tbody></table>
+</section>
+</main></body></html>
