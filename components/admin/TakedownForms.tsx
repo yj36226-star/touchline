@@ -4,7 +4,12 @@
 // 내리면 엠블럼 → 색상 칩, 선수 사진 → 이니셜 아바타. 파일 자체는 저장소에 남는다(완전히 지우는 건 다음 배포 때 터미널 명령).
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { restoreCrestAction, restorePhotoAction, takeDownCrestAction, takeDownPhotoAction } from "@/app/admin/actions";
+import {
+  restoreCrestAction,
+  restorePhotoAction,
+  takeDownCrestAction,
+  takeDownPhotoAction,
+} from "@/app/admin/actions";
 import { COMMUNITY_LIMITS as L } from "@/lib/community/config";
 import type { Failure } from "@/lib/community/result";
 
@@ -44,9 +49,19 @@ function Msg({ failure, ok }: { failure: Failure | null; ok: string | null }) {
   return null;
 }
 
-const fail = (message: string): Failure => ({ ok: false, code: "VALIDATION", message });
+const fail = (message: string): Failure => ({
+  ok: false,
+  code: "VALIDATION",
+  message,
+});
 
-export function TakedownForm({ clubs, players }: { clubs: TakedownClubOption[]; players: TakedownPlayerOption[] }) {
+export function TakedownForm({
+  clubs,
+  players,
+}: {
+  clubs: TakedownClubOption[];
+  players: TakedownPlayerOption[];
+}) {
   const uid = useId();
   const router = useRouter();
   const [kind, setKind] = useState<"crest" | "photo">("crest");
@@ -65,12 +80,20 @@ export function TakedownForm({ clubs, players }: { clubs: TakedownClubOption[]; 
         e.preventDefault();
         if (!target) {
           setOk(null);
-          setFailure(fail(kind === "crest" ? "내릴 구단을 골라 주세요." : "사진을 내릴 선수를 골라 주세요."));
+          setFailure(
+            fail(
+              kind === "crest"
+                ? "내릴 구단을 골라 주세요."
+                : "사진을 내릴 선수를 골라 주세요.",
+            ),
+          );
           return;
         }
         start(async () => {
           const res =
-            kind === "crest" ? await takeDownCrestAction({ clubSlug: target, reason }) : await takeDownPhotoAction({ playerSlug: target, reason });
+            kind === "crest"
+              ? await takeDownCrestAction({ clubSlug: target, reason })
+              : await takeDownPhotoAction({ playerSlug: target, reason });
           if (!res.ok) {
             setOk(null);
             setFailure(res);
@@ -90,7 +113,9 @@ export function TakedownForm({ clubs, players }: { clubs: TakedownClubOption[]; 
       }}
     >
       <fieldset className="m-0 mb-3 border-0 p-0">
-        <legend className="mb-1.5 text-[14px] font-bold">무엇을 내리나요</legend>
+        <legend className="mb-1.5 text-[14px] font-bold">
+          무엇을 내리나요
+        </legend>
         <div className="flex flex-wrap gap-2">
           {(
             [
@@ -98,7 +123,10 @@ export function TakedownForm({ clubs, players }: { clubs: TakedownClubOption[]; 
               ["photo", "선수 사진"],
             ] as const
           ).map(([v, label]) => (
-            <label key={v} className="cm-btn ghost sm has-[:checked]:shadow-[inset_0_0_0_2px_var(--color-accent)]">
+            <label
+              key={v}
+              className="cm-btn ghost sm has-[:checked]:shadow-[inset_0_0_0_2px_var(--color-accent)]"
+            >
               <input
                 type="radio"
                 name={`${uid}-kind`}
@@ -116,9 +144,19 @@ export function TakedownForm({ clubs, players }: { clubs: TakedownClubOption[]; 
         </div>
       </fieldset>
       <div className="cm-field">
-        <label htmlFor={`${uid}-target`}>{kind === "crest" ? "구단" : "선수"}</label>
-        <select id={`${uid}-target`} className="cm-input" value={target} onChange={(e) => setTarget(e.target.value)} data-testid="takedown-target">
-          <option value="">{kind === "crest" ? "구단 고르기" : "선수 고르기"}</option>
+        <label htmlFor={`${uid}-target`}>
+          {kind === "crest" ? "구단" : "선수"}
+        </label>
+        <select
+          id={`${uid}-target`}
+          className="cm-input"
+          value={target}
+          onChange={(e) => setTarget(e.target.value)}
+          data-testid="takedown-target"
+        >
+          <option value="">
+            {kind === "crest" ? "구단 고르기" : "선수 고르기"}
+          </option>
           {kind === "crest"
             ? clubs.map((c) => (
                 <option key={c.shortName} value={c.shortName}>
@@ -132,11 +170,16 @@ export function TakedownForm({ clubs, players }: { clubs: TakedownClubOption[]; 
                 </option>
               ))}
         </select>
-        {kind === "photo" && players.length === 0 ? <span className="hint">내릴 수 있는 선수 사진이 없습니다.</span> : null}
+        {kind === "photo" && players.length === 0 ? (
+          <span className="hint">내릴 수 있는 선수 사진이 없습니다.</span>
+        ) : null}
       </div>
       <div className="cm-field">
         <label htmlFor={`${uid}-reason`}>
-          처리 사유 <span className="cm-opt">필수 · {L.adminReasonMin}~{L.adminReasonMax}자 · 처리 기록에 남음</span>
+          처리 사유{" "}
+          <span className="cm-opt">
+            필수 · {L.adminReasonMin}~{L.adminReasonMax}자 · 처리 기록에 남음
+          </span>
         </label>
         <textarea
           id={`${uid}-reason`}
@@ -163,9 +206,14 @@ function RestoreRow({ row }: { row: TakedownRowView }) {
   const [failure, setFailure] = useState<Failure | null>(null);
   const [pending, start] = useTransition();
   return (
-    <li className="py-2.5 shadow-[inset_0_1px_0_var(--color-line)] first:shadow-none" data-testid="takedown-row">
+    <li
+      className="py-2.5 shadow-[inset_0_1px_0_var(--color-line)] first:shadow-none"
+      data-testid="takedown-row"
+    >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="cm-lab w">{row.kind === "crest" ? "엠블럼" : "선수 사진"}</span>
+        <span className="cm-lab w">
+          {row.kind === "crest" ? "엠블럼" : "선수 사진"}
+        </span>
         <b>{row.title}</b>
         <small className="text-ink-muted">{row.detail}</small>
       </div>
@@ -179,7 +227,10 @@ function RestoreRow({ row }: { row: TakedownRowView }) {
           onSubmit={(e) => {
             e.preventDefault();
             start(async () => {
-              const res = row.kind === "crest" ? await restoreCrestAction({ clubSlug: row.key, reason }) : await restorePhotoAction({ playerSlug: row.key, reason });
+              const res =
+                row.kind === "crest"
+                  ? await restoreCrestAction({ clubSlug: row.key, reason })
+                  : await restorePhotoAction({ playerSlug: row.key, reason });
               if (!res.ok) {
                 setFailure(res);
                 return;
@@ -194,20 +245,35 @@ function RestoreRow({ row }: { row: TakedownRowView }) {
             <label htmlFor={`${uid}-r`}>
               되돌리는 사유 <span className="cm-opt">필수</span>
             </label>
-            <input id={`${uid}-r`} className="cm-input" value={reason} onChange={(e) => setReason(e.target.value)} aria-required="true" />
+            <input
+              id={`${uid}-r`}
+              className="cm-input"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              aria-required="true"
+            />
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="cm-btn sm" disabled={pending}>
               {pending ? "되돌리는 중…" : "되돌리기 확정"}
             </button>
-            <button type="button" className="cm-btn ghost sm" onClick={() => setOpen(false)} disabled={pending}>
+            <button
+              type="button"
+              className="cm-btn ghost sm"
+              onClick={() => setOpen(false)}
+              disabled={pending}
+            >
               그만두기
             </button>
           </div>
           <Msg failure={failure} ok={null} />
         </form>
       ) : (
-        <button type="button" className="cm-btn line sm mt-2" onClick={() => setOpen(true)}>
+        <button
+          type="button"
+          className="cm-btn line sm mt-2"
+          onClick={() => setOpen(true)}
+        >
           되돌리기
         </button>
       )}
@@ -216,7 +282,8 @@ function RestoreRow({ row }: { row: TakedownRowView }) {
 }
 
 export function TakedownList({ rows }: { rows: TakedownRowView[] }) {
-  if (!rows.length) return <p className="cm-note mt-2">지금 내려 둔 엠블럼·사진이 없습니다.</p>;
+  if (!rows.length)
+    return <p className="cm-note mt-2">지금 내려 둔 엠블럼·사진이 없습니다.</p>;
   return (
     <ul className="m-0 mt-2 list-none p-0" data-testid="takedown-list">
       {rows.map((r) => (

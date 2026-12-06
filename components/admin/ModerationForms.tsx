@@ -3,7 +3,12 @@
 // 모든 처리는 서버가 "누가·언제·왜" 처리 기록(AuditLog)에 남긴다. 화면은 사유를 꼭 받는다.
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { createNoticePostAction, resolveReportsAction, setNoticeAction, setPostsStatusAction } from "@/app/admin/actions";
+import {
+  createNoticePostAction,
+  resolveReportsAction,
+  setNoticeAction,
+  setPostsStatusAction,
+} from "@/app/admin/actions";
 import { COMMUNITY_LIMITS as L } from "@/lib/community/config";
 import { REPORT_DECISIONS, type ReportDecision } from "@/lib/community/labels";
 import type { ModTargetType } from "@/lib/community/reports";
@@ -27,7 +32,13 @@ function Msg({ failure, ok }: { failure: Failure | null; ok: string | null }) {
 }
 
 /** 신고 처리: 그대로 두기 / 가림 유지 / 지우기 / 지우고 7일 정지 + 사유(필수) */
-export function ReportResolver({ targetType, targetId }: { targetType: ModTargetType; targetId: number }) {
+export function ReportResolver({
+  targetType,
+  targetId,
+}: {
+  targetType: ModTargetType;
+  targetId: number;
+}) {
   const uid = useId();
   const router = useRouter();
   const [decision, setDecision] = useState<ReportDecision | null>(null);
@@ -43,11 +54,20 @@ export function ReportResolver({ targetType, targetId }: { targetType: ModTarget
       onSubmit={(e) => {
         e.preventDefault();
         if (!decision) {
-          setFailure({ ok: false, code: "VALIDATION", message: "처리 방법을 골라 주세요." });
+          setFailure({
+            ok: false,
+            code: "VALIDATION",
+            message: "처리 방법을 골라 주세요.",
+          });
           return;
         }
         start(async () => {
-          const res = await resolveReportsAction({ targetType, targetId, decision, reason });
+          const res = await resolveReportsAction({
+            targetType,
+            targetId,
+            decision,
+            reason,
+          });
           if (res.ok) {
             setFailure(null);
             setOk("처리했습니다. 처리 기록에 남겼습니다.");
@@ -64,10 +84,18 @@ export function ReportResolver({ targetType, targetId }: { targetType: ModTarget
         <div className="grid gap-1.5 sm:grid-cols-2">
           {REPORT_DECISIONS.map((d) => (
             <label key={d.value} className="cm-check !mb-0 bg-tile2 px-3">
-              <input type="radio" name={`${uid}-d`} value={d.value} checked={decision === d.value} onChange={() => setDecision(d.value)} />
+              <input
+                type="radio"
+                name={`${uid}-d`}
+                value={d.value}
+                checked={decision === d.value}
+                onChange={() => setDecision(d.value)}
+              />
               <span>
                 {d.label}
-                {d.desc ? <small className="block text-ink-muted">{d.desc}</small> : null}
+                {d.desc ? (
+                  <small className="block text-ink-muted">{d.desc}</small>
+                ) : null}
               </span>
             </label>
           ))}
@@ -77,9 +105,20 @@ export function ReportResolver({ targetType, targetId }: { targetType: ModTarget
         <label htmlFor={`${uid}-r`}>
           처리 사유 <span className="cm-req">필수</span>
         </label>
-        <input id={`${uid}-r`} className="cm-input" value={reason} maxLength={L.adminReasonMax} onChange={(e) => setReason(e.target.value)} placeholder="예: 이적설 · 공식 링크 없음 확인" />
+        <input
+          id={`${uid}-r`}
+          className="cm-input"
+          value={reason}
+          maxLength={L.adminReasonMax}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder="예: 이적설 · 공식 링크 없음 확인"
+        />
       </div>
-      <button type="submit" className={`cm-btn ${decision === "delete" || decision === "delete_suspend" ? "warnb" : ""}`} disabled={pending}>
+      <button
+        type="submit"
+        className={`cm-btn ${decision === "delete" || decision === "delete_suspend" ? "warnb" : ""}`}
+        disabled={pending}
+      >
         {pending ? "처리하는 중…" : "처리하기"}
       </button>
       <Msg failure={failure} ok={ok} />
@@ -101,7 +140,11 @@ export interface PostPick {
 }
 
 const KIND_NAME = { board: "토론판", note: "분석 노트" } as const;
-const STATUS_NAME = { public: "공개", hidden: "가림", deleted: "지움" } as const;
+const STATUS_NAME = {
+  public: "공개",
+  hidden: "가림",
+  deleted: "지움",
+} as const;
 
 /** 게시글 관리: 고른 글 가리기·되살리기, 공지 고정·풀기 (사유 필수) */
 export function PostsManager({ posts }: { posts: PostPick[] }) {
@@ -127,8 +170,12 @@ export function PostsManager({ posts }: { posts: PostPick[] }) {
       }
     });
 
-  const one = picked.length === 1 ? posts.find((p) => p.id === picked[0]) : undefined;
-  const toggle = (id: number) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
+  const one =
+    picked.length === 1 ? posts.find((p) => p.id === picked[0]) : undefined;
+  const toggle = (id: number) =>
+    setPicked(
+      picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id],
+    );
 
   return (
     <div data-testid="posts-manager">
@@ -150,7 +197,10 @@ export function PostsManager({ posts }: { posts: PostPick[] }) {
           </thead>
           <tbody>
             {posts.map((p) => (
-              <tr key={p.id} className={picked.includes(p.id) ? "sel" : undefined}>
+              <tr
+                key={p.id}
+                className={picked.includes(p.id) ? "sel" : undefined}
+              >
                 <td>
                   <label className="inline-flex min-h-11 min-w-11 items-center justify-center">
                     <input
@@ -164,8 +214,15 @@ export function PostsManager({ posts }: { posts: PostPick[] }) {
                   </label>
                 </td>
                 <td>
-                  <a href={`/board/posts/${p.id}`} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-ink hover:text-accent">
-                    {p.isNotice ? <span className="cm-lab ops mr-1.5">공지</span> : null}
+                  <a
+                    href={`/board/posts/${p.id}`}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex min-h-11 items-center text-ink hover:text-accent"
+                  >
+                    {p.isNotice ? (
+                      <span className="cm-lab ops mr-1.5">공지</span>
+                    ) : null}
                     {p.title}
                   </a>
                   <br />
@@ -175,8 +232,16 @@ export function PostsManager({ posts }: { posts: PostPick[] }) {
                 </td>
                 <td>{p.author}</td>
                 <td>
-                  <span className={`cm-st ${p.status === "public" ? "ok" : p.status === "hidden" ? "warn" : "bad"}`}>{STATUS_NAME[p.status]}</span>
-                  {p.hiddenReasonLabel ? <small className="block text-ink-muted">{p.hiddenReasonLabel}</small> : null}
+                  <span
+                    className={`cm-st ${p.status === "public" ? "ok" : p.status === "hidden" ? "warn" : "bad"}`}
+                  >
+                    {STATUS_NAME[p.status]}
+                  </span>
+                  {p.hiddenReasonLabel ? (
+                    <small className="block text-ink-muted">
+                      {p.hiddenReasonLabel}
+                    </small>
+                  ) : null}
                 </td>
                 <td className="r">{p.openReports}</td>
                 <td className="num">{p.when}</td>
@@ -193,14 +258,30 @@ export function PostsManager({ posts }: { posts: PostPick[] }) {
           <label htmlFor={`${uid}-r`}>
             처리 사유 <span className="cm-req">필수</span>
           </label>
-          <input id={`${uid}-r`} className="cm-input" value={reason} maxLength={L.adminReasonMax} onChange={(e) => setReason(e.target.value)} />
+          <input
+            id={`${uid}-r`}
+            className="cm-input"
+            value={reason}
+            maxLength={L.adminReasonMax}
+            onChange={(e) => setReason(e.target.value)}
+          />
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             className="cm-btn warnb"
             disabled={pending || !picked.length}
-            onClick={() => run(() => setPostsStatusAction({ postIds: picked, status: "hidden", reason }), `${picked.length}개를 가렸습니다.`)}
+            onClick={() =>
+              run(
+                () =>
+                  setPostsStatusAction({
+                    postIds: picked,
+                    status: "hidden",
+                    reason,
+                  }),
+                `${picked.length}개를 가렸습니다.`,
+              )
+            }
           >
             가리기
           </button>
@@ -208,7 +289,17 @@ export function PostsManager({ posts }: { posts: PostPick[] }) {
             type="button"
             className="cm-btn line"
             disabled={pending || !picked.length}
-            onClick={() => run(() => setPostsStatusAction({ postIds: picked, status: "public", reason }), `${picked.length}개를 되살렸습니다.`)}
+            onClick={() =>
+              run(
+                () =>
+                  setPostsStatusAction({
+                    postIds: picked,
+                    status: "public",
+                    reason,
+                  }),
+                `${picked.length}개를 되살렸습니다.`,
+              )
+            }
           >
             되살리기
           </button>
@@ -216,9 +307,21 @@ export function PostsManager({ posts }: { posts: PostPick[] }) {
             type="button"
             className="cm-btn line"
             disabled={pending || !one}
-            onClick={() => one && run(() => setNoticeAction({ postId: one.id, pinned: !one.isNotice, reason }), one.isNotice ? "공지를 풀었습니다." : "공지로 고정했습니다.")}
+            onClick={() =>
+              one &&
+              run(
+                () =>
+                  setNoticeAction({
+                    postId: one.id,
+                    pinned: !one.isNotice,
+                    reason,
+                  }),
+                one.isNotice ? "공지를 풀었습니다." : "공지로 고정했습니다.",
+              )
+            }
           >
-            {one?.isNotice ? "공지 풀기" : "공지로 고정"} <span className="sr-only">(글 하나만 골랐을 때)</span>
+            {one?.isNotice ? "공지 풀기" : "공지로 고정"}{" "}
+            <span className="sr-only">(글 하나만 골랐을 때)</span>
           </button>
         </div>
         <Msg failure={failure} ok={ok} />
@@ -258,28 +361,60 @@ export function NoticeForm() {
       }}
     >
       <div className="cm-seg mb-3" role="group" aria-label="게시판">
-        <button type="button" aria-pressed={kind === "board"} onClick={() => setKind("board")}>
+        <button
+          type="button"
+          aria-pressed={kind === "board"}
+          onClick={() => setKind("board")}
+        >
           태그 토론판
         </button>
-        <button type="button" aria-pressed={kind === "note"} onClick={() => setKind("note")}>
+        <button
+          type="button"
+          aria-pressed={kind === "note"}
+          onClick={() => setKind("note")}
+        >
           분석 노트
         </button>
       </div>
       <div className="cm-field">
         <label htmlFor={`${uid}-t`}>제목</label>
-        <input id={`${uid}-t`} className="cm-input" value={title} maxLength={L.titleMax} onChange={(e) => setTitle(e.target.value)} />
-        {failure?.fieldErrors?.title ? <span className="cm-err">{failure.fieldErrors.title}</span> : null}
+        <input
+          id={`${uid}-t`}
+          className="cm-input"
+          value={title}
+          maxLength={L.titleMax}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        {failure?.fieldErrors?.title ? (
+          <span className="cm-err">{failure.fieldErrors.title}</span>
+        ) : null}
       </div>
       <div className="cm-field">
         <label htmlFor={`${uid}-b`}>본문</label>
-        <textarea id={`${uid}-b`} className="cm-input !min-h-32" value={body} onChange={(e) => setBody(e.target.value)} />
-        <span className="cm-count">{charCount(body).toLocaleString("ko-KR")}자</span>
-        {failure?.fieldErrors?.body ? <span className="cm-err">{failure.fieldErrors.body}</span> : null}
+        <textarea
+          id={`${uid}-b`}
+          className="cm-input !min-h-32"
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+        />
+        <span className="cm-count">
+          {charCount(body).toLocaleString("ko-KR")}자
+        </span>
+        {failure?.fieldErrors?.body ? (
+          <span className="cm-err">{failure.fieldErrors.body}</span>
+        ) : null}
       </div>
       <button type="submit" className="cm-btn" disabled={pending}>
         {pending ? "올리는 중…" : "공지 올리기"}
       </button>
-      <Msg failure={failure && !failure.fieldErrors?.title && !failure.fieldErrors?.body ? failure : null} ok={ok} />
+      <Msg
+        failure={
+          failure && !failure.fieldErrors?.title && !failure.fieldErrors?.body
+            ? failure
+            : null
+        }
+        ok={ok}
+      />
     </form>
   );
 }
