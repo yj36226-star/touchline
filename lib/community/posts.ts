@@ -309,6 +309,7 @@ const POST_LIST_SELECT = {
   status: true,
   hiddenReason: true,
   authorId: true,
+  byAdmin: true,
   acceptedCommentId: true,
   createdAt: true,
   author: { select: { nickname: true, status: true } },
@@ -331,6 +332,7 @@ type PostListRow = {
   status: "public" | "hidden" | "deleted";
   hiddenReason: string | null;
   authorId: number | null;
+  byAdmin: boolean;
   acceptedCommentId: number | null;
   createdAt: Date;
   author: { nickname: string; status: string } | null;
@@ -383,7 +385,8 @@ function toListItem(row: PostListRow, likes: Map<number, number>, judgments: Map
     isNotice: row.isNotice,
     status: row.status === "hidden" ? "hidden" : "public",
     hidden,
-    author: row.authorId === null ? (row.author ? { nickname: row.author.nickname } : { admin: true }) : row.author?.status === "withdrawn" ? { withdrawn: true } : { nickname: row.author!.nickname },
+    // 운영자 글은 byAdmin, 글쓴이가 비었으면(탈퇴로 SetNull) 탈퇴 회원
+    author: row.byAdmin ? { admin: true } : row.author && row.author.status !== "withdrawn" ? { nickname: row.author.nickname } : { withdrawn: true },
     createdAt: row.createdAt,
     commentCount: row._count.comments,
     likeCount: likes.get(row.id) ?? 0,
@@ -395,8 +398,13 @@ function toListItem(row: PostListRow, likes: Map<number, number>, judgments: Map
 }
 
 export interface ListPostsQuery {
-  kind: "board" | "note";
+  /** 없으면 두 형식 모두 (mine 과 함께 쓸 때만 뺀다: /me "내가 쓴 글") */
+  kind?: "board" | "note";
   category?: "discussion" | "question" | "column";
+  /** 라벨 걸러 보기: 분석 노트 "분석만 보기" */
+  label?: "opinion" | "analysis";
+  /** 내가 쓴 글만 (viewerId 필요, 없으면 빈 목록). 내 글은 가려진 것도 제목이 보인다. 공지는 붙지 않는다 */
+  mine?: boolean;
   clubId?: number;
   playerId?: number;
   sort?: "latest" | "comments" | "likes" | "evidence";
@@ -412,10 +420,13 @@ export async function listPosts(db: DbOrTx, q: ListPostsQuery): Promise<{ items:
   const page = Math.max(1, Math.floor(q.page ?? 1));
   const pageSize = Math.min(COMMUNITY_LIMITS.pageSizeMax, Math.max(1, Math.floor(q.pageSize ?? 20)));
   const viewerId = q.viewerId ?? null;
+  if (q.mine && viewerId === null) return { items: [], notices: [], total: 0, page, pageSize };
   const where = {
-    kind: q.kind,
+    ...(q.kind ? { kind: q.kind } : {}),
     status: { in: ["public" as const, "hidden" as const] },
     isNotice: false,
+    ...(q.label ? { label: q.label } : {}),
+    ...(q.mine && viewerId !== null ? { authorId: viewerId } : {}),
     ...(q.category ? { category: q.category } : {}),
     ...(q.playerId ? { tags: { some: { playerId: q.playerId } } } : {}),
     ...(q.clubId ? { OR: [{ tags: { some: { clubId: q.clubId } } }, { tags: { some: { player: { currentClubId: q.clubId } } } }] } : {}),
@@ -423,7 +434,7 @@ export async function listPosts(db: DbOrTx, q: ListPostsQuery): Promise<{ items:
   const sort = q.sort ?? "latest";
   const [total, noticeRows] = await Promise.all([
     db.post.count({ where }),
-    page === 1 ? db.post.findMany({ where: { kind: q.kind, isNotice: true, status: "public" }, orderBy: { createdAt: "desc" }, select: POST_LIST_SELECT }) : [],
+    page === 1 && !q.mine ? db.post.findMany({ where: { ...(q.kind ? { kind: q.kind } : {}), isNotice: true, status: "public" }, orderBy: { createdAt: "desc" }, select: POST_LIST_SELECT }) : [],
   ]);
 
   let rows: PostListRow[];
@@ -638,7 +649,7 @@ export async function listComments(db: DbOrTx, postId: number, opts: { sort?: "l
       bodySegments: visible ? toTextSegments(r.body) : [],
       status: r.status,
       hidden: r.status === "hidden" ? { reasonLabel: hiddenReasonLabel(r.hiddenReason) ?? "가려진 댓글" } : null,
-      author: r.status === "deleted" ? null : r.author ? (r.author.status === "withdrawn" ? { withdrawn: true } : { nickname: r.author.nickname }) : null,
+      author: r.status === "deleted" ? null : r.author && r.author.status !== "withdrawn" ? { nickname: r.author.nickname } : { withdrawn: true },
       isPostAuthor: r.authorId !== null && r.authorId === post.authorId,
       isAccepted: post.acceptedCommentId === r.id,
       createdAt: r.createdAt,

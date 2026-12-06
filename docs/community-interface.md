@@ -22,21 +22,23 @@
 
 | 모델 | 뜻 | 핵심 칸 |
 |---|---|---|
-| `User` | 회원 | `email`(소문자, 유일, 화면에 안 나감), `passwordHash`(argon2id), `nickname`(유일, 2~12자), `ageConfirmedAt`(만 14세 이상 확인 시각), `termsAgreedAt`·`privacyAgreedAt`·`termsVersion`, `status`(`active`·`suspended`·`withdrawn`), `suspendedUntil`, `createdAt` |
+| `User` | 회원 | `email`(소문자, 유일, 화면에 안 나감), `passwordHash`(argon2id), `nickname`(유일, 2~12자), `ageConfirmedAt`(만 14세 이상 확인 시각), `termsAgreedAt`·`privacyAgreedAt`·`termsVersion`, `status`(`active`·`suspended`; `withdrawn` 은 쓰지 않음 — 탈퇴는 행을 지운다), `suspendedUntil`, `nicknameChangedAt`(보충: 마지막 닉네임 변경), `createdAt` |
 | `UserAccount` | 소셜 로그인 연결 **자리** (카카오·네이버·구글) | `provider`, `providerAccountId`, `userId`. 지금은 비어 있다(7장) |
 | `UserSession` | 회원 세션 | `tokenHash`(SHA-256, 원문 토큰은 쿠키에만), `userId`, `expiresAt`, `lastSeenAt` |
-| `Post` | 글 | `kind`(`board` = A 태그 토론판, `note` = C 분석 노트), `category`(board 만: `discussion` 토론·`question` 질문·`column` 칼럼, note 는 null), `title`, `body`, `status`(`public` 공개·`hidden` 가림·`deleted` 지움), `hiddenReason`, `label`(`opinion` 의견·`analysis` 분석 — 근거 카드가 1개 이상이면 분석), `isNotice`(공지 고정), `authorId`(운영자 공지는 null), `acceptedCommentId`(질문 답변 채택) |
+| `Post` | 글 | `kind`(`board` = A 태그 토론판, `note` = C 분석 노트), `category`(board 만: `discussion` 토론·`question` 질문·`column` 칼럼, note 는 null), `title`, `body`, `status`(`public` 공개·`hidden` 가림·`deleted` 지움), `hiddenReason`, `label`(`opinion` 의견·`analysis` 분석 — 근거 카드가 1개 이상이면 분석), `isNotice`(공지 고정), `authorId`(운영자 글·탈퇴 회원 글은 null), `byAdmin`(보충: 운영자 공지 글이면 true — 탈퇴로 비워진 글과 구분), `acceptedCommentId`(질문 답변 채택) |
 | `PostTag` | 선수·구단 태그 (글당 최대 5개, 빅6 1군·빅6 구단만) | `postId`, `playerId` 또는 `clubId` (둘 중 하나) |
 | `Comment` | 댓글·답글 (답글은 한 단계만) | `postId`, `parentId`(답글이면 댓글 id), `authorId`, `body`, `status`, `hiddenReason` |
 | `EvidenceCard` | 근거 카드 = **터치라인 DB 수치 스냅숏** | `postId` 또는 `commentId`, `playerId`, `metricKey`, `label`, `value`, `display`, `percentile`, `poolMean`·`poolMeanDisplay`, `poolDescription`, `poolSize`, `minutes`, `lowSample`, `ratingWithheld`, `season`, `asOf`(기준일). **사용자는 `playerId`·`metricKey` 만 고르고 숫자는 서버가 채운다** |
 | `EvidenceJudgment` | 근거 판정 (C) | `postId`, `userId`, `verdict`(`sufficient` 충분·`insufficient` 부족). 글당 1인 1판정(바꿀 수 있음) |
 | `Like` | 공감 | `targetType`(`post`·`comment`·`rating`), `targetId`, `userId`. 대상당 1인 1번 |
-| `MatchRating` | 경기 후 평점 (B) | `matchId`·`playerId`·`userId` **유일**, `score`(1~10), `comment`(한 줄 평 60자, 선택), `commentStatus`(`public`·`hidden`), `commentHiddenReason` |
-| `Report` | 신고 | `targetType`(`post`·`comment`·`rating`), `targetId`, `reporterId`, `reason`(6가지, 2장), `detail`(기타일 때 200자), `status`(`open`·`resolved`). 같은 사람이 같은 대상에 1번 |
+| `MatchRating` | 경기 후 평점 (B) | `matchId`·`playerId`·`userId` **유일**(탈퇴하면 `userId` null, 평점은 남음), `score`(1~10), `comment`(한 줄 평 60자, 선택), `commentStatus`(`public`·`hidden`), `commentHiddenReason` |
+| `Report` | 신고 | `targetType`(`post`·`comment`·`rating`), `targetId`, `reporterId`(신고자가 탈퇴하면 null, 신고는 남음), `reason`(6가지, 2장), `detail`(기타일 때 200자), `status`(`open`·`resolved`). 같은 사람이 같은 대상에 1번 |
 | `AuditLog` | 처리 기록 (누가·언제·왜) | `actorType`(`admin`·`system`·`member`), `actorName`, `action`, `targetType`, `targetId`, `reason`, `createdAt`. 자동 가림·운영자 처리·운영자 로그인/로그아웃/잠금 모두 |
 | `AuthAttempt` | 로그인 시도 (잠금 계산용) | `scope`(`admin`·`member`), `keyHash`(HMAC, 메일 원문 없음), `ipHash`, `success`, `createdAt` |
 | `AdminSession` | 운영자 세션 | `tokenHash`, `createdAt`, `lastSeenAt`, `expiresAt` |
 | `ContactMessage` (기존, Phase 7) | 문의 | **상태 2개 → 4개로 넓힘**: `received` 새 문의 · `reviewing` 확인 중 · `replied` 답장함 · `done` 종결(답장 메일 지움). 칸 추가: `adminNote`(운영자끼리 메모, 1,000자) |
+
+**보충(엠블럼·사진 내림 표시)**: `Club.crestTakenDownAt`·`crestTakedownReason`·`crestTakedownBy`, `Photo.takenDownAt`·`takedownReason`·`takedownBy`. 값이 있으면 화면에서 엠블럼 → 색상 칩, 사진 → 이니셜 아바타 (3-9절).
 
 운영자 계정 표는 따로 없다. 운영자는 1명이고 비밀번호 해시는 환경 변수(`ADMIN_PASSWORD_HASH`), 이름은 `ADMIN_NAME`(기본 "운영자"). 처리 기록의 `actorName` 에 이 이름이 남는다.
 
@@ -62,6 +64,9 @@
 | `signOut(db, sessionToken)` | | `void` | 세션 행 삭제 |
 | `getMemberBySessionToken(db, token)` | | `Viewer \| null` | 만료면 null. 7일 남으면 자동 연장(최대 30일) |
 | `Viewer` | | `{ id, nickname, status, suspendedUntil, canWrite }` | `canWrite = active && (정지 아님)` |
+| `getMyAccount(db, viewer, now?)` (보충) | | `{ nickname, joinedAt, nicknameChangedAt, nextNicknameChangeAt, status, suspendedUntil }` | `/me` 용. `nextNicknameChangeAt` 이 null 이면 지금 바꿀 수 있음. 메일은 주지 않는다 |
+| `changeNickname(db, viewer, { nickname }, { now? })` (보충) | | `{ nickname, nextNicknameChangeAt }` | 가입 때와 같은 닉네임 규칙(`VALIDATION`), **30일에 1번**(`NICKNAME_COOLDOWN`, 가입 뒤 첫 변경은 바로), 중복(`DUPLICATE_NICKNAME`), 지금과 같은 이름(`VALIDATION`), 정지 중(`SUSPENDED`). 바꾼 시각 기록 + 처리 기록(이전·새 닉네임은 남기지 않음) |
+| `withdraw(db, viewer, { password }, ctx)` (보충) | `ctx = { ipHash }` | `{ withdrawn: true }` | **비밀번호 다시 확인**(틀리면 `INVALID_CREDENTIALS`, 로그인과 같은 15분 5회 잠금 `LOCKED`). 성공하면 회원 행을 지운다: 메일·비밀번호 해시·닉네임·동의 기록·세션·공감·근거 판정·로그인 시도 기록 즉시 삭제. 쓴 글·댓글·평점·신고는 남고 글쓴이는 "탈퇴 회원"(`author: { withdrawn: true }`, 평점 한 줄 평은 `nickname: null`). 같은 메일·닉네임으로 다시 가입 가능. 정지 중이어도 탈퇴 가능. **서버 액션은 성공 뒤 `clearMemberSessionCookie()`** |
 
 서버 액션에서 쿠키 다루기 (`lib/community/session.ts`, `next/headers` 사용, 서버 전용):
 - `getCurrentMember(): Promise<Viewer | null>` — 쿠키 `tl_session` 읽어 확인.
@@ -75,7 +80,7 @@
 | `createPost(db, viewer, input)` | `{ kind: "board" \| "note", category?, title, body, tags: TagRef[], evidence?: EvidencePick[], officialLinks?: string[], agreeRules: true }` | `{ postId, status, hiddenReason, warnings: ModerationWarning[], maskedPersonalInfo: boolean }` |
 | `updatePost(db, viewer, postId, input)` | 같은 모양(글쓴이만). 규칙 엔진 다시 적용 | 같은 출력 |
 | `previewModeration(input)` (순수, `rules.ts`) | `{ title, body, officialLinks? }` | `{ blocked, warnings, masked }` — 글쓰기 화면이 "올리기 전에 확인" 칸을 미리 그릴 때 |
-| `listPosts(db, query)` | `{ kind, category?, clubId?, playerId?, sort: "latest" \| "comments" \| "likes" \| "evidence", page, pageSize ≤ 50, viewerId? }` | `{ items: PostListItem[], total, notices: PostListItem[] }` |
+| `listPosts(db, query)` | `{ kind?, category?, label?: "analysis" \| "opinion", mine?: boolean, clubId?, playerId?, sort: "latest" \| "comments" \| "likes" \| "evidence", page, pageSize ≤ 50, viewerId? }` | `{ items: PostListItem[], total, notices: PostListItem[] }`. 보충: `label` = 분석 노트 "분석만 보기". `mine: true` = 내가 쓴 글(`viewerId` 필요, 없으면 빈 목록; 내 가려진 글도 제목이 보임; 공지 안 붙음; `kind` 를 빼면 두 형식 모두) |
 | `getPost(db, postId, viewer)` | | `PostView` (지운 글은 `NOT_FOUND`, 가린 글은 제목·본문 대신 `hidden: { reasonLabel }`; 글쓴이 본인에게는 사유와 원문) |
 | `listPlayerFanPosts(db, playerId, limit=5)` | | `PostListItem[]` — 선수 페이지 아래 "팬 토론" 칸(공개 글만) |
 | `listTagOptions(db)` | | `{ clubs: {id, nameKo, shortName}[], players: {id, nameKo, nameEn, slug, clubId}[] }` — 빅6 구단·1군만 |
@@ -163,6 +168,26 @@
 | `getContact(db, admin, id)` | | `AdminContactView` (열람 기록 남김) |
 | `updateContact(db, admin, { id, status?, adminNote? })` | `done` 으로 바꾸면 답장 메일 지움 | `void` |
 
+### 3-9. 엠블럼·선수 사진 먼저 내리기 (보충, `lib/community/takedown.ts`) — 운영자 세션 필수
+
+배포 뒤에는 서버가 저장소 파일을 못 바꾸므로 **DB 에 내림 표시**만 한다. 수집 스크립트(주간 사진 갱신·`photos:improve`·`crests:*`)는 이 표시를 지우거나 덮어쓰지 않는다. 되돌리기는 운영자만, 모두 처리 기록(`crest_takedown`·`crest_restore`·`photo_takedown`·`photo_restore`)을 남긴다.
+
+| 함수 | 입력 | 출력 |
+|---|---|---|
+| `takeDownCrest(db, admin, { clubSlug, reason })` | `clubSlug` = 빅6 주소(`arsenal`) 또는 약칭(`ARS`·`NEW`, 빅6 밖 구단도) | `{ shortName, alreadyTakenDown }`. 사유 필수(`VALIDATION`), 없는 구단 `NOT_FOUND` |
+| `restoreCrest(db, admin, { clubSlug, reason })` | | `{ shortName }`. 내리지 않은 엠블럼이면 `VALIDATION` |
+| `takeDownPhoto(db, admin, { playerSlug, reason })` | 선수 주소(slug) | `{ slug, fileName, alreadyTakenDown }`. 사진 없는 선수·없는 선수 `NOT_FOUND` |
+| `restorePhoto(db, admin, { playerSlug, reason })` | | `{ slug }` |
+| `listTakedowns(db, admin)` | | `{ crests: { clubId, shortName, nameKo, takenDownAt, reason, by }[], photos: { playerId, slug, name, fileName, takenDownAt, reason, by }[] }` — 되돌리기 목록 |
+
+화면 반영:
+- **사진: 화면이 할 일 없음.** `lib/db/queries/players.ts`(`listPlayers`·`getPlayerDetailRecord`)·`clubs.ts`(`getClubPageRecord`)가 내린 사진을 `photo: null` 로 돌려준다 → 지금 화면이 그대로 이니셜 아바타를 그린다.
+- **엠블럼: 화면이 할 일 하나.** 엠블럼은 컴포넌트(`ClubMark`·`ClubHeader`)가 저장소 기록을 바로 읽는 `crestPath(약칭)` 을 부르므로 조회 함수로는 바꿀 수 없다. `crestPath(약칭, 내린약칭목록)` 두 번째 인자를 받게 해 두었으니, 컴포넌트가 `await listTakenDownCrestShortNames()`(`lib/db/queries/clubs.ts`, 캐시 태그 `clubs`·`crests`) 결과를 넘기면 색상 칩이 나온다(`ClubMark` 를 async 서버 컴포넌트로 바꾸거나 위에서 넘김). 그 전까지 DB 내림은 엠블럼 화면에 안 보이므로 터미널 `npm run crests:takedown` 을 같이 쓴다.
+- 서버 액션은 성공 뒤 `revalidateTag("players")`(사진)·`revalidateTag("clubs")`(엠블럼)를 부른다. 화면 조회가 `'use cache'`(hours)라서 부르지 않으면 몇 시간 늦게 바뀐다.
+- 파일 자체(`public/crests/ARS.svg`, 커먼즈 사진 주소)는 그대로 남는다. 엠블럼 파일까지 지우려면 다음 배포 전에 터미널 `npm run crests:takedown -- ARS "사유"` 후 커밋.
+
+터미널: `npm run photos:takedown -- <선수 slug> "사유"` · `-- --restore <slug> "사유"` · `-- --list` (처리자 이름 "터미널(ADMIN_NAME)").
+
 ### 3-8. 운영자 대시보드 (`lib/community/dashboard.ts`)
 
 `getAdminDashboard(db, admin, now?) → AdminDashboard`
@@ -191,6 +216,7 @@
 | `VALIDATION` | 입력 오류 (`fieldErrors` 칸별) | 칸 옆에 표시 |
 | `CONSENT_REQUIRED` | 만 14세·약관·개인정보 동의 빠짐 | 해당 체크 칸 |
 | `DUPLICATE_EMAIL` / `DUPLICATE_NICKNAME` | 이미 쓰는 메일·닉네임 | 칸 옆 |
+| `NICKNAME_COOLDOWN` (보충) | 닉네임을 바꾼 지 30일이 안 됨 (문장에 다시 바꿀 수 있는 시각) | 칸 옆 |
 | `INVALID_CREDENTIALS` | 메일 또는 비밀번호 틀림 | 문장 |
 | `LOCKED` | 잠김 (`message` 에 남은 분) | 문장 |
 | `ADMIN_DISABLED` | 운영자 비밀번호 설정 없음 | 문장 |
@@ -241,6 +267,8 @@
 | 글·댓글 쓰기, 평점, 공감, 근거 판정 | × | ○ | × | | (운영자는 공지 글만) |
 | 신고 | × | ○(자기 것 제외) | ○ | × | |
 | 자기 글·댓글 고치기 | | | × | ○(가려진 글도 고칠 수 있고 다시 검사) | |
+| 닉네임 바꾸기(30일 1번) · 탈퇴(비밀번호 확인) | × | ○ · ○ | × · ○ | | |
+| 엠블럼·사진 먼저 내리기·되돌리기 | × | × | × | × | ○ (사유 필수, 기록) |
 | 가리기·되살리기·지우기·정지·공지 | × | × | × | × | ○ (사유 필수, 기록) |
 | 답변 채택 | | | | ○(질문 글쓴이) | |
 | 운영자 화면·대시보드·문의 함 | × | × | × | × | ○ |
@@ -266,5 +294,7 @@
 | `submitReportAction` | `submitReport` |
 | `adminSignInAction` / `adminSignOutAction` | `adminSignIn` / `adminSignOut` + 쿠키 |
 | `resolveReportsAction`, `setPostsStatusAction`, `setNoticeAction`, `createNoticePostAction`, `updateContactAction` | `getCurrentAdmin` → 같은 이름 함수 |
+| `changeNicknameAction` / `withdrawAction` (보충) | `getCurrentMember` → `changeNickname` / `withdraw`(+ `getRequestIpHash`, 성공하면 `clearMemberSessionCookie`) |
+| `takeDownCrestAction` · `restoreCrestAction` · `takeDownPhotoAction` · `restorePhotoAction` (보충) | `getCurrentAdmin` → 같은 이름 함수 → `revalidateTag("clubs")` / `revalidateTag("players")` |
 
 서버 액션은 성공 뒤 `revalidatePath` 로 해당 목록·글 화면을 새로 고친다(frontend 판단). 폼에는 문의 양식과 같은 함정 칸·3초 검사를 붙여도 된다(선택).

@@ -57,9 +57,11 @@ export async function createIssue(db: Db, input: IssueInput | Record<string, unk
   return db.issue.create({ data });
 }
 
-/** 선수당 사진 1장. 이미 있으면 바꾼다. */
+/** 선수당 사진 1장. 이미 있으면 바꾼다. 운영자가 내린 사진(takenDownAt)은 바꾸지 않는다 (되돌리기는 운영자만). */
 export async function upsertPhoto(db: Db, input: PhotoInput) {
   const data = photoInputSchema.parse(input);
+  const existing = await db.photo.findUnique({ where: { playerId: data.playerId } });
+  if (existing?.takenDownAt) return existing;
   return db.photo.upsert({ where: { playerId: data.playerId }, create: data, update: data });
 }
 

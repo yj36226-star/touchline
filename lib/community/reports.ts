@@ -79,7 +79,7 @@ export async function submitReport(db: Db, viewer: Viewer | null, input: ReportI
         action: hide === "personal_info_report" ? "auto_hide_personal_info" : "auto_hide_reports",
         targetType: v.targetType,
         targetId: v.targetId,
-        reason: hide === "personal_info_report" ? "개인정보 노출 신고 1건" : `신고 ${new Set(open.map((o) => o.reporterId)).size}건`,
+        reason: hide === "personal_info_report" ? "개인정보 노출 신고 1건" : `신고 ${open.length}건`,
         at: now,
       });
       autoHidden = true;

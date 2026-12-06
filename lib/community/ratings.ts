@@ -150,7 +150,7 @@ type RatingRow = {
   commentStatus: "public" | "hidden" | "deleted";
   commentHiddenReason: string | null;
   createdAt: Date;
-  user: { nickname: string; status: string };
+  user: { nickname: string; status: string } | null; // 탈퇴하면 null
 };
 
 function toCommentView(r: RatingRow, likes: Map<number, number>, viewerId: number | null, likedSet: Set<number>): RatingCommentView {
@@ -158,7 +158,7 @@ function toCommentView(r: RatingRow, likes: Map<number, number>, viewerId: numbe
   const visible = r.comment !== null && (r.commentStatus === "public" || (r.commentStatus === "hidden" && isAuthor));
   return {
     ratingId: r.id,
-    nickname: r.user.status === "withdrawn" ? null : r.user.nickname,
+    nickname: !r.user || r.user.status === "withdrawn" ? null : r.user.nickname,
     score: r.score,
     comment: visible ? r.comment : null,
     commentSegments: visible && r.comment ? toTextSegments(r.comment) : [],
