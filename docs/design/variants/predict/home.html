@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 홈 단순화 — 터치라인</title><link rel="stylesheet" href="style.css">
+<style>
+.hero{padding:40px 32px 32px;display:grid;gap:20px}
+.hero h1{font:900 clamp(34px,5vw,56px)/1.1 var(--num);letter-spacing:.02em;text-transform:uppercase}
+.hero p.lead{margin:0;font-size:clamp(18px,2.2vw,24px);line-height:1.5;max-width:30ch;color:var(--ink)}
+.hero p.lead b{color:var(--hue)}
+.sbox{display:flex;max-width:640px;border-radius:10px;overflow:hidden}
+.sbox input{flex:1;min-height:56px;border:0;background:var(--ground);color:var(--ink);padding:0 18px;font-size:17px;min-width:0}
+.sbox button{border:0;background:var(--hue);color:#0A101D;font-weight:700;font-size:16px;padding:0 28px;min-height:56px}
+.doors{display:flex;flex-wrap:wrap;gap:8px}
+.doors a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--tile2);color:var(--ink);text-decoration:none;font-size:15px;font-weight:500}
+.doors a b{color:var(--hue);margin-right:6px;font-weight:700}
+.pm{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:700 18px var(--num);color:#fff;position:relative;flex:none}
+.pm img{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;background:var(--plate);border-radius:6px;padding:2px}
+.pick{display:grid;grid-template-columns:52px 1fr minmax(120px,200px);gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.pick:first-of-type{border-top:0}
+@media(max-width:699px){.pick{grid-template-columns:52px 1fr}.pick .bar2{grid-column:1/-1}}
+.pick .why{font-size:14px;color:var(--ink2);margin-top:2px}
+.pick .why b{color:var(--hue)}
+.bar2{display:grid;gap:6px}
+.bar2 div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.bar2 i{display:block;height:8px;border-radius:4px}
+.bar2 .a{background:var(--hue)}.bar2 .b{background:var(--mute)}
+.mini{display:grid;gap:12px}
+.mini .mc{background:var(--tile2);border-radius:12px;padding:14px;display:grid;gap:10px}
+.mini .tt{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-weight:700;font-size:15px;text-align:center}
+.mini .tt span{display:grid;justify-items:center;gap:4px}
+.league{display:grid;gap:24px;grid-template-columns:1fr}
+@media(min-width:900px){.league{grid-template-columns:1.2fr 1fr 1fr}}
+.league h3{font-size:14px;color:var(--ink2);font-weight:700;margin-bottom:6px}
+.lr{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;min-height:40px;border-top:1px solid var(--line);font-size:15px}
+.lr:first-of-type{border-top:0}
+.rs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;min-height:40px;border-top:1px solid var(--line);font-size:14px}
+.rs:first-of-type{border-top:0}.rs span:first-child{text-align:right}
+.rs b{font-family:var(--num)}
+.hint{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:var(--tile2);font-size:12px;color:var(--ink2);font-weight:400;vertical-align:middle}
+.cut{border:2px dashed var(--mute);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--ink2);margin-top:12px}
+.cut s{color:var(--warn)}
+</style></head>
+<body>
+<div class="banner">시안입니다 · 순위·결과·일정·터치라인 확률·선수 수치는 실제 값, 팬 투표 수치는 가상 값입니다 · 변경점은 아래 점선 상자에 적었습니다</div>
+<header class="top"><a class="logo" href="#">Touchline</a>
+<nav aria-label="주요 메뉴"><a href="#">구단</a><a href="#">선수</a><a href="#">선수비교</a><a href="#">이슈모음</a><a href="#">게시판</a><a href="predict.html">승부예측</a></nav></header>
+
+<main class="board">
+<section class="card hero" aria-labelledby="h">
+  <h1 id="h">Touchline</h1>
+  <p class="lead">프리미어리그 선수를 <b>숫자와 근거</b>로 읽는 곳.<br>추정치는 추정치라고 밝힙니다.</p>
+  <form class="sbox" role="search"><input aria-label="선수 이름 검색" placeholder="선수 이름을 검색해 보세요 (예: 비르츠, 하베르츠)"><button type="button">검색</button></form>
+  <div class="doors" aria-label="바로 가기">
+    <a href="#"><b>1</b>선수 한 명 깊게 보기</a>
+    <a href="#"><b>2</b>두 선수 비교하기</a>
+    <a href="predict.html"><b>3</b>이번 주 경기 승부예측</a>
+  </div>
+</section>
+
+<section class="card c8" aria-labelledby="h2">
+  <h2 id="h2">이번 주 주목할 선수 <span class="hint">매주 갱신 · 최근 5경기 vs 시즌 평균</span></h2>
+  <div class="pick"><span class="pm" style="background:#C8102E">비르</span>
+    <div><b>플로리안 비르츠</b> <span class="muted small">리버풀 · 미드필더</span><div class="why"><b>터치라인 추천 이유</b> 최근 5경기 90분당 득점이 0.62로 시즌 평균 0.25보다 높습니다 (+142%)</div></div>
+    <div class="bar2"><div><i class="a" style="width:100%"></i><b class="n" style="color:var(--ink)">0.62</b></div><div><i class="b" style="width:40%"></i><span class="n">0.25</span></div></div></div>
+  <div class="pick"><span class="pm" style="background:#132257">그레</span>
+    <div><b>아치 그레이</b> <span class="muted small">토트넘 · 미드필더</span><div class="why"><b>터치라인 추천 이유</b> 최근 5경기 90분당 득점이 0.28로 시즌 평균 0.10보다 높습니다 (+183%)</div></div>
+    <div class="bar2"><div><i class="a" style="width:45%"></i><b class="n" style="color:var(--ink)">0.28</b></div><div><i class="b" style="width:16%"></i><span class="n">0.10</span></div></div></div>
+  <div class="pick"><span class="pm" style="background:#EF0107">하베</span>
+    <div><b>카이 하베르츠</b> <span class="muted small">아스널 · 공격형 미드필더</span><div class="why"><b>터치라인 추천 이유</b> 최근 5경기 90분당 도움이 0.27로 시즌 평균 0.10보다 높습니다 (+178%)</div></div>
+    <div class="bar2"><div><i class="a" style="width:44%"></i><b class="n" style="color:var(--ink)">0.27</b></div><div><i class="b" style="width:16%"></i><span class="n">0.10</span></div></div></div>
+  <div class="pick"><span class="pm" style="background:#C8102E">아라</span>
+    <div><b>로날드 아라우호</b> <span class="muted small">리버풀 · 수비수</span><div class="why"><b>터치라인 추천 이유</b> 최근 5경기 90분당 xGI(기대 공격포인트)가 0.35로 시즌 평균 0.16보다 높습니다 (+117%)</div></div>
+    <div class="bar2"><div><i class="a" style="width:56%"></i><b class="n" style="color:var(--ink)">0.35</b></div><div><i class="b" style="width:26%"></i><span class="n">0.16</span></div></div></div>
+  <p class="note">선수 사진 대신 구단 색 이니셜 칸을 씁니다 (CC 사진이 없는 선수 포함 전원이 같은 모양). 선수를 누르면 근거 카드가 있는 선수 페이지로 갑니다.</p>
+</section>
+
+<section class="card c4" aria-labelledby="h3">
+  <h2 id="h3">이번 주 승부예측 <a href="predict.html" class="small" style="font-weight:400;margin-left:8px">전체 20경기 →</a></h2>
+  <div class="mini">
+    <div class="mc"><div class="small muted">12.13(일) 00:00 · 15라운드</div>
+      <div class="tt"><span><span class="crest" style="width:36px;height:36px"><img src="../../../../public/crests/FUL.svg" alt="" width="27" height="27"></span>풀럼</span><span class="muted small">vs</span><span><span class="crest" style="width:36px;height:36px"><img src="../../../../public/crests/BRE.svg" alt="" width="27" height="27"></span>브렌트퍼드</span></div>
+      <div class="row3" style="margin:0"><span class="who">터치라인</span><div><div class="tri"><span class="h" style="width:28%"></span><span class="d" style="width:26%"></span><span class="a" style="width:46%"></span></div><div class="trinum"><span style="color:var(--hue)">28%</span><span class="muted">26%</span><span style="color:var(--up)">46%</span></div></div></div>
+      <div class="vote"><button>풀럼 승</button><button>무</button><button>브렌트퍼드 승</button></div></div>
+    <div class="mc"><div class="small muted">12.13(일) 02:30 · 15라운드</div>
+      <div class="tt"><span><span class="crest" style="width:36px;height:36px"><img src="../../../../public/crests/MCI.svg" alt="" width="27" height="27"></span>맨시티</span><span class="muted small">vs</span><span><span class="crest" style="width:36px;height:36px"><img src="../../../../public/crests/CHE.svg" alt="" width="27" height="27"></span>첼시</span></div>
+      <div class="row3" style="margin:0"><span class="who">터치라인</span><div><div class="tri"><span class="h" style="width:55%"></span><span class="d" style="width:21%"></span><span class="a" style="width:24%"></span></div><div class="trinum"><span style="color:var(--hue)">55%</span><span class="muted">21%</span><span style="color:var(--up)">24%</span></div></div></div>
+      <div class="vote"><button>맨시티 승</button><button>무</button><button>첼시 승</button></div></div>
+  </div>
+  <p class="note">버튼은 홈에서 바로 누릅니다 (로그인 필요). 내가 고르면 팬 투표 비율이 열립니다.</p>
+</section>
+
+<section class="card" aria-labelledby="h4">
+  <h2 id="h4">리그 현황 <span class="hint">13라운드까지 · 우리 계산</span><a href="#" class="small" style="font-weight:400;margin-left:12px">전체 순위 20팀 →</a></h2>
+  <div class="league">
+    <div><h3>순위 TOP 5</h3>
+      <div class="lr"><span class="n muted">1</span><span style="display:flex;gap:10px;align-items:center"><span class="crest" style="width:26px;height:26px"><img src="../../../../public/crests/ARS.svg" alt="" width="20" height="20"></span>아스널</span><b class="n">30</b></div>
+      <div class="lr"><span class="n muted">2</span><span style="display:flex;gap:10px;align-items:center"><span class="crest" style="width:26px;height:26px"><img src="../../../../public/crests/MCI.svg" alt="" width="20" height="20"></span>맨체스터 시티</span><b class="n">26</b></div>
+      <div class="lr"><span class="n muted">3</span><span style="display:flex;gap:10px;align-items:center"><span class="crest" style="width:26px;height:26px"><img src="../../../../public/crests/LIV.svg" alt="" width="20" height="20"></span>리버풀</span><b class="n">25</b></div>
+      <div class="lr"><span class="n muted">4</span><span style="display:flex;gap:10px;align-items:center"><span class="crest" style="width:26px;height:26px"><img src="../../../../public/crests/BHA.svg" alt="" width="20" height="20"></span>브라이턴</span><b class="n">23</b></div>
+      <div class="lr"><span class="n muted">5</span><span style="display:flex;gap:10px;align-items:center"><span class="crest" style="width:26px;height:26px"><img src="../../../../public/crests/BOU.svg" alt="" width="20" height="20"></span>본머스</span><b class="n">22</b></div></div>
+    <div><h3>최근 결과 · 12.6</h3>
+      <div class="rs"><span>브렌트퍼드</span><b>1–1</b><span style="text-align:left">맨시티</span></div>
+      <div class="rs"><span>노팅엄</span><b>0–0</b><span style="text-align:left">브라이턴</span></div>
+      <div class="rs"><span>맨유</span><b>3–1</b><span style="text-align:left">코번트리</span></div>
+      <div class="rs"><span>리즈</span><b>2–1</b><span style="text-align:left">입스위치</span></div>
+      <div class="rs"><span>본머스</span><b>0–2</b><span style="text-align:left">헐 시티</span></div></div>
+    <div><h3>다음 경기 · 12.13</h3>
+      <div class="rs"><span>풀럼</span><b class="muted">00:00</b><span style="text-align:left">브렌트퍼드</span></div>
+      <div class="rs"><span>입스위치</span><b class="muted">00:00</b><span style="text-align:left">뉴캐슬</span></div>
+      <div class="rs"><span>리버풀</span><b class="muted">00:00</b><span style="text-align:left">리즈</span></div>
+      <div class="rs"><span>맨시티</span><b class="muted">02:30</b><span style="text-align:left">첼시</span></div>
+      <div class="rs"><span>아스널</span><b class="muted">23:00</b><span style="text-align:left">본머스</span></div></div>
+  </div>
+  <p class="note" style="margin-top:14px">실시간 중계·점수는 <a href="#">네이버 스포츠에서 보기</a> (우리는 경기 후 분석에 집중합니다).</p>
+</section>
+
+<section class="card" aria-label="이번 시안에서 바뀐 점">
+  <h2>이번 시안에서 바뀐 점</h2>
+  <div class="cut"><b style="color:var(--ink)">홈 구성 7덩어리 → 4덩어리</b><br>
+  ① 한 줄 약속 + 검색 + 바로 가기 3개 (처음 온 사람이 할 일을 정해 줌)<br>
+  ② 이번 주 주목 선수 (4명, 가장 위로) &nbsp;③ 이번 주 승부예측 2경기 (홈에서 바로 투표) &nbsp;④ 리그 현황 (순위 TOP 5 · 결과 5 · 다음 경기 5)<br>
+  <s>순위 20팀 전체 표</s> → 전체 순위 링크 &nbsp; <s>리버풀 출전시간 차트</s> → 선수·구단 페이지 안으로 &nbsp; <s>빈 선수 사진 칸</s> → 구단 색 이니셜 &nbsp; <s>오늘 경기 큰 카드</s> → 승부예측과 다음 경기에 흡수</div>
+</section>
+</main>
+</body></html>
