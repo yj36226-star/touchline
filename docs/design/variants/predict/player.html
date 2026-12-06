@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 선수 페이지 정리 — 터치라인</title><link rel="stylesheet" href="style.css">
+<style>
+.ph{display:grid;grid-template-columns:96px 1fr;gap:20px;align-items:center}
+.pm{width:96px;height:96px;border-radius:18px;display:grid;place-items:center;font:700 30px var(--num);color:#fff;background:#C8102E}
+.verdict{font-size:clamp(20px,2.4vw,28px);line-height:1.35;font-weight:700;margin:6px 0 4px}
+.verdict b{color:var(--hue)}
+.k4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:760px){.k4{grid-template-columns:repeat(4,1fr)}}
+.k4 div{background:var(--tile2);border-radius:12px;padding:14px}
+.k4 .t{font-size:13px;color:var(--ink2)}
+.k4 b{display:block;font:700 34px/1.1 var(--num);margin:4px 0}
+.k4 .r{font-size:13px;font-weight:700}
+.up2{color:var(--up)}.dn2{color:var(--warn)}.nt{color:var(--ink2)}
+.pb{display:grid;grid-template-columns:96px 1fr 40px;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.pb i{display:block;height:10px;border-radius:5px;background:var(--tile2);position:relative;overflow:hidden}
+.pb i s{position:absolute;inset:0 auto 0 0;background:var(--hue);border-radius:5px}
+.pb i s.w{background:var(--warn)}
+.pb i u{position:absolute;top:-2px;bottom:-2px;left:50%;width:2px;background:var(--ink2)}
+.form{display:grid;gap:6px}
+.fr{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:center;min-height:44px;background:var(--tile2);border-radius:10px;padding:0 12px;font-size:15px}
+.fr .res{font-weight:700;font-family:var(--num)}
+.fr .w{color:var(--up)}.fr .l{color:var(--warn)}
+.fold{border-top:1px solid var(--line);padding:14px 0 0;margin-top:14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.hint{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:var(--tile2);font-size:12px;color:var(--ink2);font-weight:400;vertical-align:middle}
+.cut{border:2px dashed var(--mute);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink2);line-height:1.8}
+.cut b{color:var(--ink)}.cut s{color:var(--warn)}
+</style></head>
+<body>
+<div class="banner">시안입니다 · 플로리안 비르츠의 실제 수치(2026.12.05 FPL 기준)를 썼고, 토론 글 제목은 실제 예시 글입니다 · 바뀐 점은 맨 아래 점선 상자</div>
+<header class="top"><a class="logo" href="#">Touchline</a>
+<nav aria-label="주요 메뉴"><a href="#">구단</a><a href="#" aria-current="page">선수</a><a href="#">선수비교</a><a href="#">이슈모음</a><a href="#">게시판</a><a href="predict.html">승부예측</a></nav></header>
+
+<main class="board">
+<section class="card c8" aria-labelledby="h">
+  <div class="ph"><span class="pm">비르</span>
+  <div><p class="small muted" style="margin:0">리버풀 · 미드필더 · 23세 · 독일</p>
+  <h1 id="h" style="font-size:30px">플로리안 비르츠 <span class="muted" style="font-size:16px;font-weight:400">Florian Wirtz</span></h1>
+  <p class="verdict">같은 포지션에서 <b>도움·xA가 최상위권</b>, 뚜렷한 약점은 없는 미드필더</p>
+  <p class="small muted" style="margin:0">확신도 높음 · 비교군: 미드필더 410분 이상 117명 · <a href="#">근거 보기</a> · <a href="#">다른 선수와 비교하기 →</a></p></div></div>
+  <div class="k4" style="margin-top:18px">
+    <div><span class="t">90분당 xGI (기대 공격포인트)</span><b>0.46</b><span class="r up2">같은 포지션 상위 14%</span></div>
+    <div><span class="t">90분당 xA (기대 도움)</span><b>0.23</b><span class="r up2">상위 11%</span></div>
+    <div><span class="t">90분당 득점</span><b>0.25</b><span class="r up2">상위 28%</span></div>
+    <div><span class="t">90분당 수비 기여</span><b>7.6</b><span class="r nt">하위 43% · 평균 수준</span></div>
+  </div>
+</section>
+
+<aside class="card c4" aria-labelledby="h2">
+  <h2 id="h2">2026/27 시즌 <span class="hint">13경기 출전</span></h2>
+  <div class="kpi" style="grid-template-columns:repeat(3,1fr)"><div><b class="n">3·7</b><span>득점·도움</span></div><div><b class="n">2.73</b><span>xG</span></div><div><b class="n">2.73</b><span>xA</span></div></div>
+  <p class="note" style="margin-top:12px">출전 1,059분 · 선발 13 · 경고·퇴장 1·0<br>도움(7)이 xA(2.73)보다 훨씬 많습니다. 동료의 마무리 덕이 큽니다.</p>
+</aside>
+
+<section class="card c5" aria-labelledby="h3">
+  <h2 id="h3">미드필더 맞춤 지표 <span class="hint">백분위 · 0~100 · 가운데 선 = 비교군 평균</span></h2>
+  <div class="pb"><span>도움</span><i><s style="width:100%"></s><u></u></i><b class="n">100</b></div>
+  <div class="pb"><span>xA</span><i><s style="width:89%"></s><u></u></i><b class="n">89</b></div>
+  <div class="pb"><span>xG</span><i><s style="width:73%"></s><u></u></i><b class="n">73</b></div>
+  <div class="pb"><span>득점</span><i><s style="width:72%"></s><u></u></i><b class="n">72</b></div>
+  <div class="pb"><span>공 따내기</span><i><s style="width:72%"></s><u></u></i><b class="n">72</b></div>
+  <div class="pb"><span>수비 기여</span><i><s class="w" style="width:43%"></s><u></u></i><b class="n">43</b></div>
+  <p class="note">방사형 그래프 대신 막대로: 6개 축을 한눈에 비교하고, 평균보다 낮은 칸만 주황으로 표시합니다.</p>
+</section>
+
+<section class="card c7" aria-labelledby="h4">
+  <h2 id="h4">최근 5경기 <span class="hint">FPL 공개 데이터 · 경기 후 갱신</span></h2>
+  <p style="margin:0 0 10px;font-size:15px"><b>최근 5경기 90분당 득점 0.62</b>로 시즌 평균 0.25의 <b style="color:var(--hue)">2.5배</b>입니다.</p>
+  <div class="form">
+    <div class="fr"><span class="muted small n">12.03</span><span>선덜랜드 <span class="muted small">홈</span></span><span class="res w">승 2–1</span><span class="small">1골 · xG 0.23</span></div>
+    <div class="fr"><span class="muted small n">11.29</span><span>에버턴 <span class="muted small">원정</span></span><span class="res">무 1–1</span><span class="small">1도움 · xG 0.31</span></div>
+    <div class="fr"><span class="muted small n">11.23</span><span>맨체스터 유나이티드 <span class="muted small">홈</span></span><span class="res w">승 4–0</span><span class="small">1골 1도움 · xG 0.36</span></div>
+    <div class="fr"><span class="muted small n">11.08</span><span>크리스털 팰리스 <span class="muted small">원정</span></span><span class="res w">승 3–1</span><span class="small">1골 1도움 · xG 0.32</span></div>
+    <div class="fr"><span class="muted small n">11.02</span><span>아스널 <span class="muted small">홈</span></span><span class="res l">패 0–1</span><span class="small">80분 · xG 0.28</span></div>
+  </div>
+  <p class="note">슈팅 열은 뺐습니다 (FPL에 슈팅 기록이 없어 늘 빈 칸이었습니다).</p>
+</section>
+
+<section class="card c6" aria-labelledby="h5">
+  <h2 id="h5">다음 경기 <span class="hint">리버풀</span></h2>
+  <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;font-weight:700">
+    <span style="display:grid;justify-items:center;gap:6px"><span class="crest" style="width:40px;height:40px"><img src="../../../../public/crests/LIV.svg" alt="" width="30" height="30"></span>리버풀</span><span class="muted small">12.13(일) 00:00</span>
+    <span style="display:grid;justify-items:center;gap:6px"><span class="crest" style="width:40px;height:40px"><img src="../../../../public/crests/LEE.svg" alt="" width="30" height="30"></span>리즈</span></div>
+  <div class="row3"><span class="who">터치라인</span><div><div class="tri"><span class="h" style="width:42%"></span><span class="d" style="width:27%"></span><span class="a" style="width:31%"></span></div><div class="trinum"><span style="color:var(--hue)">리버풀 42%</span><span class="muted">무 27%</span><span style="color:var(--up)">리즈 31%</span></div></div></div>
+  <div class="fold"><span class="small muted">이 경기 예상 득점 1.3 : 1.1</span><a class="chip" href="predict.html" style="text-decoration:none">승부예측 하러 가기 →</a></div>
+</section>
+
+<section class="card c6" aria-labelledby="h6">
+  <h2 id="h6">추정 이적료 가치 <span class="hint">추정치 · 계산 v0.1</span></h2>
+  <p style="margin:0;font:700 30px/1.2 var(--num)">700억~1,310억 원</p>
+  <p class="note">나이·출전시간·성과로 계산한 범위입니다. 실제 이적료와 다를 수 있습니다. <a href="#">계산 방법 →</a></p>
+  <div class="fold"><span class="small muted">이적료 · 언론 시장가치 · 가성비 · 이슈 모음</span><span class="chip">확인된 출처가 없어 숨김</span></div>
+</section>
+
+<section class="card" aria-labelledby="h7">
+  <h2 id="h7">팬 토론 <span class="hint">회원 글 · 터치라인 분석이 아닙니다</span></h2>
+  <ul class="list">
+    <li><span class="chip">토론</span><span class="sp">비르츠는 아직 적응 중이라고 봐야 할까요, 아니면 역할 문제일까요</span><span class="muted small">댓글 2 · 1일 전</span></li>
+    <li><span class="chip">토론</span><span class="sp">이삭과 에키티케, 투톱으로 쓰면 어떨까요</span><span class="muted small">댓글 2 · 1일 전</span></li>
+    <li><span class="chip" style="color:var(--up)">분석 노트</span><span class="sp">비르츠의 기여는 득점으로만 읽으면 안 된다</span><span class="muted small">댓글 2 · 2일 전</span></li>
+  </ul>
+</section>
+
+<section class="card" aria-label="이번 시안에서 바뀐 점">
+  <h2>이번 시안에서 바뀐 점</h2>
+  <div class="cut"><b>읽는 순서를 질문 순서로:</b> ① 이 선수 어떤 선수? (한 줄 판정 + 핵심 4지표) → ② 강점·약점 한눈에 (막대) → ③ 요즘 폼 (최근 5경기) → ④ 다음 경기 → ⑤ 가치 추정 → ⑥ 팬 토론<br>
+  <s>"근거 보기 ↓" 12곳</s> → 카드마다 한 번씩만, 맨 위에 "근거 모두 펼치기" 하나 &nbsp; <s>"정보 없음" 빈 카드 4개</s> → 한 줄 안내로 접음 &nbsp; <s>슈팅 열(항상 빈 칸)</s> → 삭제<br>
+  <s>방사형 그래프</s> → 막대 6개 (읽기 쉽고 모바일에서 안 깨짐) &nbsp; <b>새로 생김:</b> 다음 경기와 승부예측 연결 &nbsp; <s>"시안" 배지</s> → "추정치" 배지만 남김</div>
+</section>
+</main></body></html>
