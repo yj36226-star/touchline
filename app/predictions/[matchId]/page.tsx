@@ -7,13 +7,9 @@ import { Suspense } from "react";
 import { prisma } from "@/lib/db/client";
 import { getLeagueClubData } from "@/lib/db/queries/clubs";
 import { leagueStandings } from "@/lib/view-models/club";
-import {
-  isDone,
-  outcomeOf,
-  predictMatch,
-  type Outcome,
-  type TeamForm,
-} from "@/lib/league/prediction";
+import { isDone, predictMatch, type TeamForm } from "@/lib/league/prediction";
+import { getMatchReviewData } from "@/lib/db/queries/matchReview";
+import { outcomeLabel, reviewMatch } from "@/lib/league/review";
 import { ensureMatchThread } from "@/lib/community/matchThread";
 import { listComments } from "@/lib/community/posts";
 import { Comments } from "@/components/community/Comments";
@@ -39,11 +35,6 @@ export const metadata: Metadata = { title: "승부예측 상세" };
 
 const f2 = (v: number | null) => (v === null ? "—" : v.toFixed(2));
 const idx = (v: number) => v.toFixed(2);
-const OUTCOME_LABEL: Record<Outcome, string> = {
-  H: "홈 승",
-  D: "무승부",
-  A: "원정 승",
-};
 
 function Row({
   label,
@@ -67,6 +58,142 @@ function Row({
       </th>
       <td className="font-num">{b}</td>
     </tr>
+  );
+}
+
+function ReviewBox({
+  review,
+  reviewData,
+  homeName,
+  awayName,
+  homeId,
+  awayId,
+  homeScore,
+  awayScore,
+  pred,
+}: {
+  review: ReturnType<typeof reviewMatch>;
+  reviewData: Awaited<ReturnType<typeof getMatchReviewData>>;
+  homeName: string;
+  awayName: string;
+  homeId: number;
+  awayId: number;
+  homeScore: number;
+  awayScore: number;
+  pred: NonNullable<ReturnType<typeof predictMatch>>;
+}) {
+  const sides = [
+    {
+      id: homeId,
+      name: homeName,
+      score: homeScore,
+      exp: pred.expectedHomeGoals,
+      sum: reviewData.clubs[0],
+    },
+    {
+      id: awayId,
+      name: awayName,
+      score: awayScore,
+      exp: pred.expectedAwayGoals,
+      sum: reviewData.clubs[1],
+    },
+  ];
+  return (
+    <section
+      aria-labelledby="review-h"
+      className={`rounded-[10px] p-4 ${review.hit ? "bg-up-soft" : "bg-tile2"}`}
+    >
+      <h2 id="review-h" className="m-0 mb-1 text-[16px] font-bold">
+        경기 후 점검 ·{" "}
+        <span className={review.hit ? "text-up-ink" : "text-warn"}>
+          {review.hit ? "예측 적중" : "예측 빗나감"}
+        </span>
+      </h2>
+      <p className="m-0 mb-3 text-[15px]">
+        경기 직전 기록으로 계산한 예측은 <b>{outcomeLabel(review.predicted)}</b>
+        , 실제 결과는 <b>{outcomeLabel(review.actual)}</b> ({homeScore}–
+        {awayScore})였습니다. 터치라인은 실제 결과에{" "}
+        <b className="font-num">{review.actualProb}%</b>를 줬습니다.
+      </p>
+      <table className="data-table mb-3 w-full border-collapse text-[14px]">
+        <caption className="sr-only">예상과 실제 비교</caption>
+        <thead>
+          <tr>
+            <th scope="col">구단</th>
+            <th scope="col" className="!text-right">
+              예상 득점
+            </th>
+            <th scope="col" className="!text-right">
+              실제 득점
+            </th>
+            <th scope="col" className="!text-right">
+              기대 득점(xG)
+            </th>
+            <th scope="col" className="!text-right">
+              슈팅
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {sides.map((s) => (
+            <tr key={s.id}>
+              <th scope="row" className="!font-bold">
+                {s.name}
+              </th>
+              <td className="!text-right font-num">{s.exp.toFixed(1)}</td>
+              <td className="!text-right font-num font-bold">{s.score}</td>
+              <td className="!text-right font-num">
+                {s.sum.xg === null ? "기록 없음" : s.sum.xg.toFixed(1)}
+              </td>
+              <td className="!text-right font-num">
+                {s.sum.shots === null ? "기록 없음" : s.sum.shots}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3 className="m-0 mb-1 text-[14px] font-bold">
+        {review.hit ? "맞힌 경기의 특이점" : "빗나간 이유 (기록으로 확인된 것)"}
+      </h3>
+      <ul className="m-0 mb-3 grid list-disc gap-1 pl-5 text-[14px] leading-relaxed">
+        {review.reasons.map((r, i) => (
+          <li key={i}>{r}</li>
+        ))}
+      </ul>
+      {reviewData.scorers.length ? (
+        <>
+          <h3 className="m-0 mb-1 text-[14px] font-bold">득점·도움·퇴장</h3>
+          <ul className="m-0 mb-3 grid list-none gap-1 p-0 text-[14px]">
+            {reviewData.scorers.map((p, i) => (
+              <li key={i}>
+                <span className="text-ink-muted">
+                  {p.clubId === homeId ? homeName : awayName}
+                </span>{" "}
+                {p.slug ? (
+                  <Link href={`/players/${p.slug}`} className="font-bold">
+                    {p.name}
+                  </Link>
+                ) : (
+                  <b>{p.name}</b>
+                )}
+                {[
+                  p.goals ? `${p.goals}골` : null,
+                  p.assists ? `${p.assists}도움` : null,
+                  p.redCards ? "퇴장" : null,
+                ]
+                  .filter(Boolean)
+                  .map((t) => ` · ${t}`)}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <p className="m-0 text-[13px] text-ink-muted">
+        {review.unchecked} 선수 기록(기대 득점·슈팅·득점자)은 터치라인이
+        추적하는 빅6 선수만 있고 경기 뒤 2~4시간 지나야 들어옵니다. 그 전이거나
+        추적 대상이 아닌 구단은 &quot;기록 없음&quot;으로 표시됩니다.
+      </p>
+    </section>
   );
 }
 
@@ -204,14 +331,27 @@ async function Detail({
     prisma.comment.count({ where: { postId: threadId, status: "public" } }),
   ]);
 
-  const actual: Outcome | null = done
-    ? (match.homeScore as number) > (match.awayScore as number)
-      ? "H"
-      : match.homeScore === match.awayScore
-        ? "D"
-        : "A"
-    : null;
-  const predicted = pred ? outcomeOf(pred) : null;
+  const reviewData =
+    done && pred
+      ? await getMatchReviewData(matchId, [match.homeClubId, match.awayClubId])
+      : null;
+  const doneMatches = league.matches.filter((m) => isDone(m, now));
+  const review =
+    done && pred && reviewData
+      ? reviewMatch({
+          pred,
+          homeName: home.nameKo,
+          awayName: away.nameKo,
+          homeScore: match.homeScore as number,
+          awayScore: match.awayScore as number,
+          home: reviewData.clubs[0],
+          away: reviewData.clubs[1],
+          seasonDrawRate: doneMatches.length
+            ? doneMatches.filter((m) => m.homeScore === m.awayScore).length /
+              doneMatches.length
+            : null,
+        })
+      : null;
 
   return (
     <>
@@ -280,17 +420,18 @@ async function Detail({
                 </dd>
               </div>
             </dl>
-            {done && predicted && actual ? (
-              <p
-                className={`m-0 rounded-[10px] p-3 text-[15px] ${predicted === actual ? "bg-up-soft text-up-ink" : "bg-tile2"}`}
-              >
-                <b>예측 점검</b> — 경기 직전 기록으로 계산한 예측은{" "}
-                <b>{OUTCOME_LABEL[predicted]}</b>, 실제 결과는{" "}
-                <b>{OUTCOME_LABEL[actual]}</b>
-                {predicted === actual
-                  ? "으로 방향이 맞았습니다."
-                  : "이어서 빗나갔습니다."}
-              </p>
+            {review && reviewData ? (
+              <ReviewBox
+                review={review}
+                reviewData={reviewData}
+                homeName={home.nameKo}
+                awayName={away.nameKo}
+                homeId={home.id}
+                awayId={away.id}
+                homeScore={match.homeScore as number}
+                awayScore={match.awayScore as number}
+                pred={pred}
+              />
             ) : null}
             <div>
               <h2 className="m-0 mb-2 text-[16px] font-bold">예측 근거</h2>
@@ -306,7 +447,7 @@ async function Detail({
               <h2 className="m-0 mb-1 text-[16px] font-bold text-ink">
                 어떻게 계산했나
               </h2>
-              <ol className="m-0 grid gap-1 pl-5">
+              <ol className="m-0 grid list-decimal gap-1 pl-5">
                 <li>
                   끝난 경기의 득점·실점으로 구단마다 공격력·수비력 지수를
                   만듭니다(리그 평균 = 1.00). 시즌 전체, 홈/원정 따로, 최근

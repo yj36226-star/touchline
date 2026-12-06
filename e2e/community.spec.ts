@@ -401,3 +401,28 @@ test("승부예측: 예정 경기 예측과 근거를 보고, 가입한 회원�
   await page.goto("/board");
   await expect(page.getByText(/승부예측$/)).toHaveCount(0);
 });
+
+test("승부예측: 끝난 경기는 경기 후 점검(예측 vs 결과, 빗나간 이유)과 최근 점검 목록이 보인다", async ({
+  page,
+}) => {
+  await page.goto("/predictions");
+  const recent = page.getByRole("heading", {
+    name: "최근 끝난 경기, 예측은 맞았나",
+  });
+  await expect(recent).toBeVisible();
+  await page
+    .locator("main ul a")
+    .filter({ hasText: /적중|빗나감/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/predictions\/\d+$/);
+  const review = page.locator(
+    "section#review-h, section[aria-labelledby='review-h']",
+  );
+  await expect(
+    review.getByRole("heading", { name: /경기 후 점검/ }),
+  ).toBeVisible();
+  await expect(review).toContainText(/터치라인은 실제 결과에/);
+  await expect(review).toContainText(/확인하지 못했습니다/);
+  await expect(review.locator("li").first()).toBeVisible();
+});

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getLeagueClubData } from "@/lib/db/queries/clubs";
+import { actualOutcome, outcomeLabel } from "@/lib/league/review";
 import {
   backtest,
+  outcomeOf,
   isDone,
   predictMatch,
   type PredMatch,
@@ -32,6 +34,22 @@ async function List() {
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, 12);
   const all: PredMatch[] = league.matches;
+  const recent = league.matches
+    .filter((m) => isDone(m, now))
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
+    .slice(0, 10)
+    .flatMap((m) => {
+      const pred = predictMatch(m.homeClubId, m.awayClubId, all, m.date, now);
+      const home = clubs.get(m.homeClubId);
+      const away = clubs.get(m.awayClubId);
+      if (!pred || !home || !away) return [];
+      const predicted = outcomeOf(pred);
+      const actual = actualOutcome(
+        m.homeScore as number,
+        m.awayScore as number,
+      );
+      return [{ m, home, away, predicted, actual, hit: predicted === actual }];
+    });
   const bt = backtest(all, now);
   return (
     <>
@@ -109,6 +127,44 @@ async function List() {
           , 무작정 찍으면 약 33%입니다. 축구는 번복이 잦아 이 정도가 한계에
           가깝습니다.
         </p>
+      ) : null}
+      {recent.length ? (
+        <div className="mt-6">
+          <h2 className="m-0 mb-1 text-[18px] font-bold">
+            최근 끝난 경기, 예측은 맞았나
+          </h2>
+          <p className="m-0 mb-2 text-[13px] text-ink-muted">
+            각 경기 직전까지의 기록으로 다시 계산한 예측입니다. 경기를 누르면
+            빗나간 이유를 기록으로 확인할 수 있습니다.
+          </p>
+          <ul className="m-0 grid list-none gap-1 p-0">
+            {recent.map(({ m, home, away, predicted, actual, hit }) => (
+              <li key={m.id}>
+                <Link
+                  href={`/predictions/${m.id}`}
+                  className="grid min-h-11 grid-cols-[auto_1fr_auto] items-center gap-3 rounded-[10px] bg-tile2 px-3 py-2 text-ink no-underline hover:bg-surface-hover"
+                >
+                  <b
+                    className={`inline-grid h-7 w-14 place-items-center rounded text-[13px] ${hit ? "bg-up-soft text-up-ink" : "bg-warn/20 text-warn"}`}
+                  >
+                    {hit ? "적중" : "빗나감"}
+                  </b>
+                  <span className="min-w-0 truncate font-bold">
+                    {home.nameKo}{" "}
+                    <span className="font-num">
+                      {m.homeScore}–{m.awayScore}
+                    </span>{" "}
+                    {away.nameKo}
+                  </span>
+                  <span className="text-right text-[13px] text-ink-muted">
+                    예측 {outcomeLabel(predicted)}
+                    {hit ? "" : ` · 결과 ${outcomeLabel(actual)}`}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </>
   );
