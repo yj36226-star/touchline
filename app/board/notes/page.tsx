@@ -1,4 +1,5 @@
 // 분석 노트 목록 (/board/notes, 시안 C). 근거 카드가 붙은 글은 "분석", 없으면 "의견". 독자 판정 "근거 충분"이 많은 글이 위로.
+// "분석만 보기 / 의견만 보기" 걸러 보기는 서버 listPosts 의 label 로 한다(화면에서 다시 거르지 않음).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -20,9 +21,17 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number]["value"];
 
-const href = (sort: Sort, page = 1) => {
+const LABEL_FILTERS = [
+  { value: "all", label: "모두" },
+  { value: "analysis", label: "분석만 보기" },
+  { value: "opinion", label: "의견만 보기" },
+] as const;
+type LabelFilter = (typeof LABEL_FILTERS)[number]["value"];
+
+const href = (sort: Sort, label: LabelFilter, page = 1) => {
   const p = new URLSearchParams();
   if (sort !== "evidence") p.set("sort", sort);
+  if (label !== "all") p.set("label", label);
   if (page > 1) p.set("page", String(page));
   const s = p.toString();
   return s ? `/board/notes?${s}` : "/board/notes";
@@ -33,8 +42,16 @@ async function NoteList({ searchParams }: { searchParams: PageProps<"/board/note
   const viewer = await requestMember();
   const now = new Date();
   const sort = pickParam(sp.sort, SORTS.map((s) => s.value), "evidence");
+  const label = pickParam(sp.label, LABEL_FILTERS.map((l) => l.value), "all");
   const page = positiveInt(sp.page) ?? 1;
-  const list = await listPosts(prisma, { kind: "note", sort, page, pageSize: 20, viewerId: viewer?.id ?? null });
+  const list = await listPosts(prisma, {
+    kind: "note",
+    sort,
+    label: label === "all" ? undefined : label,
+    page,
+    pageSize: 20,
+    viewerId: viewer?.id ?? null,
+  });
   return (
     <section className="card col-span-12 board:col-span-8" aria-labelledby="notes-list">
       <h2 id="notes-list" className="sr-only">
@@ -42,8 +59,15 @@ async function NoteList({ searchParams }: { searchParams: PageProps<"/board/note
       </h2>
       <nav className="cm-seg mb-1" aria-label="정렬">
         {SORTS.map((s) => (
-          <Link key={s.value} href={href(s.value)} aria-current={sort === s.value ? "true" : undefined}>
+          <Link key={s.value} href={href(s.value, label)} aria-current={sort === s.value ? "true" : undefined}>
             {s.label}
+          </Link>
+        ))}
+      </nav>
+      <nav className="cm-seg mb-1" aria-label="라벨 걸러 보기" data-testid="note-label-filter">
+        {LABEL_FILTERS.map((l) => (
+          <Link key={l.value} href={href(sort, l.value)} aria-current={label === l.value ? "true" : undefined}>
+            {l.label}
           </Link>
         ))}
       </nav>
@@ -56,10 +80,17 @@ async function NoteList({ searchParams }: { searchParams: PageProps<"/board/note
             <PostRow key={p.id} post={p} now={now} />
           ))}
         </ul>
-      ) : (
-        <p className="cm-note mt-3">아직 노트가 없습니다. 근거 카드를 붙여 첫 노트를 남겨 주세요.</p>
+      ) : null}
+      {list.items.length ? null : (
+        <p className="cm-note mt-3">
+          {label === "analysis"
+            ? "근거 카드가 붙은 분석 노트가 아직 없습니다."
+            : label === "opinion"
+              ? "근거 카드 없는 의견 노트가 없습니다."
+              : "아직 노트가 없습니다. 근거 카드를 붙여 첫 노트를 남겨 주세요."}
+        </p>
       )}
-      <Pager page={list.page} total={list.total} pageSize={list.pageSize} hrefFor={(p) => href(sort, p)} />
+      <Pager page={list.page} total={list.total} pageSize={list.pageSize} hrefFor={(p) => href(sort, label, p)} />
     </section>
   );
 }
