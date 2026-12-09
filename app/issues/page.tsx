@@ -39,20 +39,22 @@ function FilterGroup({
             <Link
               href={o.href}
               aria-current={o.current ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-bold no-underline ${
+              className={`inline-flex min-h-11 -skew-x-[14deg] items-center border px-4 text-[14px] font-bold no-underline ${
                 o.current
                   ? "border-accent bg-accent text-on-accent"
                   : "border-line bg-card text-ink hover:border-accent hover:text-accent"
               }`}
             >
-              {o.label}
-              {withCount && o.count !== undefined ? (
-                <span
-                  className={`font-num text-[12px] ${o.current ? "text-on-accent" : "text-ink-muted"}`}
-                >
-                  {o.count}
-                </span>
-              ) : null}
+              <span className="inline-flex items-center gap-1.5 skew-x-[14deg]">
+                {o.label}
+                {withCount && o.count !== undefined ? (
+                  <span
+                    className={`font-num text-[12px] ${o.current ? "text-on-accent" : "text-ink-muted"}`}
+                  >
+                    {o.count}
+                  </span>
+                ) : null}
+              </span>
             </Link>
           </li>
         ))}

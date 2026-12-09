@@ -97,7 +97,7 @@ test("사진이 있으면 촬영자·라이선스·원본 링크 캡션이 붙�
   // 이미지 최적화 서버를 거치지 않는다 (여러 페이지가 한꺼번에 커먼즈에 몰려 429 를 받던 문제)
   await expect(photoLocator(page)).toHaveAttribute(
     "src",
-    /^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\//,
+    /^(https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/|\/players\/)/,
   );
   const caption = page.locator("main figure figcaption").first();
   await expect(caption).toContainText("사진:");

@@ -23,12 +23,12 @@ export async function SignupNudge({ next = "/" }: { next?: string }) {
       aria-labelledby="signup-nudge-h"
       className="card col-span-12 flex flex-col gap-3"
     >
-      <h2 id="signup-nudge-h" className="m-0 text-[16px] font-bold">
+      <h2 id="signup-nudge-h" className="sec-h">
         가입하면 이런 걸 할 수 있어요
       </h2>
       <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3">
         {ITEMS.map((i) => (
-          <li key={i.t} className="rounded-xl bg-tile2 p-3.5">
+          <li key={i.t} className="bg-tile2 p-3.5">
             <b>{i.t}</b>
             <p className="m-0 mt-1.5 text-[13px] text-ink-muted">{i.d}</p>
           </li>
@@ -37,7 +37,7 @@ export async function SignupNudge({ next = "/" }: { next?: string }) {
       <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link
           href={`/signup?next=${encodeURIComponent(next)}`}
-          className="inline-flex min-h-11 items-center rounded-[10px] bg-accent px-5 font-bold text-on-accent no-underline hover:opacity-90"
+          className="inline-flex min-h-11 items-center bg-accent px-5 font-bold text-on-accent no-underline hover:opacity-90"
         >
           회원 가입
         </Link>

@@ -76,11 +76,13 @@ export function SquadTabs({
               role="tab"
               aria-selected={on}
               onClick={() => setTab(t.key)}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[14px] font-bold ${on ? "border-accent bg-accent text-on-accent" : "border-line bg-card text-ink hover:border-accent"}`}
+              className={`inline-flex min-h-11 -skew-x-[14deg] items-center border px-5 text-[14px] font-bold ${on ? "border-accent bg-accent text-on-accent" : "border-line bg-card text-ink hover:border-accent"}`}
             >
-              {t.label}
-              <span className="ml-1.5 font-num text-[12px] opacity-80">
-                {t.key === "ALL" ? count : count}
+              <span className="inline-flex items-center skew-x-[14deg]">
+                {t.label}
+                <span className="ml-1.5 font-num text-[12px] opacity-80">
+                  {t.key === "ALL" ? count : count}
+                </span>
               </span>
             </button>
           );

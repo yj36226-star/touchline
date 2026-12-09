@@ -12,11 +12,11 @@ const notoSansKr = Noto_Sans_KR({
 
 // 로고 글자 전용 (머리 로고·홈 제호 "TOUCHLINE"). 경기장 전광판·안내판 느낌의 좁고 굵은 글꼴.
 // Google Fonts 의 "Big Shoulders Display" 는 지금 "Big Shoulders" 한 가족(표시용 크기 축 포함)으로 합쳐져 있다.
-// 라틴 글자 한 벌·굵기 900 하나만 받는다 (2026-12-05 사용자 요청).
+// 라틴 글자 한 벌만 받는다 (2026-12-05 사용자 요청). 2026-12-07 중계 그래픽 시안으로 제목·큰 숫자에도 쓰려고 700·800·900 셋을 받는다.
 const logoFont = Big_Shoulders({
   variable: "--font-logo-face",
   subsets: ["latin"],
-  weight: ["900"],
+  weight: ["700", "800", "900"],
   display: "swap",
 });
 
@@ -36,14 +36,28 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0A101D",
+  themeColor: "#08080C",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={`${notoSansKr.variable} ${spaceGrotesk.variable} ${logoFont.variable} h-full antialiased`}>
+    <html
+      lang="ko"
+      data-theme="night"
+      suppressHydrationWarning
+      className={`${notoSansKr.variable} ${spaceGrotesk.variable} ${logoFont.variable} h-full antialiased`}
+    >
+      <head>
+        {/* 첫 그림 전에 저장된 밤/낮을 입힌다 (깜빡임 방지). 값은 day|night 둘 중 하나만 받는다 */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('tl-theme');if(t==='day'||t==='night')document.documentElement.dataset.theme=t}catch(e){}",
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"

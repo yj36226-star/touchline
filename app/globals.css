@@ -1,46 +1,54 @@
 @import "tailwindcss";
 
 /*
- * 디자인 토큰 — CLAUDE.md 11장 (2026-12-05 사용자 결정: 시안 B "원장형·데이터 보드").
- * 기준 시안: docs/design/variants/ledger/style.css
- * 이름은 예전 밝은 토큰과 같게 두고 값만 어두운 보드 값으로 바꿨다 (화면 코드가 이름으로만 색을 쓰게).
+ * 디자인 토큰 — 2026-12-07 사용자 승인: 중계 그래픽 방향 (밤/낮). 기준 시안: docs/design/variants/broadcast/
+ * 이름은 예전 토큰과 같게 두고 값만 바꿨다 (화면 코드가 이름으로만 색을 쓰게).
+ * 밤이 기본값이고, html[data-theme="day"] 가 아래에서 낮 값으로 덮는다.
+ * 강조색: 청록(accent)은 버튼·링크·값, 산호(coral)는 제목 막대·경고성 강조. 둘 다 장식이 아니라 역할이 있다.
  */
 @theme {
-  /* 기본 6색 + 강조 3색 (시안 그대로) */
-  --color-bg: #0a101d; /* 바탕 */
-  --color-card: #141d30; /* 타일 */
-  --color-tile2: #1c2740; /* 겹친 타일 (타일 안의 상자·막대 바탕) */
-  --color-ink: #eef2f8; /* 본문 */
-  --color-ink-muted: #a7b2c5; /* 보조 텍스트 */
-  --color-accent: #7aa7ff; /* 강조(파랑) */
-  --color-warn: #fb923c; /* 사건·경고(주황) */
+  --color-bg: #08080c; /* 바탕 */
+  --color-card: #12121a; /* 타일 */
+  --color-tile2: #1b1b27; /* 겹친 타일 (타일 안의 상자·막대 바탕) */
+  --color-ink: #ffffff; /* 본문 */
+  --color-ink-muted: #a9a9b8; /* 보조 텍스트 */
+  --color-accent: #19d3da; /* 강조(청록): 링크·버튼·값 */
+  --color-warn: #ffb86b; /* 사건·경고(주황) */
   --color-up: #4ade80; /* 상승(초록) */
+  --color-cyan: #19d3da; /* 장식 면(무대 사선·막대 채움). 글자에는 accent 를 쓴다 */
+  --color-coral: #ff4d5e; /* 제목 막대·패배·하락 강조 */
+  --color-coral-ink: #ff6b79; /* 산호색 글자 */
+  --color-on-coral: #ffffff;
 
-  /* 파생 토큰. 대비는 docs/phase6-frontend-report.md 의 자동 검사 표 참고 */
-  --color-line: #22304d; /* 표 줄·구분선 */
-  --color-line-soft: #22304d;
-  --color-ink-strong: #d5dce8;
-  --color-track: #1c2740; /* 막대 바탕 */
-  --color-bar-muted: #4a5a7a; /* 회색 막대 (글자 아님) */
-  --color-avatar-ink: #a7b2c5;
-  --color-surface-muted: #1c2740;
-  --color-surface-hover: #2a3858;
-  --color-pending: #1c2740;
-  --color-accent-soft: #1e2d52;
-  --color-highlight: #1c2740;
-  --color-accent-hover: #a5c3ff;
-  --color-on-accent: #0a101d; /* 파랑 바탕 위 글자 */
+  --color-line: #262633; /* 표 줄·구분선 */
+  --color-line-soft: #262633;
+  --color-ink-strong: #e6e6ee;
+  --color-track: #1b1b27; /* 막대 바탕 */
+  --color-bar-muted: #4a4a5e; /* 회색 막대 (글자 아님) */
+  --color-avatar-ink: #a9a9b8;
+  --color-surface-muted: #1b1b27;
+  --color-surface-hover: #2c2c3c;
+  --color-pending: #1b1b27;
+  --color-accent-soft: #0e3a3d;
+  --color-highlight: #1b1b27;
+  --color-accent-hover: #5ee7ec;
+  --color-on-accent: #000000; /* 청록 바탕 위 글자 */
   --color-warn-soft: #3b2410;
-  --color-warn-ink: #fdba74;
+  --color-warn-ink: #ffcf9d;
   --color-up-soft: #0f2e1c;
   --color-up-ink: #86efac;
-  --color-head-muted: #a7b2c5;
-  --color-head-field: #141d30;
-  --color-placeholder: #8994a8;
-  /* 엠블럼 받침: 어두운 바탕에서 남색·검정 엠블럼이 묻히지 않게 (docs/phase6-frontend-report.md) */
-  --color-crest-plate: #eef2f8;
+  --color-bad-soft: #3f1418;
+  --color-bad-ink: #ff9aa4;
+  --color-head-muted: #a9a9b8;
+  --color-head-field: #12121a;
+  --color-placeholder: #8e8ea0;
+  /* 엠블럼 받침: 어두운 바탕에서 남색·검정 엠블럼이 묻히지 않게 */
+  --color-crest-plate: #f2f2f5;
+  --color-stage-a: #1a0f18; /* 무대(히어로) 바탕 그라데이션 */
+  --color-stage-b: #0d1d24;
+  --color-footer: #050508;
 
-  --radius-card: 14px;
+  --radius-card: 0px;
 
   /* 보드 3단 배치가 시작되는 폭 (시안 B: 1100px 미만은 타일을 쌓는다) */
   --breakpoint-board: 68.75rem; /* 1100px */
@@ -49,6 +57,51 @@
   --font-num: var(--font-space-grotesk), var(--font-noto-sans-kr), sans-serif;
   /* 로고 글자 전용 (Big Shoulders 900). 본문·숫자에는 쓰지 않는다 */
   --font-logo: var(--font-logo-face), "Arial Narrow", sans-serif;
+  /* 제목·큰 숫자용 (Big Shoulders 700~900, 기울임은 브라우저 합성). 본문에는 쓰지 않는다 */
+  --font-display: var(--font-logo-face), var(--font-noto-sans-kr), sans-serif;
+}
+
+
+/* 낮 화면: 같은 토큰 이름, 값만 밝게. 글자 대비는 모두 4.5:1 이상으로 잡았다 (청록·산호는 글자용으로 더 진하게) */
+html[data-theme="day"] {
+  color-scheme: light;
+  --color-bg: #f2f3f7;
+  --color-card: #ffffff;
+  --color-tile2: #e8eaf1;
+  --color-ink: #0b0b12;
+  --color-ink-muted: #4b4f5e;
+  --color-accent: #00717a;
+  --color-warn: #a85a00;
+  --color-up: #12794a;
+  --color-cyan: #12b5bd;
+  --color-coral: #e0243a;
+  --color-coral-ink: #c8102e;
+  --color-line: #d6d9e3;
+  --color-line-soft: #d6d9e3;
+  --color-ink-strong: #1c1c28;
+  --color-track: #e8eaf1;
+  --color-bar-muted: #b3b8c6;
+  --color-avatar-ink: #4b4f5e;
+  --color-surface-muted: #e8eaf1;
+  --color-surface-hover: #d6d9e3;
+  --color-pending: #e8eaf1;
+  --color-accent-soft: #d9f4f6;
+  --color-highlight: #e8eaf1;
+  --color-accent-hover: #005a62;
+  --color-on-accent: #ffffff;
+  --color-warn-soft: #ffe8cc;
+  --color-warn-ink: #7a3f00;
+  --color-up-soft: #d8f3e4;
+  --color-up-ink: #0c5c37;
+  --color-bad-soft: #ffdde1;
+  --color-bad-ink: #9b0b20;
+  --color-head-muted: #4b4f5e;
+  --color-head-field: #ffffff;
+  --color-placeholder: #6a6e7e;
+  --color-crest-plate: #ffffff;
+  --color-stage-a: #ffe3e6;
+  --color-stage-b: #d9f4f6;
+  --color-footer: #e8eaf1;
 }
 
 html {
@@ -119,6 +172,79 @@ a {
 }
 
 /*
+ * 중계 그래픽 공통 조각 (2026-12-07 승인 시안 docs/design/variants/broadcast/style.css).
+ * 사선(기울기 -14도)은 장식이 아니라 "중계 화면" 문법: 메뉴 선택칸·탭·확률띠·제목 막대에만 쓰고, 글자는 도로 세워 읽기 쉽게 한다.
+ */
+@layer components {
+  html[data-theme="day"] .theme-to-day,
+  html:not([data-theme="day"]) .theme-to-night { display: none; }
+
+  /* 구역 제목: 산호색 사선 막대 + 굵은 기울임 제목 */
+  .sec-h {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0;
+    font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 26px; line-height: 1.1;
+    letter-spacing: 0.04em;
+  }
+  .sec-h::before {
+    content: ""; flex: none; width: 12px; height: 22px; background: var(--color-coral); transform: skewX(-14deg);
+  }
+
+  /* 쪽 제목(h1)은 모두 같은 중계 제목체. 크기는 각 화면이 정한다 */
+  #main h1 { font-family: var(--font-display); font-style: italic; font-weight: 900; letter-spacing: 0.02em; }
+
+  /* 큰 숫자·제목용 글꼴 */
+  .font-display { font-family: var(--font-display); font-style: italic; font-weight: 900; }
+
+  /* 무대(히어로): 사선 색 면 + 오른쪽 사진. 모서리 오른쪽 아래만 잘린다 */
+  .stage {
+    position: relative; overflow: hidden; min-width: 0;
+    background: linear-gradient(115deg, var(--color-stage-a) 0%, var(--color-stage-b) 100%);
+    padding: 32px 28px 28px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%);
+  }
+  .stage::before {
+    content: ""; position: absolute; right: -6%; top: -20%; width: 46%; height: 150%;
+    background: var(--color-coral); transform: skewX(-14deg);
+  }
+  .stage::after {
+    content: ""; position: absolute; right: 30%; top: -20%; width: 5%; height: 150%;
+    background: var(--color-cyan); transform: skewX(-14deg); opacity: 0.95;
+  }
+  .stage > * { position: relative; z-index: 1; }
+  .stage-photo {
+    position: absolute !important; right: 3%; bottom: 0; height: 100%; width: 30%;
+    object-fit: cover; object-position: 50% 8%; z-index: 1;
+    clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+  }
+  .stage-crest { position: absolute !important; right: 6%; top: 50%; width: 190px; height: 190px; transform: translateY(-50%); z-index: 2; }
+  .stage-tag {
+    display: inline-block; padding: 1px 12px; background: var(--color-accent); color: var(--color-on-accent);
+    font-weight: 800; font-size: 14px; letter-spacing: 0.06em; transform: skewX(-14deg);
+  }
+  /* 슬림 무대: 사선 면이 좁다 (글이 많은 선수 머리용) */
+  .stage-slim::before { width: 26%; right: -4%; }
+  .stage-slim::after { right: 22%; width: 3%; }
+  @media (max-width: 899px) {
+    .stage { padding: 24px 16px 22px; }
+    .stage::before { width: 28%; }
+    .stage::after, .stage-photo, .stage-crest { display: none !important; }
+  }
+
+  /* 선수 한 줄(하단 자막띠): 왼쪽 막대 + 값 칸 */
+  .lt-row { border-left: 6px solid var(--color-coral); }
+  .lt-row:nth-child(2n) { border-left-color: var(--color-accent); }
+
+  /* 사선 탭 */
+  .tab-sk { transform: skewX(-14deg); }
+  .tab-sk > span { display: inline-block; transform: skewX(14deg); }
+
+  /* 확률띠 (승·무·패): 사선으로 자른 세 칸 */
+  .tri-sk { display: flex; height: 32px; overflow: hidden; transform: skewX(-14deg); background: var(--color-tile2); }
+  .tri-sk > span { display: flex; align-items: center; justify-content: center; min-width: 34px; font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 19px; }
+  .tri-sk > span > i { font-style: inherit; transform: skewX(14deg); }
+}
+
+/*
  * 게시판·운영자 화면 (Phase 9, 시안 docs/design/variants/board·admin). 이름 앞 cm- 로 기존 화면과 겹치지 않게 한다.
  * 글자 색 대비: 바탕 #141D30·#1C2740 위 #A7B2C5 이상 (4.5:1 넘음, docs/phase6-frontend-report.md 표와 같은 색).
  */
@@ -134,14 +260,14 @@ a {
   .cm-btn.ghost:hover { background: var(--color-surface-hover); }
   .cm-btn.line { background: transparent; color: var(--color-ink-muted); box-shadow: inset 0 0 0 1px var(--color-surface-hover); }
   .cm-btn.line:hover { color: var(--color-ink); }
-  .cm-btn.warnb { background: transparent; color: var(--color-warn-ink); box-shadow: inset 0 0 0 1px #6b3a12; }
+  .cm-btn.warnb { background: transparent; color: var(--color-warn-ink); box-shadow: inset 0 0 0 1px var(--color-warn); }
   .cm-btn.on { background: var(--color-up-soft); color: var(--color-up-ink); }
   .cm-btn.sm { padding: 0 12px; font-size: 13px; }
 
   .cm-lab { display: inline-block; padding: 5px 7px; font-size: 12px; font-weight: 700; line-height: 1; background: var(--color-tile2); color: var(--color-ink-muted); white-space: nowrap; }
-  .cm-lab.q { background: #1b2a4a; color: #a9c4ff; }
-  .cm-lab.ok { background: #0f2e1d; color: #86efac; }
-  .cm-lab.w { background: #3b2410; color: #fdba74; }
+  .cm-lab.q { background: var(--color-accent-soft); color: var(--color-accent); }
+  .cm-lab.ok { background: var(--color-up-soft); color: var(--color-up-ink); }
+  .cm-lab.w { background: var(--color-warn-soft); color: var(--color-warn-ink); }
   .cm-lab.ex { background: transparent; color: var(--color-ink-muted); box-shadow: inset 0 0 0 1px var(--color-surface-hover); }
   .cm-lab.ops { background: var(--color-warn); color: var(--color-on-accent); }
 
@@ -170,8 +296,8 @@ a {
   .cm-check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0; font-size: 14px; cursor: pointer; }
   .cm-check input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--color-accent); }
 
-  .cm-warnbox { margin: 0; padding: 12px 14px; background: #2a1a0c; box-shadow: inset 3px 0 0 var(--color-warn); color: #fed7aa; font-size: 14px; line-height: 1.6; }
-  .cm-okbox { margin: 0; padding: 12px 14px; background: #0f2318; box-shadow: inset 3px 0 0 var(--color-up); color: #bbf7d0; font-size: 14px; line-height: 1.6; }
+  .cm-warnbox { margin: 0; padding: 12px 14px; background: var(--color-warn-soft); box-shadow: inset 3px 0 0 var(--color-warn); color: var(--color-warn-ink); font-size: 14px; line-height: 1.6; }
+  .cm-okbox { margin: 0; padding: 12px 14px; background: var(--color-up-soft); box-shadow: inset 3px 0 0 var(--color-up); color: var(--color-up-ink); font-size: 14px; line-height: 1.6; }
   .cm-note { margin: 0; padding: 14px 16px; background: var(--color-tile2); color: var(--color-ink-muted); font-size: 13px; line-height: 1.6; }
   .cm-note b { color: var(--color-ink); }
 
@@ -252,13 +378,13 @@ a {
   .cm-table th, .cm-table td { padding: 10px 8px; text-align: left; vertical-align: middle; box-shadow: inset 0 -1px 0 var(--color-line); }
   .cm-table thead th { font-size: 13px; font-weight: 500; color: var(--color-ink-muted); }
   .cm-table .r { text-align: right; font-family: var(--font-num); }
-  .cm-table tr.sel { background: #16233f; box-shadow: inset 3px 0 0 var(--color-accent); }
+  .cm-table tr.sel { background: var(--color-accent-soft); box-shadow: inset 3px 0 0 var(--color-accent); }
 
   /* 운영자 */
   .cm-st { display: inline-block; padding: 5px 7px; background: var(--color-tile2); color: var(--color-ink-muted); font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
-  .cm-st.ok { background: #0f2e1d; color: #86efac; }
-  .cm-st.warn { background: #3b2410; color: #fdba74; }
-  .cm-st.bad { background: #3f1414; color: #fca5a5; }
+  .cm-st.ok { background: var(--color-up-soft); color: var(--color-up-ink); }
+  .cm-st.warn { background: var(--color-warn-soft); color: var(--color-warn-ink); }
+  .cm-st.bad { background: var(--color-bad-soft); color: var(--color-bad-ink); }
   .cm-kpi.hot { box-shadow: inset 0 3px 0 var(--color-accent); }
   .cm-kpi.warn { box-shadow: inset 0 3px 0 var(--color-warn); }
   .cm-msg { padding: 16px; background: var(--color-bg); font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }

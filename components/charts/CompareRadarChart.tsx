@@ -12,7 +12,7 @@ const pts = (axes: CompareRadarAxis[], pick: (a: CompareRadarAxis) => number | n
 
 const pctText = (p: number | null) => (p === null ? "비교 불가" : `${Math.round(p)}`);
 
-export const COMPARE_COLORS = { a: "#7AA7FF", b: "#FB923C" } as const;
+export const COMPARE_COLORS = { a: "var(--color-accent)", b: "#FB923C" } as const;
 
 export function CompareRadarChart({
   axes,
@@ -30,7 +30,7 @@ export function CompareRadarChart({
   return (
     <figure className="m-0 flex w-full flex-col items-center gap-2">
       <svg viewBox="-50 -10 340 260" className="h-auto w-full max-w-[420px]" role="img" aria-label={ariaLabel}>
-        <g fill="none" stroke="#2A3858" aria-hidden="true">
+        <g fill="none" stroke="var(--color-line)" aria-hidden="true">
           {[100, 66, 33].map((lv) => (
             <polygon key={lv} points={pts(axes, () => lv)} />
           ))}
@@ -53,7 +53,7 @@ export function CompareRadarChart({
             return <rect key={`b-${a.key}`} x={x - 3.5} y={y - 3.5} width="7" height="7" fill={COMPARE_COLORS.b} />;
           })}
         </g>
-        <g fontSize="12" fontWeight="700" fill="#EEF2F8" aria-hidden="true">
+        <g fontSize="12" fontWeight="700" fill="var(--color-ink)" aria-hidden="true">
           {axes.map((a, i) => {
             const [x, y] = radarPoint(i, n, 118);
             const anchor = Math.abs(x - CX) < 4 ? "middle" : x > CX ? "start" : "end";

@@ -1,10 +1,10 @@
-// 홈 (2026-12-07 사용자 승인 시안 docs/design/variants/predict/home.html): 7덩어리 → 4덩어리.
+// 홈 (2026-12-07 사용자 승인 시안 docs/design/variants/predict/home.html): 7덩어리 → 4덩어리. 같은 날 중계 그래픽 시안(docs/design/variants/broadcast)으로 무대(히어로)를 입혔다.
 // ① 한 줄 약속·검색·바로 가기 ② 이번 주 주목할 선수 + 이번 주 승부예측(홈에서 바로 투표)
 // ③ 리그 현황 요약(순위 위 5팀·최근 결과·다음 경기, 전체 순위는 /standings)
 // 가성비 순위(2026-12-05), 오늘 경기 큰 카드·리버풀 출전시간 차트(2026-12-07)는 홈에서 뺐다.
 import { Suspense } from "react";
 import Link from "next/link";
-import { PlayerSearchForm } from "@/components/layout/PlayerSearchForm";
+import { HomeStage, HomeStageFallback } from "@/components/home/HomeStage";
 import { RecentResults, UpcomingMatches } from "@/components/home/MatchLists";
 import { FeaturedPlayers } from "@/components/home/AnalysisHighlights";
 import { HomePredictions } from "@/components/home/HomePredictions";
@@ -17,57 +17,15 @@ const Loading = ({ children }: { children: string }) => (
   <p className="m-0 text-ink-muted">{children}</p>
 );
 
-const DOORS = [
-  { href: "/players", n: "1", label: "선수 한 명 깊게 보기" },
-  { href: "/compare", n: "2", label: "두 선수 비교하기" },
-  { href: "/predictions", n: "3", label: "이번 주 경기 승부예측" },
-];
-
 const moreLink =
   "inline-flex min-h-11 items-center font-bold text-accent hover:underline";
 
 export default function Home() {
   return (
     <div className="board">
-      <section
-        aria-labelledby="home-title"
-        className="card col-span-12 flex flex-col"
-      >
-        <h1
-          id="home-title"
-          className="mb-5 w-fit font-logo text-[clamp(48px,7vw,96px)] leading-[0.9] font-black tracking-[0.03em] uppercase"
-        >
-          Touchline
-          <span
-            aria-hidden="true"
-            className="mt-2 block h-[3px] w-full bg-ink"
-          />
-        </h1>
-        <p className="m-0 mb-6 max-w-[30ch] text-[clamp(18px,2.2vw,24px)] leading-relaxed">
-          프리미어리그 선수를 <b className="text-accent">숫자와 근거</b>로 읽는
-          곳. 추정치는 추정치라고 밝힙니다.
-        </p>
-        <PlayerSearchForm variant="hero" />
-        <ul
-          aria-label="바로 가기"
-          className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0"
-        >
-          {DOORS.map((d) => (
-            <li key={d.href}>
-              <Link
-                href={d.href}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-tile2 px-4 text-[15px] font-medium text-ink no-underline hover:bg-surface-hover"
-              >
-                <b className="font-num text-accent">{d.n}</b>
-                {d.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="m-0 mt-4 text-[13px] text-ink-muted">
-          FPL 공개 데이터 기준 · 배팅 광고 없음 · 실시간 중계 없음, 경기 후 분석
-        </p>
-      </section>
+      <Suspense fallback={<HomeStageFallback />}>
+        <HomeStage />
+      </Suspense>
 
       <SectionCard
         id="featured"

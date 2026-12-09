@@ -19,7 +19,7 @@ export const NAV_ITEMS = [
 export function NavList({ pathname }: { pathname: string | null }) {
   return (
     // 좁은 화면: 한 줄 가로 스크롤(줄바꿈 없음, 사용자 결정 Q5). 넓은 화면은 로고 옆 한 줄
-    <ul className="m-0 flex w-max list-none flex-nowrap gap-x-0.5 p-0 pr-2 text-[15px] font-medium lg:w-auto lg:pr-0">
+    <ul className="m-0 flex w-max list-none flex-nowrap gap-x-0.5 p-0 pr-2 text-[15px] xl:w-auto xl:pr-0">
       {NAV_ITEMS.map((item) => {
         const active =
           pathname !== null &&
@@ -29,9 +29,9 @@ export function NavList({ pathname }: { pathname: string | null }) {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 no-underline hover:text-ink ${active ? "bg-tile2 text-ink" : "text-ink-muted"}`}
+              className={`tab-sk inline-flex min-h-11 items-center whitespace-nowrap px-2.5 font-bold xl:px-3 no-underline hover:text-ink ${active ? "bg-coral text-on-coral" : "text-ink-muted hover:bg-tile2"}`}
             >
-              {item.label}
+              <span className="inline-block skew-x-[14deg]">{item.label}</span>
             </Link>
           </li>
         );

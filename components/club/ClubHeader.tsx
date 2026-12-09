@@ -47,20 +47,15 @@ export async function ClubHeader({ view }: { view: ClubPageView }) {
     <section
       aria-labelledby="club-title"
       id="club"
-      className="card overflow-hidden !p-0"
+      className="stage !p-0"
     >
-      <div
-        aria-hidden="true"
-        className="h-1.5 w-full"
-        style={{ background: view.color }}
-      />
       <div className="flex flex-col gap-6 p-[18px] sm:p-8 md:flex-row md:items-stretch">
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-4 md:max-w-[52%]">
           <p className="m-0 flex items-center gap-2 text-[13px] text-ink-muted">
             {hasCrest ? null : (
               <span
                 aria-hidden="true"
-                className="inline-block h-4 w-4 rounded-[3px] border border-white/25"
+                className="inline-block h-4 w-4 rounded-[3px] border border-line"
                 style={{ background: view.color }}
               />
             )}
@@ -83,7 +78,7 @@ export async function ClubHeader({ view }: { view: ClubPageView }) {
             <div className="min-w-0">
               <h1
                 id="club-title"
-                className="text-[32px] font-bold leading-tight tracking-[-0.03em] sm:text-[44px]"
+                className="font-display text-[clamp(40px,6vw,84px)] leading-[0.95] tracking-[0.02em]"
               >
                 {view.nameKo}
               </h1>
@@ -136,7 +131,7 @@ export async function ClubHeader({ view }: { view: ClubPageView }) {
           ) : null}
         </div>
 
-        <div className="flex flex-col justify-center gap-3 border-t border-tile2 pt-5 md:w-[300px] md:shrink-0 md:border-l md:border-t-0 md:pl-8 md:pt-0 lg:w-[320px]">
+        <div className="flex flex-col justify-center gap-3 border-t border-line pt-5 md:w-[300px] md:shrink-0 md:border-t-0 md:bg-bg/85 md:p-5 md:pt-5 lg:w-[320px]">
           <h2 className="sr-only">시즌 요약</h2>
           <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4">
             <SummaryNumber

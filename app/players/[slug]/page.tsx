@@ -41,14 +41,14 @@ async function PlayerDetail({ params }: { params: PageProps<"/players/[slug]">["
   return (
     <div className="board">
       {/* 첫 화면 (시안 B): 프로필 5칸 · 추정가치 4칸 · 시즌 기록 3칸 → 핵심 지표 4개 */}
-      <section aria-label="선수 기본 정보" className="card col-span-12 flex gap-4 sm:gap-6 board:col-span-5">
+      <section aria-label="선수 기본 정보" className="stage stage-slim col-span-12 flex gap-4 sm:gap-6">
         <PlayerPhoto profile={view.profile} />
         <ProfileInfo profile={view.profile} sample={view.sample} compareHref={compareHref} />
       </section>
-      <div className="card col-span-12 md:col-span-6 board:col-span-4">
+      <div className="card col-span-12 md:col-span-6">
         <ValuePanel value={view.value} />
       </div>
-      <div className="card col-span-12 md:col-span-6 board:col-span-3">
+      <div className="card col-span-12 md:col-span-6">
         <SeasonPanel stats={view.seasonStats} extraInsights={view.extraInsights} />
       </div>
       <PlayerSections

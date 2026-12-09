@@ -29,9 +29,11 @@ export function DetailTabs({
             aria-selected={cur === t.id}
             aria-controls={`panel-${t.id}`}
             onClick={() => setCur(t.id)}
-            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-[14px] font-bold ${cur === t.id ? "border-accent bg-accent text-on-accent" : "border-line bg-card text-ink hover:border-accent"}`}
+            className={`inline-flex min-h-11 -skew-x-[14deg] items-center border px-5 text-[14px] font-bold ${cur === t.id ? "border-accent bg-accent text-on-accent" : "border-line bg-card text-ink hover:border-accent"}`}
           >
-            {t.label}
+            <span className="inline-flex items-center skew-x-[14deg]">
+              {t.label}
+            </span>
           </button>
         ))}
       </div>

@@ -177,7 +177,7 @@ function ContactForm({ readKindFromUrl, onReset }: { readKindFromUrl: boolean; o
                 />
                 <label
                   htmlFor={`contact-kind-${k.value}`}
-                  className="flex min-h-[84px] cursor-pointer flex-col gap-1 border border-surface-hover bg-bg p-3.5 peer-checked:border-accent peer-checked:bg-[#16233F] peer-checked:shadow-[inset_3px_0_0_var(--color-accent)] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+                  className="flex min-h-[84px] cursor-pointer flex-col gap-1 border border-surface-hover bg-bg p-3.5 peer-checked:border-accent peer-checked:bg-tile2 peer-checked:shadow-[inset_3px_0_0_var(--color-accent)] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
                 >
                   <b className="text-[15px]">{k.label}</b>
                   <span className="text-[13px] text-ink-muted">{k.desc}</span>

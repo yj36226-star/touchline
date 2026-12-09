@@ -103,7 +103,7 @@ export function ProfileInfo({
     : "국적 정보 없음";
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <div className="flex min-w-0 flex-1 flex-col gap-1 min-[900px]:max-w-[56%]">
       <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] text-ink-muted">
         {profile.club ? (
           <Link
@@ -122,7 +122,7 @@ export function ProfileInfo({
           <span key={f}>· {f}</span>
         ))}
       </p>
-      <h1 className="text-[30px] leading-[1.08] font-bold tracking-[-0.03em] sm:text-[clamp(30px,2.8vw,44px)]">
+      <h1 className="font-display text-[clamp(36px,4.6vw,72px)] leading-[0.98] tracking-[0.02em]">
         {profile.nameKo ?? profile.nameEn}
       </h1>
       <p className="m-0 mb-3 font-num text-[15px] text-ink-muted">

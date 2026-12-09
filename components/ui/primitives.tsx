@@ -22,8 +22,8 @@ export function SectionCard({
   const headingId = id ? `${id}-title` : undefined;
   return (
     <section id={id} aria-labelledby={headingId} className={`card flex flex-col gap-4 ${className}`}>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id={headingId} className="text-[16px] font-bold">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 id={headingId} className="sec-h">
           {title}
         </h2>
         {aside ? <div className="text-[13px] text-ink-muted">{aside}</div> : null}
@@ -133,7 +133,7 @@ export function ClubMarkView({ club, size, chipSize, takenDown }: ClubMarkProps 
   const chip = chipSize ?? (size >= 24 ? 16 : 12);
   return (
     <span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center" style={{ width: Math.max(size, chip), height: Math.max(size, chip) }}>
-      <span className="inline-block rounded-[3px] border border-white/25" style={{ background: club.color, width: chip, height: chip }} />
+      <span className="inline-block rounded-[3px] border border-line" style={{ background: club.color, width: chip, height: chip }} />
     </span>
   );
 }

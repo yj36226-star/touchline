@@ -30,7 +30,7 @@ function Thumb({ row }: { row: PlayerAnalysisRow }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md bg-tile2 font-num text-[18px] font-bold text-white"
+      className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md bg-tile2 font-num text-[18px] font-bold text-ink"
       style={p.club?.color ? { backgroundColor: p.club.color } : undefined}
     >
       {p.initials}

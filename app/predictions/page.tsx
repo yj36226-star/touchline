@@ -217,9 +217,11 @@ async function Body({
                   <Link
                     href={href({ tab })}
                     aria-current={!day ? "page" : undefined}
-                    className="inline-flex min-h-9 items-center rounded-full bg-tile2 px-3 text-[14px] text-ink-muted no-underline aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-on-accent"
+                    className="inline-flex min-h-9 -skew-x-[14deg] items-center bg-tile2 px-4 text-[14px] text-ink-muted no-underline aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-on-accent"
                   >
-                    전체
+                    <span className="inline-flex items-center skew-x-[14deg]">
+                      전체
+                    </span>
                   </Link>
                 </li>
                 {days.map((d) => (
@@ -227,9 +229,11 @@ async function Body({
                     <Link
                       href={href({ tab, day: d })}
                       aria-current={day === d ? "page" : undefined}
-                      className="inline-flex min-h-9 items-center rounded-full bg-tile2 px-3 text-[14px] text-ink-muted no-underline aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-on-accent"
+                      className="inline-flex min-h-9 -skew-x-[14deg] items-center bg-tile2 px-4 text-[14px] text-ink-muted no-underline aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-on-accent"
                     >
-                      {dayLabel(d)}
+                      <span className="inline-flex items-center skew-x-[14deg]">
+                        {dayLabel(d)}
+                      </span>
                     </Link>
                   </li>
                 ))}
@@ -413,9 +417,11 @@ async function Body({
               <Link
                 href={href({ tab, day, rank: k })}
                 aria-current={rankScope === k ? "page" : undefined}
-                className="inline-flex min-h-9 items-center rounded-full bg-tile2 px-3 text-[14px] text-ink-muted no-underline aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-on-accent"
+                className="inline-flex min-h-9 -skew-x-[14deg] items-center bg-tile2 px-4 text-[14px] text-ink-muted no-underline aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-on-accent"
               >
-                {l}
+                <span className="inline-flex items-center skew-x-[14deg]">
+                  {l}
+                </span>
               </Link>
             </li>
           ))}

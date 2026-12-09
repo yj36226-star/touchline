@@ -5,20 +5,21 @@ import { NavLinks, NavList } from "./NavLinks";
 import { PlayerSearchForm } from "./PlayerSearchForm";
 import { ExpandAllEvidence } from "./ExpandAllEvidence";
 import { MemberMenu, MemberMenuFallback } from "./MemberMenu";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
   return (
     <header className="site-header bg-bg">
       {/* 넓은 화면: 로고 · 메뉴 · 근거 모두 펼치기 · 검색 한 줄 (높이 60px, 시안 B). 좁은 화면: 로고+버튼 / 메뉴(가로 스크롤) / 검색 */}
-      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-4 gap-y-1 px-2 py-2 lg:min-h-[60px] lg:flex-nowrap lg:px-4 lg:py-1">
+      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-4 gap-y-1 px-2 py-2 xl:min-h-[60px] xl:flex-nowrap xl:px-4 xl:py-1">
         <Link
           href="/"
           className="order-1 inline-flex min-h-11 flex-col justify-center text-ink no-underline hover:text-accent"
         >
-          <span className="font-logo text-[27px] leading-none font-black tracking-[0.06em] uppercase">
-            Touchline
+          <span className="font-logo text-[27px] leading-none font-black tracking-[0.06em] uppercase italic">
+            Touch<span className="text-coral-ink">line</span>
           </span>
-          {/* 경기장 터치라인(흰 석회선) 같은 가는 선 하나 */}
+          {/* 경기장 터치라인(석회선) 같은 가는 선 하나 */}
           <span
             aria-hidden="true"
             className="mt-[3px] block h-[2px] w-full bg-ink"
@@ -26,22 +27,23 @@ export function SiteHeader() {
         </Link>
         <nav
           aria-label="주요 메뉴"
-          className="order-3 -mx-2 w-[calc(100%+1rem)] overflow-x-auto px-2 lg:order-2 lg:mx-0 lg:w-auto lg:flex-1 lg:overflow-visible lg:px-0"
+          className="order-3 -mx-2 w-[calc(100%+1rem)] overflow-x-auto px-2 xl:order-2 xl:mx-0 xl:w-auto xl:flex-1 xl:overflow-visible xl:px-0"
         >
           <Suspense fallback={<NavList pathname={null} />}>
             <NavLinks />
           </Suspense>
         </nav>
-        <div className="order-2 ml-auto flex items-center gap-1 lg:order-3 lg:ml-0">
+        <div className="order-2 ml-auto flex items-center gap-1 xl:order-3 xl:ml-0">
           <Suspense fallback={null}>
             <ExpandAllEvidence />
           </Suspense>
+          <ThemeToggle />
           {/* 로그인/닉네임 (Phase 9). 쿠키를 읽는 부분만 요청 때 그린다 */}
           <Suspense fallback={<MemberMenuFallback />}>
             <MemberMenu />
           </Suspense>
         </div>
-        <div className="order-4 w-full lg:w-[280px] lg:shrink-0">
+        <div className="order-4 w-full xl:w-[250px] xl:shrink-0">
           <PlayerSearchForm variant="header" />
         </div>
       </div>
@@ -63,7 +65,7 @@ const linkClass =
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer mt-6 border-t border-white/10 bg-[#070C17]">
+    <footer className="site-footer mt-6 border-t border-line bg-footer">
       <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 pt-3 text-[13px] text-ink-muted sm:px-8">
         <p className="m-0">
           © 2026 Touchline · 배팅 광고 없음 · 공식 발표와 확인된 사실만 ·

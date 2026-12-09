@@ -30,15 +30,15 @@ export function ProbBar({
       role="img"
       aria-label={`${home} 승 ${p.homeWin}%, 무승부 ${p.draw}%, ${away} 승 ${p.awayWin}%`}
     >
-      <div className={`flex w-full gap-0.5 overflow-hidden rounded-[3px] ${h}`}>
-        <span className="bg-accent" style={{ width: `${p.homeWin}%` }} />
+      <div className={`flex w-full -skew-x-[14deg] gap-0.5 overflow-hidden ${h}`}>
+        <span className="bg-coral" style={{ width: `${p.homeWin}%` }} />
         <span className="bg-bar-muted" style={{ width: `${p.draw}%` }} />
-        <span className="bg-up" style={{ width: `${p.awayWin}%` }} />
+        <span className="bg-cyan" style={{ width: `${p.awayWin}%` }} />
       </div>
       <div className="mt-1.5 flex justify-between font-num text-[14px] font-bold">
-        <span className="text-accent">{p.homeWin}%</span>
+        <span className="text-coral-ink">{p.homeWin}%</span>
         <span className="text-ink-muted">무 {p.draw}%</span>
-        <span className="text-up">{p.awayWin}%</span>
+        <span className="text-accent">{p.awayWin}%</span>
       </div>
     </div>
   );
