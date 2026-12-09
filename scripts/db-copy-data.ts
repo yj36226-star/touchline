@@ -8,7 +8,7 @@ import Database from "better-sqlite3";
 import { createClient, type InArgs } from "@libsql/client";
 
 const SOURCE = process.env.SOURCE_DB ?? "prisma/dev.db";
-const url = process.env.DATABASE_URL;
+const url = process.env.TURSO_DATABASE_URL ?? process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL 이 없습니다. .env.local 을 확인하세요.");
 if (!/^(libsql|https?|wss?|file):/i.test(url) || url.replace(/^file:/, "") === SOURCE) {
   throw new Error("대상 DATABASE_URL 이 원본과 같거나 형식이 맞지 않습니다.");
