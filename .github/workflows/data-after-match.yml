@@ -1,7 +1,6 @@
 # 경기 종료 2~4시간 뒤 선수 기록 갱신: 2시간마다 실행, 새로 끝난 경기가 없으면 FPL fixtures 1회만 호출 (CLAUDE.md 10장)
 # 실행 조건: 저장소 변수 DATA_PIPELINE_ENABLED = 'true' 일 때만 돈다.
-#   지금 DB 는 로컬 SQLite 라 Actions 에서 돌리면 결과가 남지 않는다. 배포용 무료 Postgres 를 붙이고
-#   DATABASE_URL 시크릿을 넣은 뒤 변수를 켠다. (Prisma 어댑터 전환은 배포 단계 작업)
+#   DB 는 Turso(무료 libSQL). 저장소 시크릿 DATABASE_URL·TURSO_AUTH_TOKEN 을 넣은 뒤 변수를 켠다.
 name: data-after-match
 
 on:
@@ -34,12 +33,14 @@ jobs:
           path: .cache
           key: data-cache-${{ github.run_id }}
           restore-keys: data-cache-
-      - run: npx prisma migrate deploy
+      - run: npm run db:migrate:remote
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
       - run: npm run update:after-match
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           HTTP_USER_AGENT: ${{ secrets.HTTP_USER_AGENT }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
       - name: 실행 로그 보관
