@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>터치라인 · 시안 06 전술판</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1f1a;--bg2:#15291f;--chalk:#f3f1e7;--dim:#9db3a6;--yel:#f2d64b;--red:#ff7a6b;--line:#2c4a3b;--pen:"Nanum Pen Script","Noto Sans KR",cursive}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--chalk);font:400 16px/1.6 "Noto Sans KR",sans-serif;word-break:keep-all;background-image:radial-gradient(#ffffff08 1px,transparent 1px);background-size:14px 14px}
+a{color:var(--yel);text-underline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.head{display:flex;align-items:center;gap:18px;padding:10px 0;flex-wrap:wrap;border-bottom:2px dashed var(--line)}
+.logo{font:400 34px var(--pen);color:var(--chalk);text-decoration:none}
+.logo u{text-decoration:none;border-bottom:3px solid var(--yel)}
+.head nav{display:flex;flex:1;flex-wrap:wrap}
+.head nav a{color:var(--dim);text-decoration:none;padding:0 12px;min-height:44px;display:flex;align-items:center}
+.head nav a:hover,.head nav a[aria-current]{color:var(--chalk);box-shadow:inset 0 -3px var(--yel)}
+.head input{height:40px;width:210px;background:transparent;border:2px solid var(--line);border-radius:4px;color:var(--chalk);padding:0 12px;font:inherit}
+.head input:focus{border-color:var(--yel);outline:0}
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;margin-top:22px;align-items:start}
+.pitch{border:2px solid var(--chalk);border-radius:4px;aspect-ratio:4/3;position:relative;background:var(--bg2)}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+.pl{position:absolute;transform:translate(-50%,-50%);text-align:center;width:112px}
+.pl .dot{width:46px;height:46px;border-radius:50%;margin:0 auto 4px;border:2px solid var(--chalk);overflow:hidden;background:#000}
+.pl .dot img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.pl b{display:block;font-size:13px;line-height:1.2}
+.pl span{font:400 21px/1 var(--pen);color:var(--yel)}
+.note{position:absolute;font:400 22px/1.1 var(--pen);color:var(--red);transform:rotate(-4deg)}
+h1{font:400 clamp(38px,5vw,60px)/1.05 var(--pen);margin:0 0 8px}
+h1 em{font-style:normal;color:var(--yel)}
+.cp{color:var(--dim)}
+h2{font:400 28px var(--pen);margin:0 0 6px;color:var(--yel)}
+.box{border:2px dashed var(--line);border-radius:6px;padding:14px 16px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--dim);font-size:13px}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td img{width:20px;height:20px;vertical-align:-5px;margin-right:8px}
+.tri{display:flex;height:10px;border:2px solid var(--chalk);border-radius:2px;overflow:hidden;margin:8px 0 4px}
+.tri span:nth-child(1){background:var(--yel)}.tri span:nth-child(3){background:var(--red)}
+.nums{display:flex;justify-content:space-between;font-size:14px}
+.vs{display:flex;align-items:center;gap:8px;font-weight:700}
+.vs img{width:30px;height:30px}
+.foot{color:var(--dim);font-size:13px;padding:10px 0 28px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.pl{width:84px}.pl b{font-size:11px}.pl .dot{width:36px;height:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head"><a class="logo" href="#">터치<u>라인</u></a>
+    <nav aria-label="주 메뉴"><a href="#" aria-current="page">홈</a><a href="#">구단</a><a href="#">선수</a><a href="#">비교</a><a href="#">이슈</a><a href="#">승부예측</a><a href="#">게시판</a></nav>
+    <form role="search"><label for="q" style="position:absolute;left:-9999px">선수 검색</label><input id="q" type="search" placeholder="선수 이름 검색"></form></header>
+
+  <section class="hero">
+    <div>
+      <div class="pitch" role="group" aria-label="이번 주 주목할 선수 4명을 포지션 구분대로 놓은 전술판. 실제 위치 데이터가 아닙니다">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#f3f1e7" stroke-width="1.5" stroke-dasharray="5 5" opacity=".55"><line x1="0" y1="150" x2="400" y2="150"/><circle cx="200" cy="150" r="38"/><rect x="110" y="0" width="180" height="48"/><rect x="110" y="252" width="180" height="48"/><path d="M96 218 C140 200 180 190 214 150" stroke="#ff7a6b" stroke-dasharray="none" stroke-width="2.4" opacity="1"/></svg>
+        <div class="pl" style="left:50%;top:84%"><div class="dot"><img src="../assets/photos/ronald-araujo.jpg" alt=""></div><b>로날드 아라우호</b><span>xGI 0.35</span></div>
+        <div class="pl" style="left:24%;top:54%"><div class="dot"><img src="../assets/photos/youri-tielemans.jpg" alt=""></div><b>유리 틸레만스</b><span>득점 0.27</span></div>
+        <div class="pl" style="left:76%;top:54%"><div class="dot"><img src="../assets/photos/kai-havertz.jpg" alt=""></div><b>카이 하베르츠</b><span>도움 0.27</span></div>
+        <div class="pl" style="left:50%;top:20%"><div class="dot"><img src="../assets/photos/florian-wirtz.jpg" alt=""></div><b>플로리안 비르츠</b><span>득점 0.62</span></div>
+        <span class="note" style="left:62%;top:8%">시즌의 2.4배!</span>
+      </div>
+      <p class="cp" style="font-size:13px;margin:6px 0 0">※ 선수 위치는 포지션 구분일 뿐 실제 위치 데이터가 아닙니다. 숫자는 최근 5경기 90분당.</p>
+    </div>
+    <div>
+      <h1>이번 주, <em>이 선수</em>를<br>눈여겨 보세요</h1>
+      <p class="cp">최근 5경기가 시즌 평균보다 뚜렷이 좋아진 선수만 칠판에 올립니다. 410분 이상 출전한 선수만 뽑습니다.</p>
+      <div class="box"><h2>리그 TOP 5</h2>
+        <table><thead><tr><th>#</th><th>구단</th><th>득실</th><th>승점</th></tr></thead><tbody>
+          <tr><td>1</td><td><img src="../assets/crests/ARS.svg" alt="">아스널</td><td>+10</td><td>30</td></tr>
+          <tr><td>2</td><td><img src="../assets/crests/MCI.svg" alt="">맨시티</td><td>+10</td><td>26</td></tr>
+          <tr><td>3</td><td><img src="../assets/crests/LIV.svg" alt="">리버풀</td><td>+9</td><td>25</td></tr>
+          <tr><td>8</td><td><img src="../assets/crests/TOT.svg" alt="">토트넘</td><td>+3</td><td>19</td></tr>
+          <tr><td>9</td><td><img src="../assets/crests/CHE.svg" alt="">첼시</td><td>0</td><td>19</td></tr></tbody></table></div>
+      <div class="box"><h2>이번 주 승부예측</h2>
+        <div class="vs"><img src="../assets/crests/MCI.svg" alt="">맨시티 vs 첼시<img src="../assets/crests/CHE.svg" alt=""></div>
+        <div class="tri" role="img" aria-label="맨시티 승 55%, 무 21%, 첼시 승 24%"><span style="width:55%"></span><span style="width:21%"></span><span style="width:24%"></span></div>
+        <div class="nums"><span>55%</span><span>무 21%</span><span>24%</span></div></div>
+    </div>
+  </section>
+  <p class="foot">숫자마다 근거 표시 · 배팅 광고 없음 · 구단 엠블럼의 권리는 각 구단에 있습니다.</p>
+</div>
+</body>
+</html>

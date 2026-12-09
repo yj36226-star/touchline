@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>터치라인 · 시안 05 라이트 워크스페이스</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--side:#f7f8fa;--ink:#101828;--ink2:#566074;--line:#e4e7ec;--blue:#0a63c9;--blue-soft:#e8f1fc;--up:#12794a;--font:"Inter","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--font);word-break:keep-all;display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+a{color:inherit;text-underline-offset:3px}
+aside{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{font-weight:700;font-size:18px;padding:6px 10px 14px;text-decoration:none;display:flex;gap:8px;align-items:center}
+.logo i{width:20px;height:20px;border:2px solid var(--ink);border-radius:4px;position:relative}
+.logo i::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:2px;background:var(--blue)}
+aside a.n{padding:0 10px;min-height:40px;display:flex;align-items:center;gap:8px;border-radius:6px;text-decoration:none;color:var(--ink2);font-weight:500}
+aside a.n:hover{background:#eef0f4;color:var(--ink)}
+aside a.n[aria-current]{background:var(--blue-soft);color:var(--blue)}
+aside .sp{flex:1}
+aside .note{font-size:12.5px;color:var(--ink2);padding:10px;border-top:1px solid var(--line)}
+main{padding:20px 32px 40px;max-width:1100px}
+.search{display:flex;gap:8px;margin-bottom:24px}
+.search input{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;padding:0 14px;font:inherit}
+.search input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.search button{height:44px;border:0;background:var(--blue);color:#fff;border-radius:8px;padding:0 18px;font:600 15px var(--font);cursor:pointer}
+h1{font-size:26px;line-height:1.3;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:0 0 24px}
+h2{font-size:15px;margin:0;font-weight:600}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:8px}
+.blk{margin-bottom:28px}
+.blk header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:4px}
+.blk header a{font-size:13px;color:var(--blue);text-decoration:none}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;font-size:12.5px;color:var(--ink2);text-align:right;padding:8px 6px}
+td{padding:10px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:nth-child(2),td:nth-child(2){text-align:left;font-weight:500}
+td img{width:20px;height:20px;vertical-align:-5px;margin-right:8px}
+.up{color:var(--up)}
+.pl{display:grid;grid-template-columns:48px 1fr 150px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pl:first-of-type{border-top:0}
+.pl img{width:48px;height:60px;border-radius:6px;object-fit:cover;object-position:50% 12%}
+.pl b{display:block;font-weight:600}
+.pl small{color:var(--ink2)}
+.pair div{display:flex;align-items:center;gap:8px;height:16px;font-size:12px;font-variant-numeric:tabular-nums}
+.pair i{display:block;height:8px;border-radius:2px;background:var(--blue)}
+.pair i.s{background:#c3cad6}
+.why{grid-column:2/-1;font-size:13px;color:var(--ink2)}
+.match{border:1px solid var(--line);border-radius:10px;padding:16px}
+.match .t{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.match img{width:32px;height:32px;vertical-align:middle;margin:0 8px}
+.tri{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:14px 0 6px}
+.tri span:nth-child(1){background:var(--blue)}.tri span:nth-child(2){background:#c3cad6}.tri span:nth-child(3){background:#12794a}
+.nums{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.vote{display:flex;gap:8px;margin-top:14px}
+.vote button{flex:1;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:8px;font:500 14px var(--font);cursor:pointer}
+.vote button:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:900px){body{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}aside .sp,aside .note{display:none}.row{grid-template-columns:1fr}main{padding:16px}.pl{grid-template-columns:48px 1fr}.pair{grid-column:2}}
+</style>
+</head>
+<body>
+<aside aria-label="주 메뉴"><a class="logo" href="#"><i></i>터치라인</a>
+  <a class="n" href="#" aria-current="page">홈</a><a class="n" href="#">구단</a><a class="n" href="#">선수</a><a class="n" href="#">선수 비교</a><a class="n" href="#">이슈 모음</a><a class="n" href="#">승부예측</a><a class="n" href="#">게시판</a><span class="sp"></span>
+  <p class="note">13라운드까지 · FPL 공개 데이터 2026.12.05 기준. 광고 없음.</p></aside>
+<main>
+  <form class="search" role="search"><label for="q" style="position:absolute;left:-9999px">선수 검색</label><input id="q" type="search" placeholder="선수 이름 검색 (한글·영문)"><button>검색</button></form>
+  <h1>이번 주 프리미어리그</h1>
+  <p class="sub">숫자마다 근거가 붙습니다. 최근 5경기가 시즌 평균보다 뚜렷이 좋아진 선수부터 보세요.</p>
+
+  <section class="blk" aria-labelledby="a"><header><h2 id="a">이번 주 주목할 선수</h2><a href="#">선정 기준</a></header>
+    <div class="pl"><img src="../assets/photos/florian-wirtz.jpg" alt=""><div><b>플로리안 비르츠</b><small>리버풀 · 미드필더 · 득점</small></div><div class="pair" role="img" aria-label="최근 0.62 시즌 0.25"><div><i style="width:100%"></i>0.62</div><div><i class="s" style="width:40%"></i>0.25</div></div><p class="why">최근 5경기 90분당 득점이 시즌 평균보다 <b class="up">+142%</b></p></div>
+    <div class="pl"><img src="../assets/photos/kai-havertz.jpg" alt=""><div><b>카이 하베르츠</b><small>아스널 · 공격형 미드필더 · 도움</small></div><div class="pair" role="img" aria-label="최근 0.27 시즌 0.10"><div><i style="width:44%"></i>0.27</div><div><i class="s" style="width:16%"></i>0.10</div></div><p class="why">최근 5경기 90분당 도움이 시즌 평균보다 <b class="up">+178%</b></p></div>
+    <div class="pl"><img src="../assets/photos/ronald-araujo.jpg" alt=""><div><b>로날드 아라우호</b><small>리버풀 · 수비수 · xGI</small></div><div class="pair" role="img" aria-label="최근 0.35 시즌 0.16"><div><i style="width:56%"></i>0.35</div><div><i class="s" style="width:26%"></i>0.16</div></div><p class="why">최근 5경기 90분당 xGI가 시즌 평균보다 <b class="up">+117%</b></p></div>
+  </section>
+
+  <div class="row">
+    <section class="blk" aria-labelledby="b"><header><h2 id="b">순위 TOP 5</h2><a href="#">전체 20팀</a></header>
+      <table><thead><tr><th>#</th><th>구단</th><th>득실</th><th>승점</th></tr></thead><tbody>
+        <tr><td>1</td><td><img src="../assets/crests/ARS.svg" alt="">아스널</td><td class="up">+10</td><td>30</td></tr>
+        <tr><td>2</td><td><img src="../assets/crests/MCI.svg" alt="">맨시티</td><td class="up">+10</td><td>26</td></tr>
+        <tr><td>3</td><td><img src="../assets/crests/LIV.svg" alt="">리버풀</td><td class="up">+9</td><td>25</td></tr>
+        <tr><td>8</td><td><img src="../assets/crests/TOT.svg" alt="">토트넘</td><td class="up">+3</td><td>19</td></tr>
+        <tr><td>9</td><td><img src="../assets/crests/CHE.svg" alt="">첼시</td><td>0</td><td>19</td></tr></tbody></table></section>
+    <section class="blk" aria-labelledby="c"><header><h2 id="c">승부예측</h2><a href="#">전체 20경기</a></header>
+      <div class="match"><div class="t"><span><img src="../assets/crests/MCI.svg" alt="">맨시티</span><span style="color:var(--ink2);font-weight:400;font-size:13px">12.13 02:30</span><span>첼시<img src="../assets/crests/CHE.svg" alt=""></span></div>
+        <div class="tri" role="img" aria-label="맨시티 승 55%, 무 21%, 첼시 승 24%"><span style="width:55%"></span><span style="width:21%"></span><span style="width:24%"></span></div>
+        <div class="nums"><span>맨시티 55%</span><span>무 21%</span><span>첼시 24%</span></div>
+        <div class="vote"><button>맨시티 승</button><button>무</button><button>첼시 승</button></div></div></section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게시판 (중계 그래픽 시안)</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="layout.js"></script>
+</head>
+<body data-page="board">
+<header id="site-head"></header>
+<main class="wrap">
+  <section class="sec" aria-labelledby="h"><h1 class="h2" id="h" style="font-size:40px">게시판 <small>회원 글 · 터치라인 분석이 아닙니다 · 선수·구단 태그로 이야기합니다</small></h1></section>
+  <div class="g8">
+    <section class="panel" aria-labelledby="l">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+        <ul class="tabs" style="margin:0" aria-label="글 종류"><li><a href="#" aria-current="page"><span>전체</span></a></li><li><a href="#"><span>토론</span></a></li><li><a href="#"><span>분석 노트</span></a></li><li><a href="#"><span>경기 후 평점</span></a></li></ul>
+        <a class="tbtn go" href="#" style="margin-left:auto">글쓰기</a></div>
+      <h2 class="h2 sr" id="l">글 목록</h2>
+      <ul class="list">
+        <li><span class="chip">토론</span><a href="player.html">비르츠는 아직 적응 중이라고 봐야 할까요, 아니면 역할 문제일까요<br><small class="mut" style="font-weight:400">#플로리안 비르츠 #리버풀</small></a><span class="mut small">댓글 2 · 1일 전</span></li>
+        <li><span class="chip">토론</span><a href="player.html">이삭과 에키티케, 투톱으로 쓰면 어떨까요<br><small class="mut" style="font-weight:400">#알렉산데르 이사크 #리버풀</small></a><span class="mut small">댓글 2 · 1일 전</span></li>
+        <li><span class="chip cy">분석 노트</span><a href="player.html">비르츠의 기여는 득점으로만 읽으면 안 된다<br><small class="mut" style="font-weight:400">#플로리안 비르츠 #xA</small></a><span class="mut small">댓글 2 · 2일 전</span></li>
+        <li><span class="chip hot">경기 후</span><a href="match.html">첼시 3–0 리버풀 — 평점과 한 줄 평<br><small class="mut" style="font-weight:400">#첼시 #리버풀</small></a><span class="mut small">댓글 12 · 2일 전</span></li></ul>
+      <p class="nt">위 목록의 제목은 실제 예시 글이고, 이 화면의 나머지 구성은 시안입니다.</p>
+    </section>
+    <aside>
+      <section class="panel" aria-labelledby="g"><h2 class="h2" id="g">글 쓰는 기준</h2>
+        <ul style="margin:0;padding-left:18px;font-size:14px"><li>선수·구단 태그를 붙여 주세요.</li><li>루머·배팅 홍보·욕설은 지워집니다.</li><li>분석 노트에는 근거 숫자를 함께 적어 주세요.</li></ul></section>
+      <section class="panel" style="margin-top:20px;border-left:6px solid var(--cy)" aria-labelledby="j"><h2 class="h2" id="j">가입하면</h2>
+        <p class="nt" style="margin:0 0 10px">글쓰기, 댓글, 승부예측 투표, 경기 후 평점을 할 수 있어요. 이메일·비밀번호·닉네임, 만 14세 이상.</p><a class="tbtn go" href="#">회원 가입</a></section>
+    </aside>
+  </div>
+</main>
+<footer id="site-foot"></footer>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>터치라인 · 디자인 시안 10종 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef0f3;color:#14171c;font:400 15px/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+.wrap{max-width:1360px;margin:0 auto;padding:24px 20px 60px}
+h1{margin:0 0 6px;font-size:28px}
+.lead{color:#475066;margin:0 0 8px;max-width:78ch}
+.warn{background:#fff6d6;border:1px solid #e6cf78;padding:10px 14px;border-radius:8px;margin:14px 0 26px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+.card{background:#fff;border:1px solid #d9dde4;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.frame{height:380px;overflow:hidden;position:relative;border-bottom:1px solid #d9dde4;background:#ddd}
+.frame iframe{width:1280px;height:1400px;border:0;transform:scale(.5);transform-origin:0 0;pointer-events:none}
+.frame a{position:absolute;inset:0}
+.bd{padding:14px 18px 18px}
+.bd h2{margin:0;font-size:19px}
+.bd h2 span{font:700 13px "Space Grotesk",sans-serif;color:#fff;background:#14171c;border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+.bd p{margin:6px 0 0;font-size:14px}
+.bd dl{margin:10px 0 0;font-size:13px;color:#475066;display:grid;grid-template-columns:64px 1fr;gap:3px 8px}
+.bd dt{font-weight:700;color:#14171c}
+.bd dd{margin:0}
+.bd .open{display:inline-flex;min-height:44px;align-items:center;margin-top:10px;font-weight:700;color:#0a63c9}
+.tag{display:inline-block;font-size:12px;border:1px solid #c5ccd8;border-radius:999px;padding:0 8px;margin-left:6px;color:#475066;vertical-align:2px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>터치라인 디자인 시안 10종</h1>
+  <p class="lead">같은 내용(이번 주 주목 선수 4명, 순위 TOP 5, 맨시티–첼시 승부예측)을 열 가지 다른 방향으로 그렸습니다. 홈 화면만 먼저 만들었고, 고르신 방향으로 선수 상세·구단·비교 화면을 이어서 만듭니다. 사진은 Wikimedia Commons 자유 라이선스 파일, 숫자는 2026.12.05 기준 실제 값입니다.</p>
+  <p class="warn">Refero 서비스(MCP)가 이 환경에 연결되어 있지 않아 실제 참고 화면 검색은 하지 못했습니다. 각 방향은 스킬에 들어 있는 디자인 자료와 기존 제품 맥락으로 잡은 것입니다. 하나로 좁히면 Refero를 연결해 참고 화면 근거를 붙이는 단계를 추가할 수 있습니다. 글꼴은 구글 폰트를 불러오므로 인터넷이 필요합니다.</p>
+  <div class="grid">
+
+    <article class="card"><div class="frame"><iframe src="01-newsprint.html" title="시안 01 미리보기" loading="lazy"></iframe><a href="01-newsprint.html" aria-label="시안 01 열기"></a></div><div class="bd">
+      <h2><span>01</span>스포츠면 (신문)<span class="tag">밝음</span></h2><p>신문 1면처럼. 제호, 이중선, 단 나누기, 선수는 흑백 사진.</p>
+      <dl><dt>기준</dt><dd>신문 스포츠면의 밀도와 위계</dd><dt>지킬 것</dt><dd>흑백 사진, 붉은 한 가지 색, 굵은 제목, 카드 없이 선과 단으로 구분</dd><dt>버릴 것</dt><dd>둥근 상자, 그림자, 그라데이션</dd></dl><a class="open" href="01-newsprint.html">크게 보기 →</a></div></article>
+
+    <article class="card"><div class="frame"><iframe src="02-terminal.html" title="시안 02 미리보기" loading="lazy"></iframe><a href="02-terminal.html" aria-label="시안 02 열기"></a></div><div class="bd">
+      <h2><span>02</span>터미널<span class="tag">어두움</span></h2><p>검은 바탕, 고정폭 글꼴, 막대는 문자 블록. 데이터 좋아하는 사람용.</p>
+      <dl><dt>기준</dt><dd>명령줄 도구와 데이터 단말</dd><dt>지킬 것</dt><dd>고정폭, 호박색 한 가지 강조, 점선 테두리 패널</dd><dt>버릴 것</dt><dd>사진 중심 구성 (사진은 이 안에서 일부러 뺌)</dd></dl><a class="open" href="02-terminal.html">크게 보기 →</a></div></article>
+
+    <article class="card"><div class="frame"><iframe src="03-swiss.html" title="시안 03 미리보기" loading="lazy"></iframe><a href="03-swiss.html" aria-label="시안 03 열기"></a></div><div class="bd">
+      <h2><span>03</span>스위스 포스터<span class="tag">밝음</span></h2><p>흰 바탕에 검정, 거대한 숫자 하나, 주황 빨강 면 하나.</p>
+      <dl><dt>기준</dt><dd>스위스 타이포그래피 포스터</dd><dt>지킬 것</dt><dd>12열 격자, 굵은 검정 선, 큰 숫자, 모서리 직각</dd><dt>버릴 것</dt><dd>둥근 모서리, 그림자, 장식 아이콘</dd></dl><a class="open" href="03-swiss.html">크게 보기 →</a></div></article>
+
+    <article class="card"><div class="frame"><iframe src="04-scoreboard.html" title="시안 04 미리보기" loading="lazy"></iframe><a href="04-scoreboard.html" aria-label="시안 04 열기"></a></div><div class="bd">
+      <h2><span>04</span>경기장 전광판<span class="tag">어두움</span></h2><p>호박색 점 글자 숫자가 틀 안에 켜진 전광판.</p>
+      <dl><dt>기준</dt><dd>경기장 LED 전광판</dd><dt>지킬 것</dt><dd>도트 글꼴 숫자, 검은 틀, 확률은 세 칸 표시</dd><dt>버릴 것</dt><dd>본문까지 도트 글꼴로 쓰기 (읽기 어려움)</dd></dl><a class="open" href="04-scoreboard.html">크게 보기 →</a></div></article>
+
+    <article class="card"><div class="frame"><iframe src="05-clean-light.html" title="시안 05 미리보기" loading="lazy"></iframe><a href="05-clean-light.html" aria-label="시안 05 열기"></a></div><div class="bd">
+      <h2><span>05</span>라이트 워크스페이스<span class="tag">밝음</span></h2><p>왼쪽 메뉴, 얇은 선, 표 중심. 가장 무난하고 오래 봐도 편한 안.</p>
+      <dl><dt>기준</dt><dd>업무용 제품의 정돈된 화면</dd><dt>지킬 것</dt><dd>흰 바탕, 파랑 한 가지, 사이드바, 표와 얇은 구분선</dd><dt>버릴 것</dt><dd>장식, 큰 그림자, 보라색 계열</dd></dl><a class="open" href="05-clean-light.html">크게 보기 →</a></div></article>
+
+    <article class="card"><div class="frame"><iframe src="06-tactics.html" title="시안 06 미리보기" loading="lazy"></iframe><a href="06-tactics.html" aria-label="시안 06 열기"></a></div><div class="bd">
+      <h2><span>06</span>전술판<span class="tag">어두움</span></h2><p>칠판에 분필로 그린 전술. 선수를 포지션 구분대로 올려 둡니다.</p>
+      <dl><dt>기준</dt><dd>감독의 전술 칠판</dd><dt>지킬 것</dt><dd>분필색 점선, 손글씨 주석, 선수를 원형 사진으로</dd><dt>버릴 것</dt><dd>실제 위치 데이터인 것처럼 보이는 표현 (화면에 안내 문구 넣음)</dd></dl><a class="open" href="06-tactics.html">크게 보기 →</a></div></article>
+
+    <article class="card"><div class="frame"><iframe src="07-sticker.html" title="시안 07 미리보기" loading="lazy"></iframe><a href="07-sticker.html" aria-label="시안 07 열기"></a></div><div class="bd">
+      <h2><span>07</span>스티커 앨범<span class="tag">밝음</span></h2><p>노랑 바탕, 굵은 검정 테두리, 선수 카드를 모으는 느낌. 가장 젊고 가벼움.</p>
+      <dl><dt>기준</dt><dd>축구 카드·스티커 수집</dd><dt>지킬 것</dt><dd>두꺼운 테두리, 밀린 그림자, 카드마다 다른 바탕색</dd><dt>버릴 것</dt><dd>엄숙한 분석 톤 (진지한 신뢰감은 약해짐)</dd></dl><a class="open" href="07-sticker.html">크게 보기 →</a></div></article>
+
+    <article class="card"><div class="frame"><iframe src="08-notebook.html" title="시안 08 미리보기" loading="lazy"></iframe><a href="08-notebook.html" aria-label="시안 08 열기"></a></div><div class="bd">
+      <h2><span>08</span>스카우트 노트<span class="tag">밝음</span></h2><p>모눈종이에 형광펜과 빨간 펜 메모. 근거를 적어 둔다는 서비스 성격과 맞음.</p>
+      <dl><dt>기준</dt><dd>스카우트의 손 필기 노트</dd><dt>지킬 것</dt><dd>모눈 바탕, 형광펜 강조, 사진 테이프, 손글씨 메모는 한두 곳만</dd><dt>버릴 것</dt><dd>표와 숫자까지 손글씨로 쓰기</dd></dl><a class="open" href="08-notebook.html">크게 보기 →</a></div></article>
+
+    <article class="card"><div class="frame"><iframe src="09-broadcast.html" title="시안 09 미리보기" loading="lazy"></iframe><a href="09-broadcast.html" aria-label="시안 09 열기"></a></div><div class="bd">
+      <h2><span>09</span>중계 그래픽<span class="tag">어두움</span></h2><p>방송 화면처럼 사선 면, 하단 자막띠, 굵은 기울임 제목.</p>
+      <dl><dt>기준</dt><dd>스포츠 중계 방송 그래픽</dd><dt>지킬 것</dt><dd>사선 14도, 산호색+청록 두 가지, 자막띠, 큰 사진 컷</dd><dt>버릴 것</dt><dd>둥근 카드, 부드러운 그림자</dd></dl><a class="open" href="09-broadcast.html">크게 보기 →</a></div></article>
+
+    <article class="card"><div class="frame"><iframe src="10-lime-lab.html" title="시안 10 미리보기" loading="lazy"></iframe><a href="10-lime-lab.html" aria-label="시안 10 열기"></a></div><div class="bd">
+      <h2><span>10</span>라임 랩<span class="tag">어두움</span></h2><p>검정 바탕에 가는 글씨, 큰 숫자, 연두 한 가지 색. 여백이 많은 안.</p>
+      <dl><dt>기준</dt><dd>절제된 데이터 연구소 사이트</dd><dt>지킬 것</dt><dd>가는 글꼴, 큰 여백, 형광 연두는 핵심 숫자에만</dd><dt>버릴 것</dt><dd>카드, 테두리 상자, 두 번째 강조색</dd></dl><a class="open" href="10-lime-lab.html">크게 보기 →</a></div></article>
+
+  </div>
+</div>
+</body>
+</html>

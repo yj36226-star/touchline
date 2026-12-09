@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선수비교 · 비르츠 vs 바르콜라 (중계 그래픽 시안)</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="layout.js"></script>
+</head>
+<body data-page="compare">
+<header id="site-head"></header>
+<main class="wrap">
+  <section class="sec" aria-labelledby="h"><h1 class="h2" id="h" style="font-size:40px">선수비교 <small>같은 포지션 두 명을 같은 기준(최소 출전시간, 90분당)으로 나란히</small></h1>
+    <div class="pick">
+      <div class="p"><img src="../assets/photos/florian-wirtz.jpg" alt=""><div><b>플로리안 비르츠</b><br><small class="mut">리버풀 · 미드필더</small></div></div>
+      <button class="tbtn" type="button">⇄ 바꾸기</button>
+      <div class="p"><span class="ini">바르</span><div><b>브래들리 바르콜라</b><br><small class="mut">리버풀 · 미드필더</small></div></div>
+    </div></section>
+
+  <section class="panel sec" aria-labelledby="o" style="border-left:6px solid var(--cy)"><h2 class="h2" id="o">한 줄 비교</h2>
+    <p style="font-size:20px;font-weight:700;margin:0">비르츠는 <span style="color:var(--coral-ink)">도움과 출전시간</span>에서, 바르콜라는 <span style="color:var(--cy-ink)">기대 득점(xG)</span>에서 앞섭니다.</p></section>
+
+  <section class="panel sec" aria-label="지표별 비교">
+    <div class="cmp"><div class="a"><b>0.46</b><i style="width:87%;max-width:100%"></i></div><div class="lab">90분당 xGI</div><div class="b"><i style="width:100%"></i><b>0.53</b></div></div>
+    <div class="cmp"><div class="a"><b>0.23</b><i style="width:68%"></i></div><div class="lab">90분당 xG</div><div class="b"><i style="width:100%"></i><b>0.34</b></div></div>
+    <div class="cmp"><div class="a"><b>0.23</b><i style="width:92%"></i></div><div class="lab">90분당 xA</div><div class="b"><i style="width:100%"></i><b>0.25</b></div></div>
+    <div class="cmp"><div class="a"><b>0.12</b><i style="width:20%"></i></div><div class="lab">90분당 득점</div><div class="b"><i style="width:100%"></i><b>0.59</b></div></div>
+    <div class="cmp"><div class="a"><b>0.48</b><i style="width:100%"></i></div><div class="lab">90분당 도움</div><div class="b"><i style="width:0"></i><b>0</b></div></div>
+    <div class="cmp"><div class="a"><b>1,059</b><i style="width:100%"></i></div><div class="lab">출전시간(분)</div><div class="b"><i style="width:71%"></i><b>750</b></div></div>
+    <div class="cmp"><div class="a"><b>1</b><i style="width:25%"></i></div><div class="lab">경고 (적을수록 좋음)</div><div class="b"><i style="width:100%"></i><b>4</b></div></div>
+    <p class="nt">비교군: 미드필더, 최소 출전시간 충족 · 가운데가 지표 이름, 막대 길이는 두 선수 중 큰 값 기준. 수치 옆 설명은 <a href="#">지표사전</a>.</p>
+    <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="tbtn" type="button">이 비교 링크 복사</button><a class="tbtn" href="player.html">비르츠 상세 →</a><a class="tbtn" href="player.html">바르콜라 상세 →</a></p>
+  </section>
+
+  <section class="sec" aria-labelledby="m"><h2 class="h2" id="m">이어서 비교해 보기</h2>
+    <div class="g3">
+      <a class="lt" href="compare.html" style="grid-template-columns:1fr"><div><b>비르츠 vs 맥 알리스터</b><small>같은 팀 미드필더</small></div></a>
+      <a class="lt" href="compare.html" style="grid-template-columns:1fr"><div><b>비르츠 vs 소보슬러이</b><small>같은 팀 미드필더</small></div></a>
+      <a class="lt" href="compare.html" style="grid-template-columns:1fr"><div><b>바르콜라 vs 다른 구단 미드필더</b><small>구단을 넓혀 보기</small></div></a>
+    </div></section>
+
+  <section class="sec" aria-labelledby="e"><h2 class="h2" id="e">처음 오셨나요? 이런 비교부터 <small>고를 선수를 모를 때</small></h2>
+    <div class="g3">
+      <a class="lt" href="compare.html" style="grid-template-columns:1fr"><div><small>같은 팀 두 미드필더</small><b>비르츠 vs 맥 알리스터</b><small>90분당 xGI 0.46 vs 0.26</small></div></a>
+      <a class="lt" href="compare.html" style="grid-template-columns:1fr"><div><small>윙어 vs 플레이메이커</small><b>비르츠 vs 바르콜라</b><small>90분당 xG 0.23 vs 0.34</small></div></a>
+      <a class="lt" href="compare.html" style="grid-template-columns:1fr"><div><small>이번 주 주목 선수끼리</small><b>비르츠 vs 아치 그레이</b><small>최근 5경기 득점 0.62 vs 0.28</small></div></a>
+    </div></section>
+</main>
+<footer id="site-foot"></footer>
+</body>
+</html>
